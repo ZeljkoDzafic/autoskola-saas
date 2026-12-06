@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Public\ExamController;
+use App\Http\Controllers\Public\ProgressController;
+use App\Http\Controllers\Public\QuestionBankController;
+use App\Http\Controllers\Public\SchoolController;
+use App\Http\Controllers\Public\SimulatorController;
+use App\Http\Controllers\Public\StudentAuthController;
+use App\Http\Controllers\Public\StudentController;
+use App\Http\Controllers\Public\TestAttemptController;
+use App\Http\Controllers\Public\TheoryClassController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Javni API endpointi (bez /api prefiksa, u skladu sa openapi ugovorom)
+|--------------------------------------------------------------------------
+*/
+
+// Javni spisak autoskola (direktorijum).
+Route::get('/public/schools', [SchoolController::class, 'index'])
+    ->name('public.schools')
+    ->middleware('throttle:public');
+
+// Studenti: registracija i prijava (bez auth-a).
+Route::post('/public/student/register', [StudentAuthController::class, 'register'])
+    ->name('public.student.register')
+    ->middleware('throttle:public');
+Route::post('/public/student/login', [StudentAuthController::class, 'login'])
+    ->name('public.student.login')
+    ->middleware('throttle:student-login');
+
+// Autentikovani studenti endpoints (Sanctum token ili sesija).
+Route::middleware(['auth:sanctum'])->group(function () {
+    // Moj profil i lekcije.
+    Route::get('/public/student/me', [StudentController::class, 'me'])->name('public.student.me');
+    Route::get('/public/student/lessons', [StudentController::class, 'lessons'])->name('public.student.lessons');
+
+    // Moji ispiti.
+    Route::get('/public/student/exams', [ExamController::class, 'index'])->name('public.student.exams');
+    Route::get('/public/student/exams/{exam}', [ExamController::class, 'show'])->name('public.student.exam.show');
+    Route::post('/public/student/exams/{exam}/result', [ExamController::class, 'recordResult'])->name('public.student.exam.result');
+
+    // Teorijska nastava.
+    Route::get('/public/student/theory-classes', [TheoryClassController::class, 'index'])->name('public.student.theory.classes');
+    Route::post('/public/student/theory-classes/{theoryClass}/attend', [TheoryClassController::class, 'attend'])->name('public.student.theory.attend');
+
+    // Simulator vožnje.
+    Route::get('/public/student/simulators', [SimulatorController::class, 'index'])->name('public.student.simulators');
+    Route::post('/public/student/simulator-bookings', [SimulatorController::class, 'book'])->name('public.student.simulator.book');
+
+    // Banke pitanja i testovi.
+    Route::get('/public/student/question-banks', [QuestionBankController::class, 'index'])->name('public.student.question.banks');
+    Route::post('/public/student/test-attempts', [TestAttemptController::class, 'start'])->name('public.student.test.attempts.start');
+    Route::post('/public/student/test-attempts/{testAttempt}/answers', [TestAttemptController::class, 'answers'])->name('public.student.test.attempts.answers');
+
+    // Progres.
+    Route::get('/public/student/progress', [ProgressController::class, 'show'])->name('public.student.progress');
+});
+
+// Health check.
+Route::get('/up', [\App\Http\Controllers\HealthController::class, 'check'])->name('up');

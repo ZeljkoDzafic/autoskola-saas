@@ -1,0 +1,17 @@
+/vendor/
+/node_modules/
+/platform/.env
+/.env
+/platform/bootstrap/cache/*.php
+/platform/storage/
+/.env.production
+.phpunit.result.cache
+.DS_Store
+.idea/
+.vscode/
+coverage/
+platform/public/build/
+platform/public/hot/
+platform/public/mix-manifest.json
+.env.local
+.env.*.local

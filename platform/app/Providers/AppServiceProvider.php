@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\AccessAuditLog;
+use App\Models\Enrollment;
+use App\Models\Exam;
+use App\Models\Invoice;
+use App\Models\Lesson;
+use App\Models\Location;
+use App\Models\Organization;
+use App\Models\OrganizationMembership;
+use App\Models\Payment;
+use App\Models\QuestionBank;
+use App\Models\Question;
+use App\Models\QuestionOption;
+use App\Models\Simulator;
+use App\Models\SimulatorBooking;
+use App\Models\Student;
+use App\Models\StudentProgress;
+use App\Models\TestAttempt;
+use App\Models\TestAnswer;
+use App\Models\TheoryClass;
+use App\Models\TheoryClassAttendee;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Policies\AccessAuditLogPolicy;
+use App\Policies\EnrollmentPolicy;
+use App\Policies\ExamPolicy;
+use App\Policies\InvoicePolicy;
+use App\Policies\LessonPolicy;
+use App\Policies\LocationPolicy;
+use App\Policies\OrganizationMembershipPolicy;
+use App\Policies\OrganizationPolicy;
+use App\Policies\PaymentPolicy;
+use App\Policies\QuestionBankPolicy;
+use App\Policies\QuestionPolicy;
+use App\Policies\SimulatorBookingPolicy;
+use App\Policies\SimulatorPolicy;
+use App\Policies\StudentProgressPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\TestAnswerPolicy;
+use App\Policies\TestAttemptPolicy;
+use App\Policies\TheoryClassAttendeePolicy;
+use App\Policies\TheoryClassPolicy;
+use App\Policies\UserPolicy;
+use App\Policies\VehiclePolicy;
+use App\Support\Audit\AuditLogger;
+use App\Support\Audit\ChangeAuditObserver;
+use App\Support\Audit\ReadAuditAggregator;
+use App\Support\Tenancy\TenantContext;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+
+class AppServiceProvider extends ServiceProvider
+{
+    private const array AUDITED_WRITE_MODELS = [
+        Location::class,
+        \App\Models\Instructor::class,
+        Vehicle::class,
+        Student::class,
+        Enrollment::class,
+        Lesson::class,
+        Exam::class,
+        Invoice::class,
+        Payment::class,
+        Organization::class,
+        Simulator::class,
+        SimulatorBooking::class,
+        TheoryClass::class,
+        TheoryClassAttendee::class,
+        QuestionBank::class,
+        Question::class,
+        QuestionOption::class,
+        TestAttempt::class,
+        TestAnswer::class,
+        StudentProgress::class,
+    ];
+
+    public function register(): void
+    {
+        $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
+        $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(ReadAuditAggregator::class);
+    }
+
+    public function boot(): void
+    {
+        Model::shouldBeStrict($this->app->isLocal());
+        DB::prohibitDestructiveCommands($this->app->isProduction());
+
+        RateLimiter::for('public', static fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'));
+        RateLimiter::for('student-login', static function (Request $request): Limit {
+            $email = $request->input('email');
+            return Limit::perMinute(5)->by(sprintf(
+                '%s|%s',
+                is_string($email) ? mb_strtolower($email) : 'no-email',
+                $request->ip() ?? 'unknown',
+            ));
+        });
+
+        foreach (self::AUDITED_WRITE_MODELS as $model) {
+            $model::observe(ChangeAuditObserver::class);
+        }
+
+        Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
+
+        Gate::policy(Organization::class, OrganizationPolicy::class);
+        Gate::policy(Location::class, LocationPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(Instructor::class, \App\Policies\InstructorPolicy::class);
+        Gate::policy(Vehicle::class, VehiclePolicy::class);
+        Gate::policy(Enrollment::class, EnrollmentPolicy::class);
+        Gate::policy(Lesson::class, LessonPolicy::class);
+        Gate::policy(Exam::class, ExamPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(OrganizationMembership::class, OrganizationMembershipPolicy::class);
+        Gate::policy(AccessAuditLog::class, AccessAuditLogPolicy::class);
+        Gate::policy(Simulator::class, SimulatorPolicy::class);
+        Gate::policy(SimulatorBooking::class, SimulatorBookingPolicy::class);
+        Gate::policy(TheoryClass::class, TheoryClassPolicy::class);
+        Gate::policy(TheoryClassAttendee::class, TheoryClassAttendeePolicy::class);
+        Gate::policy(QuestionBank::class, QuestionBankPolicy::class);
+        Gate::policy(Question::class, QuestionPolicy::class);
+        Gate::policy(QuestionOption::class, QuestionPolicy::class);
+        Gate::policy(TestAttempt::class, TestAttemptPolicy::class);
+        Gate::policy(TestAnswer::class, TestAnswerPolicy::class);
+        Gate::policy(StudentProgress::class, StudentProgressPolicy::class);
+
+        Livewire::setUpdateRoute(
+            fn (array $handle) => Route::post('/livewire/update', $handle)
+                ->middleware(['web']),
+        );
+    }
+}

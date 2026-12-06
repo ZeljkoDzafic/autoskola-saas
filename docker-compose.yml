@@ -1,0 +1,81 @@
+# Monorepo (2026-12-06): Laravel aplikacija zivi u `platform/`. Compose ostaje u ROOT-u jer
+# opisuje cijeli deployment — zato svaki build context i bind mount pokazuje na `./platform`.
+# Sve komande iz AGENTS.md ("docker compose exec app ...") rade nepromijenjeno iz root-a repoa.
+services:
+  app:
+    build:
+      context: ./platform
+    working_dir: /app
+    volumes: ["./platform:/app"]
+    depends_on: [postgres, redis, minio]
+    # SERVER_NAME=:80 iskljucuje FrankenPHP-ov automatski HTTPS.
+    environment:
+      SERVER_NAME: ":80"
+      APP_PRODUCTION_BOOT: "false"
+    ports: ["8092:80"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+  vite:
+    build:
+      context: ./platform
+      target: assets
+    working_dir: /app
+    command: npm run dev
+    volumes: ["./platform:/app", "/app/node_modules"]
+    ports: ["5174:5173"]
+  worker:
+    build:
+      context: ./platform
+    working_dir: /app
+    command: php artisan horizon
+    volumes: ["./platform:/app"]
+    depends_on: [postgres, redis]
+    environment:
+      APP_PRODUCTION_BOOT: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+  scheduler:
+    build:
+      context: ./platform
+    working_dir: /app
+    command: php artisan schedule:work
+    volumes: ["./platform:/app"]
+    depends_on: [postgres, redis]
+    environment:
+      APP_PRODUCTION_BOOT: "false"
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: autoskola
+      POSTGRES_USER: autoskola
+      POSTGRES_PASSWORD: local-only
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    ports: ["${HOST_POSTGRES_PORT:-5433}:5432"]
+  redis:
+    image: redis:7-alpine
+    ports: ["${HOST_REDIS_PORT:-6380}:6379"]
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: autoskola
+      MINIO_ROOT_PASSWORD: local-only-change-me
+    ports: ["9002:9000", "9003:9001"]
+    volumes: ["miniodata:/data"]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1027:1025", "8027:8025"]
+  clamav:
+    image: clamav/clamav:stable
+
+volumes:
+  pgdata:
+  miniodata:

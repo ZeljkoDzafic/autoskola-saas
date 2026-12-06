@@ -1,0 +1,310 @@
+openapi: 3.0.3
+info:
+  title: AutoSkola SaaS API
+  version: 1.0.0
+  description: Regionalna multi-tenant platforma za upravljanje autoskom sa testovima za polaganje.
+servers:
+  - url: http://localhost:8092
+    description: Lokalni razvoj
+tags:
+  - name: public
+    description: Javni endpointi bez auth-a
+  - name: student
+    description: Studenti endpoints (auth:sanctum)
+  - name: admin
+    description: Škola admin endpoints (tenant scoped)
+paths:
+  /up:
+    get:
+      tags: [public]
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /public/schools:
+    get:
+      tags: [public]
+      summary: Spisak aktivnih autoskola
+      security: []
+      responses:
+        '200':
+          description: Lista autoskola
+  /public/student/register:
+    post:
+      tags: [student]
+      summary: Registracija novog polaznika
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                phone:
+                  type: string
+                jmbg:
+                  type: string
+                date_of_birth:
+                  type: string
+                  format: date
+                organization_id:
+                  type: string
+                  format: uuid
+                locale:
+                  type: string
+                  enum: [bs, sr, hr, sl, mk, en]
+      responses:
+        '201':
+          description: Polaznik registrovan
+  /public/student/login:
+    post:
+      tags: [student]
+      summary: Prijava polaznika (vraca Sanctum token)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Token vracen
+  /public/student/me:
+    get:
+      tags: [student]
+      summary: Sopstveni profil polaznika
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil polaznika
+  /public/student/lessons:
+    get:
+      tags: [student]
+      summary: Moj spisak lekcija vožnje
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista lekcija
+  /public/student/exams:
+    get:
+      tags: [student]
+      summary: Moj spisak ispita
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista ispita polaznika
+  /public/student/exams/{id}:
+    get:
+      tags: [student]
+      summary: Detalji jednog ispita
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detalji ispita
+  /public/student/exams/{id}/result:
+    post:
+      tags: [student]
+      summary: Beleženje rezultata ispita (samo platform admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exam_status:
+                  type: string
+                  enum: [passed, failed, cancelled, no_show]
+                score:
+                  type: integer
+                max_score:
+                  type: integer
+                result_notes:
+                  type: string
+                certificate_issued:
+                  type: boolean
+      responses:
+        '200':
+          description: Ažuriran ispit
+  /public/student/theory-classes:
+    get:
+      tags: [student]
+      summary: Raspored teorijske nastave
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista teorijskih časova
+  /public/student/theory-classes/{id}/attend:
+    post:
+      tags: [student]
+      summary: Prijava na teorijski čas
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Prijavljen na čas
+  /public/student/simulators:
+    get:
+      tags: [student]
+      summary: Dostupni simulatori vožnje
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista simulatora
+  /public/student/simulator-bookings:
+    post:
+      tags: [student]
+      summary: Rezervacija termina na simulatoru
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                simulator_id:
+                  type: string
+                  format: uuid
+                starts_at:
+                  type: string
+                  format: date-time
+                ends_at:
+                  type: string
+                  format: date-time
+      responses:
+        '201':
+          description: Termin rezervisan
+  /public/student/question-banks:
+    get:
+      tags: [student]
+      summary: Banke pitanja po kategorijama
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista banaka pitanja
+  /public/student/test-attempts:
+    post:
+      tags: [student]
+      summary: Pokreni probni test (simulacija ispita)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question_bank_id:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Test pokrenut
+  /public/student/test-attempts/{id}/answers:
+    post:
+      tags: [student]
+      summary: Pošalji odgovore za test
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      question_id:
+                        type: string
+                        format: uuid
+                      option_id:
+                        type: string
+                        format: uuid
+      responses:
+        '200':
+          description: Rezultat testa
+  /public/student/progress:
+    get:
+      tags: [student]
+      summary: Progres polaznika (odometar)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Progres po kategoriji
+  /public/student/notifications:
+    get:
+      tags: [student]
+      summary: Notifikacije polaznika
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista notifikacija
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
