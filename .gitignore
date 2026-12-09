@@ -3,7 +3,6 @@
 /platform/.env
 /.env
 /platform/bootstrap/cache/*.php
-/platform/storage/
 /.env.production
 .phpunit.result.cache
 .DS_Store
@@ -20,3 +19,5 @@ platform/public/mix-manifest.json
 /platform/public/css/filament/
 /platform/public/js/filament/
 /platform/public/fonts/filament/
+/platform/storage/framework/testing/
+/platform/storage/*.key

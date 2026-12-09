@@ -9,5 +9,5 @@ return [
     'empty' => 'Nema termina.',
     'instructor_busy' => 'Instruktor već ima termin u tom razdoblju.',
     'vehicle_busy' => 'Vozilo je već zauzeto u tom razdoblju.',
-    'student_busy' => 'Polaznik već ima praktični sat u tom razdoblju.',
+    'student_busy' => 'Polaznik već ima termin vožnje u tom razdoblju.',
 ];

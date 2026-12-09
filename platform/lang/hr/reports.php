@@ -10,7 +10,7 @@ return [
     'to' => 'Do',
     'apply' => 'Prikaži',
     'enrolments' => 'Upisi',
-    'completed_lessons' => 'Održani praktični sati',
+    'completed_lessons' => 'Održani termini vožnje',
     'passed' => 'Položeni ispiti',
     'failed' => 'Nepoloženi ispiti',
     'unknown_currency' => 'Bez evidentirane valute',

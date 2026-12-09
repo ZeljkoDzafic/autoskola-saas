@@ -41,6 +41,11 @@ return [
         'label' => 'Račun',
         'plural' => 'Računi',
     ],
+    'price_item' => [
+        'nav' => 'Cenik',
+        'label' => 'Postavka cenika',
+        'plural' => 'Postavke cenika',
+    ],
     'theory' => [
         'class' => 'Teoretična ura',
         'classes' => 'Teoretični pouk',
@@ -118,6 +123,8 @@ return [
         'make' => 'Znamka',
         'model' => 'Model',
         'display_name' => 'Ime inštruktorja',
+        'code' => 'Šifra',
+        'price_item' => 'Postavka cenika (izpolni znesek)',
         'name' => 'Ime',
         'timezone' => 'Časovni pas',
         'invoice_number' => 'Številka računa',

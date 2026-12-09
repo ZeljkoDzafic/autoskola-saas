@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  # Feature grane se provjeravaju na PR-u; push CI ostaje samo na main.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Laravel aplikacija je u `platform/`. `defaults.run.working-directory` ne utice na `uses:` korake.
+jobs:
+  quality:
+    name: Quality (Composer, Pint, PHPStan, PHPUnit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: platform
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: autoskola
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: autoskola_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: autoskola
+      DB_PASSWORD: local-only
+      DB_DATABASE: autoskola_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('platform/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo, pdo_pgsql, redis, gd, zip, intl, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Validate composer.json and lock
+        run: composer validate --strict
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Generate application key
+        run: php artisan key:generate --ansi
+
+      # Poznate ranjivosti u PHP zavisnostima obaraju build.
+      - name: Composer audit
+        run: composer audit --no-interaction
+
+      - name: Pint (code style)
+        run: vendor/bin/pint --test
+
+      - name: PHPStan (larastan, level max, with baseline)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      # Testovi koriste RefreshDatabase nad bazom ciji naziv zavrsava na `_test`.
+      - name: PHPUnit
+        run: php artisan test
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

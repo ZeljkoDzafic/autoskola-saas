@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Platform\Resources\Users;
 
+use App\Filament\Platform\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -11,7 +12,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class UserResource extends Resource
 {
@@ -50,7 +50,7 @@ class UserResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => \App\Filament\Platform\Resources\Users\Pages\ListUsers::route('/'),
+            'index' => ListUsers::route('/'),
         ];
     }
 }

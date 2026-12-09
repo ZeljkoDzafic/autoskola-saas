@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Student;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ final class StudentController extends Controller
             return response()->json(['message' => 'Nema prijavljenog polaznika'], 404);
         }
 
-        $enrollmentIds = \App\Models\Enrollment::where('student_id', $student->id)->pluck('id');
+        $enrollmentIds = Enrollment::where('student_id', $student->id)->pluck('id');
 
         $lessons = Lesson::whereIn('enrollment_id', $enrollmentIds)
             ->with('instructor', 'vehicle')

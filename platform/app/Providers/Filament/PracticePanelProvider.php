@@ -15,6 +15,7 @@ use App\Filament\Practice\Resources\LessonRequests\LessonRequestResource;
 use App\Filament\Practice\Resources\Lessons\LessonResource;
 use App\Filament\Practice\Resources\Locations\LocationResource;
 use App\Filament\Practice\Resources\Payments\PaymentResource;
+use App\Filament\Practice\Resources\PriceItems\PriceItemResource;
 use App\Filament\Practice\Resources\QuestionBanks\QuestionBankResource;
 use App\Filament\Practice\Resources\QuestionOptions\QuestionOptionResource;
 use App\Filament\Practice\Resources\Questions\QuestionResource;
@@ -23,6 +24,9 @@ use App\Filament\Practice\Resources\TheoryAttendees\TheoryAttendeeResource;
 use App\Filament\Practice\Resources\TheoryClasses\TheoryClassResource;
 use App\Filament\Practice\Resources\TrainingAssignments\TrainingAssignmentResource;
 use App\Filament\Practice\Resources\Vehicles\VehicleResource;
+use App\Filament\Shared\Pages\Profile;
+use App\Support\Authorization\StaffMfa;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -43,7 +47,12 @@ class PracticePanelProvider extends PanelProvider
             ->colors(['primary' => Color::Blue])
             ->assets([Css::make('practice-workspace', asset('css/practice.css'))])
             ->login()
-            ->profile()
+            // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
+            ->multiFactorAuthentication(
+                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                isRequired: fn (): bool => StaffMfa::required(),
+            )
+            ->profile(Profile::class, isSimple: false)
             ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class])
             ->middleware([
                 'web',
@@ -68,6 +77,7 @@ class PracticePanelProvider extends PanelProvider
                 QuestionBankResource::class,
                 InvoiceResource::class,
                 PaymentResource::class,
+                PriceItemResource::class,
             ]);
     }
 }

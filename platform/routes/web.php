@@ -9,6 +9,7 @@ use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Student\Announcements;
 use App\Http\Controllers\Student\Assignments;
+use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
 use App\Http\Middleware\SetUiLocale;
@@ -53,6 +54,11 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('
     Route::get('/', [RequestLessons::class, 'index'])->name('index');
     Route::post('/', [RequestLessons::class, 'store'])->middleware('throttle:10,1')->name('store');
 });
+
+Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
+    ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.calendar.issue');
+Route::get('/kalendar/{token}.ics', [CalendarFeed::class, 'show'])
+    ->where('token', '[A-Za-z0-9.\-]+')->middleware('throttle:30,1')->name('student.calendar.feed');
 
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');

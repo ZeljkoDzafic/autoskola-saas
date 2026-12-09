@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Support\Authorization;
 
 use App\Models\User;
-use App\Support\Tenancy\TenantContext;
 
 /**
  * Trait za policy klase. Deleguje odluku o pristupu na AccessEvaluator koji primenjuje

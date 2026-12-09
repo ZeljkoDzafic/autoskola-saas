@@ -61,7 +61,10 @@ Sve komande koje treba PHP/Composer/artisan runtime izvršavaju se kroz `docker 
 | `docker compose exec app vendor/bin/pint --test` | Provjerava format bez izmjene (CI pokreće ovo). |
 | `docker compose exec app vendor/bin/phpstan analyse` | Statička analiza (Larastan). |
 | `docker compose exec app php artisan test` | Puni test suite. |
+| `docker compose exec app php artisan deploy:check` | Produkcijski release gate (konfiguracija, DB rola, RLS, fiskalizacija, Redis). |
 
 ## Jezik
 
-Dokumentacija je na bosanskom jeziku (latinica). Kod je na engleskom. Korisnički tekstovi (UI, notifikacije) su lokalizovani: bs, sr, hr, sl, mk, en.
+Dokumentacija je na bosanskom jeziku (latinica). Kod je na engleskom. Korisnički tekstovi (UI, notifikacije) su lokalizovani: bs, sr, hr, sl, mk, en. U korisničkom tekstu koristi se riječ "termin" (termin vožnje, termin predavanja, termin ispita), ne "čas".
+
+Fiskalizacija je fail-closed: sve jurisdikcije u `config/fiscalization.php` imaju `enabled=false` dok nisu ovjerene kod ovlaštenog servisera, a fiskalni račun nikad ne nosi naziv stavke cjenovnika (neutralna stavka `Usluga/Obuka`).

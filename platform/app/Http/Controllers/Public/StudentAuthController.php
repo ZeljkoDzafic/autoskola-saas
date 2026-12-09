@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\OrganizationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\OrganizationMembership;
 use App\Models\Student;
@@ -11,6 +12,8 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Studentska registracija i prijava (auth:sanctum).
@@ -21,13 +24,13 @@ final class StudentAuthController extends Controller
     {
         $validated = $request->validate([
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::min(10)],
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:50',
             'jmbg' => 'nullable|string|max:20',
             'date_of_birth' => 'nullable|date',
-            'organization_id' => 'required|uuid|exists:organizations,id',
+            'organization_id' => ['required', 'uuid', Rule::exists('organizations', 'id')->where('status', OrganizationStatus::Active->value)],
             'locale' => 'nullable|string|in:bs,sr,hr,sl,mk,en',
         ]);
 
@@ -59,7 +62,7 @@ final class StudentAuthController extends Controller
                     'organization_id' => $organizationId, 'user_id' => $user->id, 'role' => 'student',
                 ]);
 
-                return [$user, $user->createToken('student-app')->plainTextToken];
+                return [$user, $user->createToken('student-app', ['student'], now()->addMinutes(self::tokenMinutes()))->plainTextToken];
             },
         ));
 
@@ -79,16 +82,41 @@ final class StudentAuthController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password_hash)) {
+        if (! $user || ! Hash::check($validated['password'], (string) $user->password_hash)) {
             return response()->json(['message' => 'Pogrešan email ili lozinka'], 401);
         }
 
-        $token = $user->createToken('student-app')->plainTextToken;
+        // Token je samo za polaznike. Osoblje i platformski administratori ulaze kroz panele s
+        // dvostepenom prijavom; lozinka bez koda ne smije dati API pristup.
+        if ($user->requiresLoginOtp() || $user->is_platform_admin || ! $this->hasStudentMembership($user)) {
+            return response()->json(['message' => 'Pogrešan email ili lozinka'], 401);
+        }
+
+        $token = $user->createToken('student-app', ['student'], now()->addMinutes(self::tokenMinutes()))->plainTextToken;
 
         return response()->json([
             'message' => 'Uspješna prijava',
             'user' => ['id' => $user->id, 'email' => $user->email],
             'token' => $token,
         ]);
+    }
+
+    private function hasStudentMembership(User $user): bool
+    {
+        $today = now()->toDateString();
+
+        return $user->organizationMemberships()
+            ->where('role', 'student')
+            ->where('active_from', '<=', $today)
+            ->where(fn ($query) => $query->whereNull('active_until')->orWhere('active_until', '>=', $today))
+            ->exists();
+    }
+
+    private static function tokenMinutes(): int
+    {
+        $configured = config('sanctum.expiration');
+        $minutes = is_numeric($configured) ? (int) $configured : 0;
+
+        return $minutes > 0 ? $minutes : 43200;
     }
 }

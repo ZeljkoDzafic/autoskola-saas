@@ -10,6 +10,8 @@ use App\Http\Controllers\Public\StudentAuthController;
 use App\Http\Controllers\Public\StudentController;
 use App\Http\Controllers\Public\TestAttemptController;
 use App\Http\Controllers\Public\TheoryClassController;
+use App\Http\Controllers\Public\VerifySimulatorLicense;
+use App\Http\Controllers\Student\Announcements;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,7 +34,7 @@ Route::post('/public/student/login', [StudentAuthController::class, 'login'])
     ->middleware('throttle:student-login');
 
 // Autentikovani studenti endpoints (Sanctum token ili sesija).
-Route::middleware(['auth:sanctum'])->group(function () {
+Route::middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->group(function () {
     // Moj profil i lekcije.
     Route::get('/public/student/me', [StudentController::class, 'me'])->name('public.student.me');
     Route::get('/public/student/lessons', [StudentController::class, 'lessons'])->name('public.student.lessons');
@@ -51,9 +53,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/public/student/simulator-bookings', [SimulatorController::class, 'book'])->name('public.student.simulator.book');
 
     // Banke pitanja i testovi.
-    Route::get('/public/student/question-banks', [QuestionBankController::class, 'index'])->middleware('tenant:student')->name('public.student.question.banks');
-    Route::post('/public/student/test-attempts', [TestAttemptController::class, 'start'])->middleware('tenant:student')->name('public.student.test.attempts.start');
-    Route::post('/public/student/test-attempts/{testAttempt}/answers', [TestAttemptController::class, 'answers'])->whereUuid('testAttempt')->middleware('tenant:student')->name('public.student.test.attempts.answers');
+    Route::get('/public/student/question-banks', [QuestionBankController::class, 'index'])->name('public.student.question.banks');
+    Route::post('/public/student/test-attempts', [TestAttemptController::class, 'start'])->name('public.student.test.attempts.start');
+    Route::post('/public/student/test-attempts/{testAttempt}/answers', [TestAttemptController::class, 'answers'])->whereUuid('testAttempt')->name('public.student.test.attempts.answers');
 
     // Progres.
     Route::get('/public/student/progress', [ProgressController::class, 'show'])->name('public.student.progress');
@@ -62,6 +64,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // Health check.
 Route::get('/up', [HealthController::class, 'check'])->name('up');
 
-Route::post('/simulator/v1/license/verify', \App\Http\Controllers\Public\VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
-Route::get('/public/student/announcements', [\App\Http\Controllers\Student\Announcements::class, 'index'])
-    ->middleware(['auth:sanctum', 'tenant:student'])->name('public.student.announcements');
+Route::post('/simulator/v1/license/verify', VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
+Route::get('/public/student/announcements', [Announcements::class, 'index'])
+    ->middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->name('public.student.announcements');

@@ -2,14 +2,16 @@
 
 namespace App\Livewire\Student;
 
-use Livewire\Component;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class StudentLogin extends Component
 {
     public string $email = '';
+
     public string $password = '';
 
     public function login(): void
@@ -29,6 +31,18 @@ class StudentLogin extends Component
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password])) {
             RateLimiter::hit($key, 60);
             $this->addError('email', __('portal.invalid_credentials'));
+
+            return;
+        }
+
+        // Sesija je zajednicka sa panelima: osoblje i platformski administratori se ne smiju
+        // prijaviti samo lozinkom ovdje, jer bi time zaobisli dvostepenu prijavu panela.
+        $user = Auth::user();
+        if ($user instanceof User && ($user->requiresLoginOtp() || $user->is_platform_admin)) {
+            Auth::logout();
+            RateLimiter::hit($key, 60);
+            $this->addError('email', __('portal.invalid_credentials'));
+
             return;
         }
 

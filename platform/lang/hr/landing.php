@@ -4,7 +4,7 @@ return [
     'logout' => 'Odjava',
     'language' => 'Jezik',
     'title' => 'Softver za autoškole',
-    'description' => 'Upravljajte polaznicima, instruktorima, vozilima, satima vožnje i ispitima iz jednog radnog prostora.',
+    'description' => 'Upravljajte polaznicima, instruktorima, vozilima, terminima vožnje i ispitima iz jednog radnog prostora.',
     'skip' => 'Preskoči na sadržaj',
     'navigation' => 'Glavna navigacija',
     'platform' => 'Platforma',
@@ -18,18 +18,18 @@ return [
     'explore' => 'Istraži platformu',
     'preview' => 'Primjer rasporeda',
     'schedule' => 'Današnji raspored',
-    'driving' => 'Sat vožnje',
+    'driving' => 'Termin vožnje',
     'theory' => 'Teorijska nastava',
     'features_heading' => 'Od upisa do polaganja.',
     'features' => [
         'practice' => [
             'title' => 'Practice OS',
-            'body' => 'Vodite evidenciju upisa, instruktora i vozila te pratite sate vožnje i ispite po kategorijama.',
+            'body' => 'Vodite evidenciju upisa, instruktora i vozila te pratite termine vožnje i ispite po kategorijama.',
             'link' => 'Otvori radni prostor',
         ],
         'students' => [
             'title' => 'Portal polaznika',
-            'body' => 'Polaznici mogu pregledati svoje sate vožnje, ispite i napredak tijekom obuke.',
+            'body' => 'Polaznici mogu pregledati svoje termine vožnje, ispite i napredak tijekom obuke.',
             'link' => 'Prijava za polaznike',
         ],
         'schools' => [
