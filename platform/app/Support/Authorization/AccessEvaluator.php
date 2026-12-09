@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Authorization;
 
 use App\Models\OrganizationMembership;
+use App\Models\Student;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 
@@ -66,12 +67,13 @@ final class AccessEvaluator
     {
         // Student je pristupan ako pripada istom tenantu (organizaciji) — cross-tenant
         // pristup zabranjen bez consent grant-a (koji ovde nije implementovan za autokole).
-        $studentId = $record instanceof \App\Models\Student ? $record->id : null;
+        $studentId = $record instanceof Student ? $record->id : null;
         if ($studentId === null) {
             return false;
         }
 
-        $student = \App\Models\Student::query()->find($studentId);
+        $student = Student::query()->find($studentId);
+
         return $student !== null && $student->organization_id === $this->contextId();
     }
 

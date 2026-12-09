@@ -26,7 +26,9 @@ class OrganizationMembership extends Model
     use HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */

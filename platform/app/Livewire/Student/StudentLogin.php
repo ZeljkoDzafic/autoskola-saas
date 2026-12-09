@@ -2,14 +2,15 @@
 
 namespace App\Livewire\Student;
 
-use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class StudentLogin extends Component
 {
     public string $email = '';
+
     public string $password = '';
 
     public function login(): void
@@ -29,6 +30,7 @@ class StudentLogin extends Component
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password])) {
             RateLimiter::hit($key, 60);
             $this->addError('email', __('portal.invalid_credentials'));
+
             return;
         }
 

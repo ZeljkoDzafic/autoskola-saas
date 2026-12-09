@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -24,14 +23,14 @@ return new class extends Migration
             )
         ");
 
-        DB::statement("
+        DB::statement('
             CREATE INDEX idx_access_audit_logs_org_created
               ON access_audit_logs (acting_organization_id, created_at)
-        ");
-        DB::statement("
+        ');
+        DB::statement('
             CREATE INDEX idx_access_audit_logs_action
               ON access_audit_logs (action)
-        ");
+        ');
 
         // Append-only: zabrana UPDATE i DELETE na nivou baze.
         DB::statement("
@@ -44,18 +43,18 @@ return new class extends Migration
             END;
             $$
         ");
-        DB::statement("
+        DB::statement('
             CREATE TRIGGER block_audit_update_trigger
               BEFORE UPDATE OR DELETE ON access_audit_logs
               FOR EACH ROW
               EXECUTE FUNCTION block_audit_mutation()
-        ");
+        ');
     }
 
     public function down(): void
     {
-        DB::statement("DROP TRIGGER IF EXISTS block_audit_update_trigger ON access_audit_logs");
-        DB::statement("DROP FUNCTION IF EXISTS block_audit_mutation()");
+        DB::statement('DROP TRIGGER IF EXISTS block_audit_update_trigger ON access_audit_logs');
+        DB::statement('DROP FUNCTION IF EXISTS block_audit_mutation()');
         Schema::dropIfExists('access_audit_logs');
     }
 };

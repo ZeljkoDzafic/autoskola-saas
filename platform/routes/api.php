@@ -10,6 +10,8 @@ use App\Http\Controllers\Public\StudentAuthController;
 use App\Http\Controllers\Public\StudentController;
 use App\Http\Controllers\Public\TestAttemptController;
 use App\Http\Controllers\Public\TheoryClassController;
+use App\Http\Controllers\Public\VerifySimulatorLicense;
+use App\Http\Controllers\Student\Announcements;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -62,6 +64,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // Health check.
 Route::get('/up', [HealthController::class, 'check'])->name('up');
 
-Route::post('/simulator/v1/license/verify', \App\Http\Controllers\Public\VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
-Route::get('/public/student/announcements', [\App\Http\Controllers\Student\Announcements::class, 'index'])
+Route::post('/simulator/v1/license/verify', VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
+Route::get('/public/student/announcements', [Announcements::class, 'index'])
     ->middleware(['auth:sanctum', 'tenant:student'])->name('public.student.announcements');

@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -10,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("
+        DB::statement('
             CREATE TABLE test_answers (
               id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
               organization_id uuid NOT NULL REFERENCES organizations(id),
@@ -20,7 +19,7 @@ return new class extends Migration
               is_correct boolean NOT NULL DEFAULT false,
               created_at timestamptz NOT NULL DEFAULT now()
             )
-        ");
+        ');
     }
 
     public function down(): void

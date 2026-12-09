@@ -92,6 +92,7 @@ final class ManageOperations
 
         return to_route('filament.platform.pages.operacije', status: 303);
     }
+
     private function createLicense(Operations $ops, string $organization, string $label, CarbonImmutable $end): string
     {
         $now = CarbonImmutable::now();
@@ -111,5 +112,4 @@ final class ManageOperations
     {
         return response()->view('filament.platform.license-issued', ['key' => $key], headers: ['Cache-Control' => 'no-store, private']);
     }
-
 }

@@ -7,8 +7,6 @@ namespace App\Policies;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Authorization\EvaluatesAccess;
-use App\Support\Authorization\Permission;
-use App\Support\Authorization\Purpose;
 
 final class OrganizationPolicy
 {

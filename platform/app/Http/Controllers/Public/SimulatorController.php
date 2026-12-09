@@ -47,11 +47,11 @@ final class SimulatorController extends Controller
             ->where('status', '!=', 'cancelled')
             ->where(function ($q) use ($validated) {
                 $q->whereBetween('starts_at', [$validated['starts_at'], $validated['ends_at']])
-                  ->orWhereBetween('ends_at', [$validated['starts_at'], $validated['ends_at']])
-                  ->orWhere(function ($q2) use ($validated) {
-                      $q2->where('starts_at', '<', $validated['starts_at'])
-                         ->where('ends_at', '>', $validated['ends_at']);
-                  });
+                    ->orWhereBetween('ends_at', [$validated['starts_at'], $validated['ends_at']])
+                    ->orWhere(function ($q2) use ($validated) {
+                        $q2->where('starts_at', '<', $validated['starts_at'])
+                            ->where('ends_at', '>', $validated['ends_at']);
+                    });
             })->exists();
 
         if ($conflict) {
