@@ -41,6 +41,11 @@ return [
         'label' => 'Invoice',
         'plural' => 'Invoices',
     ],
+    'price_item' => [
+        'nav' => 'Price list',
+        'label' => 'Price list item',
+        'plural' => 'Price list items',
+    ],
     'theory' => [
         'class' => 'Theory class',
         'classes' => 'Theory classes',
@@ -118,6 +123,8 @@ return [
         'make' => 'Make',
         'model' => 'Model',
         'display_name' => 'Instructor name',
+        'code' => 'Code',
+        'price_item' => 'Price list item (fills in the amount)',
         'name' => 'Name',
         'timezone' => 'Time zone',
         'invoice_number' => 'Invoice number',

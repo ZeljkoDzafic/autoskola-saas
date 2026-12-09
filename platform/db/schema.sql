@@ -675,3 +675,52 @@ CREATE POLICY school_owner_invites_scope ON school_owner_invites
     OR organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
   WITH CHECK (current_setting('autoskola.platform_operations', true) = 'enabled'
     OR organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 39: RLS na preostalim tenant tabelama
+ALTER TABLE simulators ENABLE ROW LEVEL SECURITY;
+CREATE POLICY simulators_tenant_isolation ON simulators
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE simulator_bookings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY simulator_bookings_tenant_isolation ON simulator_bookings
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE student_progress ENABLE ROW LEVEL SECURITY;
+CREATE POLICY student_progress_tenant_isolation ON student_progress
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 40: Dvostepena prijava osoblja (kod na e-mail)
+ALTER TABLE users ADD COLUMN has_email_authentication boolean NOT NULL DEFAULT false;
+
+-- Sekcija 41: Fiskalni trag na fakturi
+ALTER TABLE invoices
+  ADD COLUMN fiscal_receipt_number text,
+  ADD COLUMN fiscal_jurisdiction text CHECK (fiscal_jurisdiction IN ('ba-fbih','ba-srp','rs','mk')),
+  ADD COLUMN fiscalized_at timestamptz,
+  ADD COLUMN fiscal_payload jsonb;
+ALTER TABLE invoices ADD CONSTRAINT invoices_fiscal_trace_complete CHECK (
+  (fiscal_receipt_number IS NULL AND fiscal_jurisdiction IS NULL AND fiscalized_at IS NULL AND fiscal_payload IS NULL)
+  OR (fiscal_receipt_number IS NOT NULL AND fiscal_jurisdiction IS NOT NULL AND fiscalized_at IS NOT NULL AND fiscal_payload IS NOT NULL)
+);
+CREATE UNIQUE INDEX idx_invoices_fiscal_receipt ON invoices (fiscal_jurisdiction, fiscal_receipt_number)
+  WHERE fiscal_receipt_number IS NOT NULL;
+
+-- Sekcija 42: Cjenovnik
+CREATE TABLE price_items (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  code varchar(40) NOT NULL,
+  name varchar(160) NOT NULL,
+  category varchar(4),
+  amount numeric(12,2) NOT NULL CHECK (amount >= 0),
+  currency char(3) NOT NULL,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, code)
+);
+ALTER TABLE price_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE price_items FORCE ROW LEVEL SECURITY;
+CREATE POLICY price_items_tenant_isolation ON price_items
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);

@@ -283,12 +283,6 @@ parameters:
 			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
 
 		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 3
-			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
-
-		-
 			message: '#^Call to an undefined method App\\Models\\Invoice\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Invoice\>\:\:payments\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -341,12 +335,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Filament/Practice/Resources/Lessons/LessonResource.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Filament/Practice/Resources/Payments/PaymentResource.php
 
 		-
 			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Payment\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
@@ -668,12 +656,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Hash\:\:make\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Public/StudentAuthController.php
-
-		-
-			message: '#^Parameter \#2 \$hashedValue of static method Illuminate\\Support\\Facades\\Hash\:\:check\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Public/StudentAuthController.php
@@ -1013,24 +995,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Http/Middleware/ScopePracticeUpdates.php
-
-		-
-			message: '#^Cannot access property \$headers on mixed\.$#'
-			identifier: property.nonObject
-			count: 4
-			path: app/Http/Middleware/SecurityHeaders.php
-
-		-
-			message: '#^Cannot call method set\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: app/Http/Middleware/SecurityHeaders.php
-
-		-
-			message: '#^Method App\\Http\\Middleware\\SecurityHeaders\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Middleware/SecurityHeaders.php
 
 		-
 			message: '#^Cannot access property \$headers on mixed\.$#'

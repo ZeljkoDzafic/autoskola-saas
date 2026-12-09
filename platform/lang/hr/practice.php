@@ -41,6 +41,11 @@ return [
         'label' => 'Račun',
         'plural' => 'Računi',
     ],
+    'price_item' => [
+        'nav' => 'Cjenik',
+        'label' => 'Stavka cjenika',
+        'plural' => 'Stavke cjenika',
+    ],
     'theory' => [
         'class' => 'Teorijski sat',
         'classes' => 'Teorijska nastava',
@@ -118,6 +123,8 @@ return [
         'make' => 'Marka',
         'model' => 'Model',
         'display_name' => 'Ime instruktora',
+        'code' => 'Šifra',
+        'price_item' => 'Stavka cjenika (popunjava iznos)',
         'name' => 'Naziv',
         'timezone' => 'Vremenska zona',
         'invoice_number' => 'Broj računa',

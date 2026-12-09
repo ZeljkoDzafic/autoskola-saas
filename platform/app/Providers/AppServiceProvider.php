@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Billing\Fiscalization\FiscalizationRouter;
+use App\Domain\Billing\FiscalizationAdapter;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\Enrollment;
@@ -15,6 +17,7 @@ use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\Payment;
 use App\Models\PersonalAccessToken;
+use App\Models\PriceItem;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\QuestionOption;
@@ -41,6 +44,7 @@ use App\Policies\LocationPolicy;
 use App\Policies\OrganizationMembershipPolicy;
 use App\Policies\OrganizationPolicy;
 use App\Policies\PaymentPolicy;
+use App\Policies\PriceItemPolicy;
 use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
 use App\Policies\SimulatorBookingPolicy;
@@ -82,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Exam::class,
         Invoice::class,
         Payment::class,
+        PriceItem::class,
         Organization::class,
         Simulator::class,
         SimulatorBooking::class,
@@ -102,6 +107,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->singleton(ReadAuditAggregator::class);
+
+        // Fiskalizacija je fail-closed: FiscalizationRouter baca izuzetak za svaku jurisdikciju koja
+        // nije izricito ukljucena i ovjerena (config/fiscalization.php, sve enabled=false). Nema
+        // tihog no-op fallbacka ni lokalno; NullFiscalizationAdapter se u testovima bindva eksplicitno.
+        $this->app->bind(FiscalizationAdapter::class, FiscalizationRouter::class);
     }
 
     public function boot(): void
@@ -140,6 +150,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Exam::class, ExamPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(PriceItem::class, PriceItemPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(OrganizationMembership::class, OrganizationMembershipPolicy::class);
         Gate::policy(AccessAuditLog::class, AccessAuditLogPolicy::class);

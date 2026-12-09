@@ -41,6 +41,11 @@ return [
         'label' => 'Faktura',
         'plural' => 'Fakture',
     ],
+    'price_item' => [
+        'nav' => 'Cenovnik',
+        'label' => 'Stavka cenovnika',
+        'plural' => 'Stavke cenovnika',
+    ],
     'theory' => [
         'class' => 'Teorijski čas',
         'classes' => 'Teorijska nastava',
@@ -118,6 +123,8 @@ return [
         'make' => 'Marka',
         'model' => 'Model',
         'display_name' => 'Ime instruktora',
+        'code' => 'Šifra',
+        'price_item' => 'Stavka cenovnika (popunjava iznos)',
         'name' => 'Naziv',
         'timezone' => 'Vremenska zona',
         'invoice_number' => 'Broj fakture',

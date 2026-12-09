@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\FiscalJurisdiction;
 use App\Enums\InvoiceStatus;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
@@ -19,10 +20,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $organization_id
  * @property string $student_id
  * @property string $invoice_number
- * @property string $invoice_status
+ * @property InvoiceStatus $invoice_status
  * @property CarbonImmutable $issued_on
  * @property CarbonImmutable|null $due_on
  * @property float $amount
+ * @property string|null $currency
+ * @property string|null $fiscal_receipt_number
+ * @property FiscalJurisdiction|null $fiscal_jurisdiction
+ * @property CarbonImmutable|null $fiscalized_at
+ * @property array<string, scalar|null>|null $fiscal_payload
  * @property-read Organization $organization
  * @property-read Student $student
  * @property-read HasMany<int, Payment> $payments
@@ -50,6 +56,9 @@ class Invoice extends Model
             'issued_on' => 'immutable_datetime',
             'due_on' => 'immutable_datetime',
             'amount' => 'decimal:2',
+            'fiscal_jurisdiction' => FiscalJurisdiction::class,
+            'fiscalized_at' => 'immutable_datetime',
+            'fiscal_payload' => 'array',
         ];
     }
 
