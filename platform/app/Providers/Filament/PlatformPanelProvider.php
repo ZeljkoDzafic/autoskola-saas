@@ -5,6 +5,9 @@ namespace App\Providers\Filament;
 use App\Filament\Platform\Pages\PlatformOperations;
 use App\Filament\Platform\Resources\Organizations\OrganizationResource;
 use App\Filament\Platform\Resources\Users\UserResource;
+use App\Filament\Shared\Pages\Profile;
+use App\Support\Authorization\StaffMfa;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -22,7 +25,12 @@ class PlatformPanelProvider extends PanelProvider
             ->path('platform')
             ->assets([Css::make('platform-operations', asset('css/platform-operations.css'))])
             ->login()
-            ->profile()
+            // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
+            ->multiFactorAuthentication(
+                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                isRequired: fn (): bool => StaffMfa::required(),
+            )
+            ->profile(Profile::class, isSimple: false)
             ->pages([Dashboard::class, PlatformOperations::class])
             ->middleware([
                 'web',
