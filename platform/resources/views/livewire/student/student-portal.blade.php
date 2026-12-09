@@ -11,6 +11,12 @@
     <a class="button button-outline" href="{{ route('student.announcements') }}">{{ __('operations.messages') }} →</a>
     <a class="button button-outline" href="{{ route('student.assignments.index') }}">{{ __('assignments.title') }} →</a>
     <h1>{{ __('landing.portal') }}</h1>
+    @if (session('calendar_url'))
+        <aside class="portal-reminder">
+            <strong>{{ __('booking.calendar.issued') }}</strong>
+            <input type="text" readonly value="{{ session('calendar_url') }}" onfocus="this.select()" style="width:100%">
+        </aside>
+    @endif
     @if ($reminder)
         <aside class="portal-reminder">
             <strong>{{ __('booking.reminder') }}</strong>
@@ -43,6 +49,10 @@
                 @endforelse
             </section>
         </div>
+        <form method="post" action="{{ route('student.calendar.issue') }}">
+            @csrf
+            <button class="button button-outline" type="submit">{{ __('booking.calendar.subscribe') }}</button>
+        </form>
     @else
         <p>{{ __('portal.no_student') }}</p>
     @endif

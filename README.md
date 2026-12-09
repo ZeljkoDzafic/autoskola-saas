@@ -29,6 +29,7 @@ Svaka autoskola je zasebni tenant (organizacija). Polaznik ima jedan identitet n
 | Dokument | Sadržaj |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Kanonski izvor pravila za AI agente |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Redoslijed izdanja, DB role, MFA, fiskalizacija i `deploy:check` release gate |
 | [docker-compose.yml](docker-compose.yml) | Lokalni Docker servisi |
 | `platform/db/schema.sql` | Pregledni PostgreSQL DDL snapshot |
 | `platform/tests/` | Testovi (tenant izolacija, feature, unit) |
@@ -109,7 +110,11 @@ docker compose exec app php artisan test
 2. Pripremi PostgreSQL 17, Redis i privatni S3-kompatibilni bucket. Ako su PostgreSQL ili Redis zasebni resursi na istom Coolify odredištu, uključi **Connect to predefined network** i provjeri stvarna DNS imena servisa.
 3. Unesi runtime varijable u Coolify prema [produkcijskom predlošku](platform/.env.production.example). Za novu instalaciju generiši ključ komandom `docker compose exec app php artisan key:generate --show`. Isti ključ zadrži pri narednim izdanjima. Postavi javni HTTPS URL kao `APP_URL`.
 4. Koristi migracijski račun sa pravima za šemu i potrebne PostgreSQL ekstenzije (`pgcrypto`, `btree_gist`, `citext`). Aplikacijskom računu dodijeli pristup potrebnim tabelama bez vlasništva, superuser i `BYPASSRLS` prava. Za `access_audit_logs` dozvoli samo potrebna prava čitanja i umetanja. Pripremi grantove za nove tabele prije puštanja verzije.
-5. Napravi backup baze prije deploya. Servis `migrate` izvršava migracije kao zaseban korak. Aplikacija, Horizon i scheduler čekaju uspješan završetak. Nakon deploya provjeri izlaz migracijskog servisa, `/up`, javni direktorij i status Horizona. Provjeri prijavu i tenant izolaciju s testnim računima na stagingu prije rada sa stvarnim podacima.
+5. Nakon deploya pokreni `php artisan deploy:check` (release gate, vidi [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)). Napravi backup baze prije deploya. Servis `migrate` izvršava migracije kao zaseban korak. Aplikacija, Horizon i scheduler čekaju uspješan završetak. Nakon deploya provjeri izlaz migracijskog servisa, `/up`, javni direktorij i status Horizona. Provjeri prijavu i tenant izolaciju s testnim računima na stagingu prije rada sa stvarnim podacima.
+
+## Kontinuirana integracija
+
+`.github/workflows/ci.yml` pokreće Composer audit, Pint, PHPStan (Larastan, uz `phpstan-baseline.neon`), PHPUnit nad PostgreSQL 17 i skeniranje tajni. Lokalno: `docker compose exec app vendor/bin/pint --test && docker compose exec app vendor/bin/phpstan analyse && docker compose exec app php artisan test`.
 
 ## Status
 

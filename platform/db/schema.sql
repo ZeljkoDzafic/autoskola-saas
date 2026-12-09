@@ -724,3 +724,25 @@ ALTER TABLE price_items FORCE ROW LEVEL SECURITY;
 CREATE POLICY price_items_tenant_isolation ON price_items
   USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 43: Kalendar termina polaznika (ICS pretplata, samo hash tajnog dijela)
+ALTER TABLE students ADD COLUMN calendar_token_hash char(64) UNIQUE;
+
+-- Sekcija 44: Rate placanja
+ALTER TABLE invoices ADD CONSTRAINT invoices_org_id_unique UNIQUE (organization_id, id);
+CREATE TABLE invoice_installments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  invoice_id uuid NOT NULL,
+  position smallint NOT NULL,
+  due_on date NOT NULL,
+  amount numeric(12,2) NOT NULL CHECK (amount > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (invoice_id, position),
+  FOREIGN KEY (organization_id, invoice_id) REFERENCES invoices (organization_id, id) ON DELETE CASCADE
+);
+ALTER TABLE invoice_installments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoice_installments FORCE ROW LEVEL SECURITY;
+CREATE POLICY invoice_installments_tenant_isolation ON invoice_installments
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);

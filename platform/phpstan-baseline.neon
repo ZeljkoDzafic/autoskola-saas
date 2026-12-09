@@ -229,8 +229,8 @@ parameters:
 			path: app/Filament/Practice/Pages/SchoolReports.php
 
 		-
-			message: '#^Cannot call method setTimezone\(\) on Carbon\\CarbonImmutable\|string\.$#'
-			identifier: method.nonObject
+			message: '#^Parameter \#1 \$timeZone of method Carbon\\CarbonImmutable\:\:setTimezone\(\) expects DateTimeZone\|int\|string, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Filament/Practice/Pages/WeeklySchedule.php
 

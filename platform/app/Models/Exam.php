@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $organization_id
  * @property string $enrollment_id
  * @property string $student_id
- * @property string $exam_type
+ * @property ExamType $exam_type
  * @property ExamStatus $exam_status
  * @property string|null $instructor_id
  * @property string|null $vehicle_id

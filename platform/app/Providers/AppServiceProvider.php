@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Instructor;
 use App\Models\Invoice;
+use App\Models\InvoiceInstallment;
 use App\Models\Lesson;
 use App\Models\LessonRequest;
 use App\Models\Location;
@@ -85,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         LessonRequest::class,
         Exam::class,
         Invoice::class,
+        InvoiceInstallment::class,
         Payment::class,
         PriceItem::class,
         Organization::class,

@@ -14,6 +14,15 @@ return [
     'fiscalized' => 'Invoice fiscalized.',
     'fiscalization_failed' => 'Fiscalization failed. The invoice stays unfiscalized; check the fiscalization settings or contact support.',
     'fiscal_receipt_number' => 'Fiscal number',
+    'installments' => [
+        'title' => 'Installments',
+        'create' => 'Installment plan',
+        'count' => 'Number of installments',
+        'first_due' => 'First due date',
+        'created' => 'Installment plan created.',
+        'failed' => 'An installment plan cannot be created for this invoice.',
+        'overdue' => 'overdue :count',
+    ],
     'status' => [
         'pending' => 'Pending',
         'paid' => 'Confirmed',

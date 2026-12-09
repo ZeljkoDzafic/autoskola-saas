@@ -14,6 +14,15 @@ return [
     'fiscalized' => 'Račun je fiskalizovan.',
     'fiscalization_failed' => 'Fiskalizacija nije uspela. Račun ostaje nefiskalizovan; proveri podešavanja fiskalizacije ili kontaktiraj podršku.',
     'fiscal_receipt_number' => 'Fiskalni broj',
+    'installments' => [
+        'title' => 'Rate',
+        'create' => 'Plan rata',
+        'count' => 'Broj rata',
+        'first_due' => 'Rok prve rate',
+        'created' => 'Plan rata je kreiran.',
+        'failed' => 'Plan rata nije moguće kreirati za ovaj račun.',
+        'overdue' => 'kasni :count',
+    ],
     'status' => [
         'pending' => 'Na čekanju',
         'paid' => 'Potvrđena',

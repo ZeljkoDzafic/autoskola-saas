@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\LessonStatus;
 use App\Support\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,8 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $instructor_id
  * @property string $vehicle_id
  * @property string $lesson_status
- * @property string $starts_at
- * @property string $ends_at
+ * @property CarbonImmutable $starts_at
+ * @property CarbonImmutable $ends_at
  * @property string|null $notes
  * @property-read Organization $organization
  * @property-read Enrollment $enrollment

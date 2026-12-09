@@ -3,7 +3,7 @@
 return [
     'instructor_activity' => 'Rad instruktora · posljednjih 30 dana',
     'missed' => 'Izostanci',
-    'last_completed' => 'Posljednji održani čas',
+    'last_completed' => 'Posljednji održani termin',
     'last_denial' => 'Posljednje odbijanje',
     'device_mismatch' => 'Druga instalacija',
     'rotate' => 'Zamijeni ključ',
@@ -41,6 +41,6 @@ return [
         'locations' => 'Lokacije',
         'instructors' => 'Aktivni instruktori',
         'students' => 'Polaznici',
-        'lessons' => 'Zakazani budući časovi',
+        'lessons' => 'Zakazani budući termini',
     ],
 ];
