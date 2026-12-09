@@ -9,6 +9,9 @@ namespace App\Support\Audit;
  */
 final class AuditEvent
 {
+    /**
+     * @param  array<string, mixed>|null  $context
+     */
     public function __construct(
         public readonly string $action,
         public readonly string $resourceType,

@@ -6,6 +6,7 @@ use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\Instructor;
 use App\Models\Invoice;
 use App\Models\Lesson;
 use App\Models\LessonRequest;
@@ -72,7 +73,7 @@ class AppServiceProvider extends ServiceProvider
 {
     private const array AUDITED_WRITE_MODELS = [
         Location::class,
-        \App\Models\Instructor::class,
+        Instructor::class,
         Vehicle::class,
         Student::class,
         Enrollment::class,

@@ -1,0 +1,1369 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access property \$email on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot access property \$locale on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot access property \$student on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot access property \$user on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot call method format\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot call method subject\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Cannot call method to\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\SendLessonReminders\:\:eligible\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function __ expects array\<string, bool\|\(Closure\(string\)\: string\)\|float\|int\|string\|null\>, array\{school\: string, time\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/SendLessonReminders.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\SaveClass\:\:findConflict\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Scheduling/SaveClass.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\SaveClass\:\:handle\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Scheduling/SaveClass.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:fill\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Scheduling/SaveClass.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\QuestionOption\>\:\:map\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access offset ''correct'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access offset ''options'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access property \$id on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access property \$is_correct on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access property \$option_text on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot access property \$sort_order on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot call method all\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Method App\\Domain\\Training\\PracticeTest\:\:submit\(\) has parameter \$answers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Domain/Training/PracticeTest.php
+
+		-
+			message: '#^Cannot call method on\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Filament/Platform/Pages/PlatformOperations.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Filament/Platform/Pages/PlatformOperations.php
+
+		-
+			message: '#^Method App\\Filament\\Platform\\Pages\\PlatformOperations\:\:getViewData\(\) should return array\<string, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Platform/Pages/PlatformOperations.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\SetsPostgresTenantVariable\:\:set\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Platform/Pages/PlatformOperations.php
+
+		-
+			message: '#^Parameter \$organization of method App\\Domain\\Platform\\Operations\:\:audit\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Platform/Pages/PlatformOperations.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\CarbonImmutable\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/DailyOperations.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Filament/Practice/Pages/EnrollmentRegister.php
+
+		-
+			message: '#^Cannot call method addDay\(\) on Carbon\\CarbonImmutable\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Cannot call method on\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on Carbon\\CarbonImmutable\|null\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on Carbon\\CarbonImmutable\|string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Practice/Pages/WeeklySchedule.php
+
+		-
+			message: '#^Parameter \#1 \$timezone of static method Carbon\\CarbonImmutable\:\:now\(\) expects DateTimeZone\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/WeeklySchedule.php
+
+		-
+			message: '#^Parameter \#2 \$timezone of static method Carbon\\CarbonImmutable\:\:parse\(\) expects DateTimeZone\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/WeeklySchedule.php
+
+		-
+			message: '#^Anonymous function should return Illuminate\\Database\\Eloquent\\Builder but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Resources/Enrollments/EnrollmentResource.php
+
+		-
+			message: '#^Anonymous function should return int\|null but returns float\|int\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Resources/Enrollments/EnrollmentResource.php
+
+		-
+			message: '#^Binary operation "\-" between mixed and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Filament/Practice/Resources/Enrollments/EnrollmentResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:withTrainingBalance\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Practice/Resources/Enrollments/EnrollmentResource.php
+
+		-
+			message: '#^Anonymous function should return string\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Resources/Instructors/InstructorResource.php
+
+		-
+			message: '#^Anonymous function should return string\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 3
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Invoice\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Invoice\>\:\:payments\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Invoice\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Invoice\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Parameter \#1 \$num1 of function bcadd expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Parameter \#1 \$num1 of function bcsub expects numeric\-string, ''\-INF''\|''INF''\|''NAN''\|numeric\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Parameter \#2 \$num2 of function bcsub expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Resources/Invoices/InvoiceResource.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\Enrollment\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Practice/Resources/LessonRequests/LessonRequestResource.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Filament/Practice/Resources/LessonRequests/LessonRequestResource.php
+
+		-
+			message: '#^Anonymous function should return App\\Models\\Lesson but returns App\\Models\\Lesson\|App\\Models\\TheoryClass\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Filament/Practice/Resources/Lessons/LessonResource.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Filament/Practice/Resources/Payments/PaymentResource.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Payment\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Resources/Payments/PaymentResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\TheoryClass\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\TheoryClass\>\:\:attendees\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Filament/Practice/Resources/TheoryAttendees/TheoryAttendeeResource.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Relations\\HasOneOrMany\<App\\Models\\TheoryClassAttendee,App\\Models\\TheoryClass,Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\TheoryClassAttendee\>\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Resources/TheoryAttendees/TheoryAttendeeResource.php
+
+		-
+			message: '#^Method App\\Filament\\Practice\\Support\\PracticeLang\:\:t\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Filament/Practice/Support/PracticeLang.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: app/Filament/Practice/Support/PracticeResource.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:mapWithKeys\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\<non\-falsy\-string\>, Closure\(App\\Models\\Enrollment\)\: non\-empty\-array\<non\-falsy\-string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Support/PracticeResource.php
+
+		-
+			message: '#^Parameter \#1 \$options of method Filament\\Forms\\Components\\Select\:\:options\(\) expects array\<array\<string\>\|string\>\|Closure\|Illuminate\\Contracts\\Support\\Arrayable\|string\|null, array\<int\|string, array\|int\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Support/PracticeResource.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: array.invalidKey
+			count: 2
+			path: app/Filament/Practice/Support/PracticeResource.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between PDO and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/HealthController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 2
+			path: app/Http/Controllers/HealthController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:issue\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:publish\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:revoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:rotate\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:showKey\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:withdraw\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Parameter \#1 \$key of method App\\Http\\Controllers\\Platform\\ManageOperations\:\:showKey\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\CarbonImmutable\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Parameter \#2 \$organization of method App\\Http\\Controllers\\Platform\\ManageOperations\:\:createLicense\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Parameter \#3 \$label of method App\\Http\\Controllers\\Platform\\ManageOperations\:\:createLicense\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Parameter \#4 \$organization of method App\\Domain\\Platform\\Operations\:\:audit\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/ManageOperations.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\OnboardSchool\:\:accept\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\OnboardSchool\:\:issue\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Platform\\OnboardSchool\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Parameter \#1 \$known_string of function hash_equals expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Parameter \#1 \$string of function mb_strtolower expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Hash\:\:make\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Platform/OnboardSchool.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Cannot call method on\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Parameter \#1 \$text of method App\\Http\\Controllers\\Practice\\ExportEnrollments\:\:cell\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 4
+			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\CarbonImmutable\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\PrintEnrollment\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/PrintEnrollment.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/SelectSchool.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\SelectSchool\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/SelectSchool.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\SelectSchool\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/SelectSchool.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\ExamController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/ExamController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\ExamController\:\:recordResult\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/ExamController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\ExamController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/ExamController.php
+
+		-
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/ExamController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Public/ProgressController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\ProgressController\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/ProgressController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\QuestionBankController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/QuestionBankController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\SchoolController\:\:__invoke\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/SchoolController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Public/SimulatorController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\SimulatorController\:\:book\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/SimulatorController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\SimulatorController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/SimulatorController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\StudentAuthController\:\:login\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\StudentAuthController\:\:register\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\SetsPostgresTenantVariable\:\:set\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\TenantContext\:\:runFor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Hash\:\:check\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Parameter \#1 \$value of static method Illuminate\\Support\\Facades\\Hash\:\:make\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Parameter \#2 \$hashedValue of static method Illuminate\\Support\\Facades\\Hash\:\:check\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/StudentAuthController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Controllers/Public/StudentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\StudentController\:\:lessons\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/StudentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\StudentController\:\:me\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/StudentController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\TestAttemptController\:\:answers\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\TestAttemptController\:\:start\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) expects callable\(mixed, int\|string\)\: array\{id\: mixed, category\: mixed, area\: mixed, question_text\: mixed, options\: Illuminate\\Support\\Collection\<int\|string, array\{id\: mixed, question_id\: mixed, option_text\: mixed, sort_order\: mixed\}\>\}, Closure\(array\)\: array\{id\: mixed, category\: mixed, area\: mixed, question_text\: mixed, options\: Illuminate\\Support\\Collection\<int\|string, array\{id\: mixed, question_id\: mixed, option_text\: mixed, sort_order\: mixed\}\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) expects callable\(mixed, int\|string\)\: array\{id\: mixed, question_id\: mixed, option_text\: mixed, sort_order\: mixed\}, Closure\(array\)\: array\{id\: mixed, question_id\: mixed, option_text\: mixed, sort_order\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Parameter \#2 \$bankId of method App\\Domain\\Training\\PracticeTest\:\:start\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Public/TheoryClassController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\TheoryClassController\:\:attend\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/TheoryClassController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Public\\TheoryClassController\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Public/TheoryClassController.php
+
+		-
+			message: '#^Parameter \#1 \$known_string of function hash_equals expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/VerifySimulatorLicense.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtolower expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Public/VerifySimulatorLicense.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\CarbonImmutable\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Public/VerifySimulatorLicense.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Cannot call method whereNull\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Announcements\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Announcements\:\:preferences\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Announcements\:\:read\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Parameter \#1 \$organization of method App\\Http\\Controllers\\Student\\Announcements\:\:visible\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Student/Announcements.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Assignments\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Assignments\:\:submit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\Assignments\:\:visible\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/Assignments.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\PracticeTests\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\PracticeTests\:\:show\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\PracticeTests\:\:start\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\PracticeTests\:\:submit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Parameter \#2 \$answers of method App\\Domain\\Training\\PracticeTest\:\:submit\(\) expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Parameter \#2 \$bankId of method App\\Domain\\Training\\PracticeTest\:\:start\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/PracticeTests.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Student/RequestLessons.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\RequestLessons\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/RequestLessons.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\RequestLessons\:\:store\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/RequestLessons.php
+
+		-
+			message: '#^Cannot call method getStatusCode\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Middleware/AuditRequest.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\AuditRequest\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/AuditRequest.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\RequireTenant\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/RequireTenant.php
+
+		-
+			message: '#^Anonymous function should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Http\\Middleware\\ResolveTenant\:\:denialReason\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\SetsPostgresTenantVariable\:\:set\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\TenantContext\:\:runFor\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Parameter \$actingOrganizationId of class App\\Support\\Audit\\AuditEvent constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Parameter \$resourceId of class App\\Support\\Audit\\AuditEvent constructor expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Middleware/ResolveTenant.php
+
+		-
+			message: '#^Cannot access offset ''checksum'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Middleware/ScopePracticeUpdates.php
+
+		-
+			message: '#^Cannot access offset ''memo'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Middleware/ScopePracticeUpdates.php
+
+		-
+			message: '#^Cannot access offset ''path'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Middleware/ScopePracticeUpdates.php
+
+		-
+			message: '#^Cannot access offset ''snapshot'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Middleware/ScopePracticeUpdates.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\ScopePracticeUpdates\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/ScopePracticeUpdates.php
+
+		-
+			message: '#^Cannot access property \$headers on mixed\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: app/Http/Middleware/SecurityHeaders.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Middleware/SecurityHeaders.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\SecurityHeaders\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/SecurityHeaders.php
+
+		-
+			message: '#^Cannot access property \$headers on mixed\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Http/Middleware/SetCacheControlHeader.php
+
+		-
+			message: '#^Cannot call method set\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Middleware/SetCacheControlHeader.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\SetCacheControlHeader\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/SetCacheControlHeader.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\SetUiLocale\:\:handle\(\) should return Symfony\\Component\\HttpFoundation\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Middleware/SetUiLocale.php
+
+		-
+			message: '#^Method App\\Livewire\\Student\\StudentLogin\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Student/StudentLogin.php
+
+		-
+			message: '#^Cannot call method get\(\) on Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Lesson\>\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Livewire/Student/StudentPortal.php
+
+		-
+			message: '#^Cannot call method limit\(\) on Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Lesson\>\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Livewire/Student/StudentPortal.php
+
+		-
+			message: '#^Method App\\Livewire\\Student\\StudentPortal\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Student/StudentPortal.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Enrollment\>\:\:withTrainingBalance\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/Student/StudentPortal.php
+
+		-
+			message: '#^Class App\\Models\\AccessAuditLog has PHPDoc tag @property for property \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/AccessAuditLog.php
+
+		-
+			message: '#^Class App\\Models\\Enrollment uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Method App\\Models\\Enrollment\:\:scopeWithTrainingBalance\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Method App\\Models\\Enrollment\:\:scopeWithTrainingBalance\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Enrollment\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Lesson\> in PHPDoc tag @property\-read for property App\\Models\\Enrollment\:\:\$lessons is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Class App\\Models\\Exam uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Exam.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Instructor\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Instructor.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Lesson\> in PHPDoc tag @property\-read for property App\\Models\\Instructor\:\:\$lessons is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Instructor.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Payment\> in PHPDoc tag @property\-read for property App\\Models\\Invoice\:\:\$payments is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: '#^Method App\\Models\\LessonRequest\:\:enrollment\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LessonRequest.php
+
+		-
+			message: '#^Method App\\Models\\LessonRequest\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonRequest\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonRequest\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LessonRequest.php
+
+		-
+			message: '#^Class App\\Models\\Location has PHPDoc tag @property for property \$address with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Location.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Instructor\> in PHPDoc tag @property\-read for property App\\Models\\Location\:\:\$instructors is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Location.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Vehicle\> in PHPDoc tag @property\-read for property App\\Models\\Location\:\:\$vehicles is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Location.php
+
+		-
+			message: '#^Class App\\Models\\Organization uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Organization.php
+
+		-
+			message: '#^Class App\\Models\\OrganizationMembership has PHPDoc tag @property for property \$permissions with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/OrganizationMembership.php
+
+		-
+			message: '#^Method App\\Models\\Question\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Question\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Question\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Question.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\QuestionOption\> in PHPDoc tag @property\-read for property App\\Models\\Question\:\:\$options is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Question.php
+
+		-
+			message: '#^Method App\\Models\\QuestionBank\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\QuestionBank\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\QuestionBank\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/QuestionBank.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Question\> in PHPDoc tag @property\-read for property App\\Models\\QuestionBank\:\:\$questions is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/QuestionBank.php
+
+		-
+			message: '#^Method App\\Models\\QuestionOption\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\QuestionOption\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\QuestionOption\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/QuestionOption.php
+
+		-
+			message: '#^Method App\\Models\\Simulator\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Simulator\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Simulator\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Simulator.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\SimulatorBooking\> in PHPDoc tag @property\-read for property App\\Models\\Simulator\:\:\$bookings is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Simulator.php
+
+		-
+			message: '#^Method App\\Models\\SimulatorBooking\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\SimulatorBooking\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\SimulatorBooking\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/SimulatorBooking.php
+
+		-
+			message: '#^Class App\\Models\\Student uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Enrollment\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$enrollments is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Lesson\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$lessons is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\SimulatorBooking\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$simulatorBookings is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\StudentProgress\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$progress is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TestAttempt\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$testAttempts is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TheoryClassAttendee\> in PHPDoc tag @property\-read for property App\\Models\\Student\:\:\$theoryClassAttendees is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Method App\\Models\\StudentProgress\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\StudentProgress\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\StudentProgress\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/StudentProgress.php
+
+		-
+			message: '#^Method App\\Models\\TestAnswer\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TestAnswer\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TestAnswer\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TestAnswer.php
+
+		-
+			message: '#^Method App\\Models\\TestAttempt\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TestAttempt\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TestAttempt\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TestAttempt.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TestAnswer\> in PHPDoc tag @property\-read for property App\\Models\\TestAttempt\:\:\$answers is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/TestAttempt.php
+
+		-
+			message: '#^Method App\\Models\\TheoryClass\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TheoryClass\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TheoryClass\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TheoryClass.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TheoryClassAttendee\> in PHPDoc tag @property\-read for property App\\Models\\TheoryClass\:\:\$attendees is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/TheoryClass.php
+
+		-
+			message: '#^Method App\\Models\\TheoryClassAttendee\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TheoryClassAttendee\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TheoryClassAttendee\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TheoryClassAttendee.php
+
+		-
+			message: '#^Method App\\Models\\TrainingAssignment\:\:submissions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TrainingAssignment.php
+
+		-
+			message: '#^Method App\\Models\\TrainingAssignment\:\:theoryClass\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TrainingAssignment.php
+
+		-
+			message: '#^Method App\\Models\\TrainingAssignment\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TrainingAssignment\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TrainingAssignment\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TrainingAssignment.php
+
+		-
+			message: '#^Method App\\Models\\TrainingSubmission\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TrainingSubmission\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TrainingSubmission\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/TrainingSubmission.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Vehicle\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Vehicle.php
+
+		-
+			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Lesson\> in PHPDoc tag @property\-read for property App\\Models\\Vehicle\:\:\$lessons is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: app/Models/Vehicle.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/Authorization/AccessEvaluator.php
