@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -32,13 +33,17 @@ final class TestAttempt extends Model
     use BelongsToTenant, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'student_id', 'question_bank_id', 'status', 'score', 'max_score', 'started_at', 'finished_at',
+        'organization_id', 'student_id', 'question_bank_id', 'status', 'score', 'max_score', 'started_at', 'finished_at', 'question_snapshot',
     ];
+
+    protected $hidden = ['question_snapshot'];
 
     protected function casts(): array
     {
@@ -47,6 +52,7 @@ final class TestAttempt extends Model
             'finished_at' => 'immutable_datetime',
             'score' => 'integer',
             'max_score' => 'integer',
+            'question_snapshot' => 'array',
         ];
     }
 

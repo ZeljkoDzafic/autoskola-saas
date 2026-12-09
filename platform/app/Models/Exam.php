@@ -6,8 +6,10 @@ namespace App\Models;
 
 use App\Enums\ExamStatus;
 use App\Enums\ExamType;
+use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -38,9 +40,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Exam extends Model
 {
     use BelongsToTenant, HasUuids;
+    use HasFactory;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
@@ -49,6 +54,20 @@ class Exam extends Model
         'instructor_id', 'vehicle_id', 'scheduled_at', 'taken_at', 'score', 'max_score',
         'result_notes', 'certificate_issued',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Exam $exam): void {
+            if (! $exam->isDirty('enrollment_id') || $exam->isDirty('student_id')) {
+                return;
+            }
+
+            $exam->student_id = Enrollment::query()
+                ->where('organization_id', $exam->organization_id)
+                ->findOrFail($exam->enrollment_id)
+                ->student_id;
+        });
+    }
 
     protected function casts(): array
     {

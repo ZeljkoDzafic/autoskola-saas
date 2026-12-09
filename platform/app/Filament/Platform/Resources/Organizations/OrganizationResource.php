@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Filament\Platform\Resources\Organizations;
 
+use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
 use App\Models\Organization;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class OrganizationResource extends Resource
 {
@@ -35,18 +41,44 @@ class OrganizationResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([])->statePath('data');
+        return $schema->columns(2)->components([
+            TextInput::make('subscription_plan')->label(__('subscription.plan'))->maxLength(100),
+            Select::make('subscription_status')->label(__('practice.fields.status'))
+                ->options(collect(['unconfigured', 'trial', 'active', 'past_due', 'cancelled'])
+                    ->mapWithKeys(fn (string $status): array => [$status => __('subscription.status.'.$status)])->all())
+                ->required(),
+            TextInput::make('subscription_amount')->label(__('subscription.monthly'))->numeric()->minValue(0)
+                ->maxValue(99999999.99)->rule('decimal:0,2')->step('0.01')->requiredWith('subscription_currency'),
+            Select::make('subscription_currency')->label(__('practice.fields.currency'))
+                ->options(['BAM' => 'BAM', 'RSD' => 'RSD', 'EUR' => 'EUR', 'MKD' => 'MKD'])->requiredWith('subscription_amount'),
+            DatePicker::make('subscription_period_ends_on')->label(__('subscription.period_ends')),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([]);
+        return $table->recordActions([
+            Action::make('activate')->label(__('onboarding.activate'))->requiresConfirmation()->authorize('update')
+                ->visible(fn (Organization $record): bool => $record->status === 'pending')
+                ->action(fn (Organization $record): bool => $record->update(['status' => 'active'])),
+            EditAction::make()->label(__('subscription.title'))->button()->mutateRecordDataUsing(
+                fn (array $data, Organization $record): array => $data + $record->only([
+                    'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
+                ]),
+            ),
+        ])->columns([
+            TextColumn::make('public_name')->label(__('practice.fields.public_name')),
+            TextColumn::make('country_code')->label(__('practice.fields.country_code')),
+            TextColumn::make('status')->label(__('practice.fields.status')),
+            TextColumn::make('subscription_status')->label(__('subscription.title'))->badge()
+                ->formatStateUsing(fn (string $state): string => __('subscription.status.'.$state)),
+        ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => \App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations::route('/'),
+            'index' => ListOrganizations::route('/'),
         ];
     }
 }

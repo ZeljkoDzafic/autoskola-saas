@@ -72,7 +72,7 @@ final class AccessEvaluator
         }
 
         $student = \App\Models\Student::query()->find($studentId);
-        return $student !== null && $student->organization_id === $contextId();
+        return $student !== null && $student->organization_id === $this->contextId();
     }
 
     private function contextId(): ?string

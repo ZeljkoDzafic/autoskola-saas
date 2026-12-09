@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,12 +30,15 @@ class Instructor extends Model
     use BelongsToTenant, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'user_id', 'display_name', 'status', 'license_number', 'location_id',
+        'email', 'phone', 'license_expires_on', 'hired_on', 'notes',
     ];
 
     /** @return BelongsTo<Organization, $this> */

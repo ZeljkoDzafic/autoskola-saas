@@ -92,6 +92,7 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         $today = CarbonImmutable::now()->toDateString();
 
         return $this->organizationMemberships()
+            ->where('role', '!=', 'student')
             ->where('active_from', '<=', $today)
             ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', $today))
             ->exists();

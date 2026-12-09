@@ -1,75 +1,59 @@
 <?php
 
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Enums\ExamType;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Organization;
 use App\Models\Student;
-use App\Models\User;
+use Tests\DatabaseTestCase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+final class ExamTest extends DatabaseTestCase
+{
+    public function test_theory_exam_is_listed_for_its_student(): void
+    {
+        $exam = $this->exam();
 
-it('can create and list exams for a student within one tenant', function () {
-    $org = Organization::factory()->create(['public_name' => 'Test AutoSkola']);
-    $student = Student::factory()->create(['organization_id' => $org->id]);
-    $enrollment = Enrollment::factory()->create([
-        'organization_id' => $org->id,
-        'student_id' => $student->id,
-    ]);
+        $this->assertSame(ExamType::Theory, $exam->exam_type);
+        $this->assertSame([$exam->id], Exam::query()->where('student_id', $exam->student_id)->pluck('id')->all());
+    }
 
-    app(\App\Support\Tenancy\TenantContext::class)->set($org->id);
+    public function test_exam_records_are_scoped_to_the_active_organization(): void
+    {
+        $first = $this->exam();
+        $this->exam();
 
-    $exam = Exam::factory()->create([
-        'organization_id' => $org->id,
-        'enrollment_id' => $enrollment->id,
-        'student_id' => $student->id,
-        'exam_type' => 'theory',
-        'exam_status' => 'scheduled',
-    ]);
+        $this->selectOrganization($first->organization_id);
 
-    expect($exam->exam_type)->toBe('theory');
-    expect($exam->organization_id)->toBe($org->id);
+        $this->assertSame([$first->id], Exam::query()->pluck('id')->all());
+    }
 
-    $exams = Exam::query()->where('student_id', $student->id)->get();
-    expect($exams->count())->toBe(1);
-});
+    public function test_exam_result_reports_passed_and_failed(): void
+    {
+        $exam = $this->exam([
+            'exam_type' => 'practical', 'exam_status' => 'passed', 'score' => 85, 'max_score' => 100,
+        ]);
 
-it('tenant isolation applies to exams', function () {
-    $orgA = Organization::factory()->create();
-    $orgB = Organization::factory()->create();
+        $this->assertTrue($exam->isPassed());
+        $this->assertSame(85, $exam->score);
 
-    $studentA = Student::factory()->create(['organization_id' => $orgA->id]);
-    $studentB = Student::factory()->create(['organization_id' => $orgB->id]);
+        $exam->update(['exam_status' => 'failed']);
 
-    $enrollmentA = Enrollment::factory()->create(['organization_id' => $orgA->id, 'student_id' => $studentA->id]);
-    $enrollmentB = Enrollment::factory()->create(['organization_id' => $orgB->id, 'student_id' => $studentB->id]);
+        $this->assertFalse($exam->isPassed());
+    }
 
-    Exam::factory()->create(['organization_id' => $orgA->id, 'enrollment_id' => $enrollmentA->id, 'student_id' => $studentA->id]);
-    $examB = Exam::factory()->create(['organization_id' => $orgB->id, 'enrollment_id' => $enrollmentB->id, 'student_id' => $studentB->id]);
+    private function exam(array $attributes = []): Exam
+    {
+        $organization = Organization::factory()->create();
+        $this->selectOrganization($organization->id);
+        $student = Student::factory()->create(['organization_id' => $organization->id]);
+        $enrollment = Enrollment::factory()->create(['organization_id' => $organization->id, 'student_id' => $student->id]);
 
-    app(\App\Support\Tenancy\TenantContext::class)->set($orgA->id);
-
-    $exams = Exam::query()->get();
-    expect($exams->pluck('id'))->not->toContain($examB->id);
-    expect($exams->count())->toBe(1);
-});
-
-it('exam supports passed and failed statuses', function () {
-    $org = Organization::factory()->create();
-    $student = Student::factory()->create(['organization_id' => $org->id]);
-    $enrollment = Enrollment::factory()->create(['organization_id' => $org->id, 'student_id' => $student->id]);
-
-    app(\App\Support\Tenancy\TenantContext::class)->set($org->id);
-
-    $passed = Exam::factory()->create([
-        'organization_id' => $org->id,
-        'enrollment_id' => $enrollment->id,
-        'student_id' => $student->id,
-        'exam_type' => 'practical',
-        'exam_status' => 'passed',
-        'score' => 85,
-        'max_score' => 100,
-    ]);
-
-    expect($passed->isPassed())->toBeTrue();
-    expect($passed->score)->toBe(85);
-});
+        return Exam::factory()->create($attributes + [
+            'organization_id' => $organization->id, 'student_id' => $student->id, 'enrollment_id' => $enrollment->id,
+        ]);
+    }
+}

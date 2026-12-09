@@ -1,15 +1,15 @@
-<div class="max-w-md mx-auto py-10">
-    <h1 class="text-2xl font-bold mb-6">Prijava polaznika</h1>
-    <form wire:submit.prevent="login">
-        <div class="mb-4">
-            <label class="block text-sm font-medium">Email</label>
-            <input type="email" wire:model="email" class="mt-1 block w-full border rounded p-2" required />
-            @error('email') <span class="text-red-500 text-sm">{{ $message }}</span>@enderror
-        </div>
-        <div class="mb-6">
-            <label class="block text-sm font-medium">Lozinka</label>
-            <input type="password" wire:model="password" class="mt-1 block w-full border rounded p-2" required />
-        </div>
-        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded">Prijavi se</button>
+<div class="shell portal-content">
+    <header class="portal-header">
+        <a class="brand" href="{{ route('home') }}">Auto<span>Škola</span></a>
+    </header>
+    <form class="feature-card learner-login" wire:submit.prevent="login">
+        <h1>{{ __('landing.features.students.link') }}</h1>
+        <label for="learner-email">{{ __('practice.fields.email') }}</label>
+        <input id="learner-email" type="email" autocomplete="username" wire:model="email" required>
+        @error('email') <p role="alert">{{ $message }}</p> @enderror
+        <label for="learner-password">{{ __('portal.password') }}</label>
+        <input id="learner-password" type="password" autocomplete="current-password" wire:model="password" required>
+        @error('password') <p role="alert">{{ $message }}</p> @enderror
+        <button class="button button-accent" type="submit">{{ __('portal.sign_in') }}</button>
     </form>
 </div>

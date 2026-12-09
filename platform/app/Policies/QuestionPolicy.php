@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\User;
 use App\Support\Authorization\EvaluatesAccess;
 use App\Support\Authorization\Permission;
@@ -19,7 +20,7 @@ final class QuestionPolicy
         return $this->decide($user, Permission::ExamManage, Purpose::Scheduling);
     }
 
-    public function view(User $user, Question $question): bool
+    public function view(User $user, Question|QuestionOption $question): bool
     {
         return $this->decide($user, Permission::ExamManage, Purpose::Scheduling, $question);
     }
@@ -29,12 +30,12 @@ final class QuestionPolicy
         return $this->decide($user, Permission::ExamManage, Purpose::Scheduling);
     }
 
-    public function update(User $user, Question $question): bool
+    public function update(User $user, Question|QuestionOption $question): bool
     {
         return $this->decide($user, Permission::ExamManage, Purpose::Scheduling, $question);
     }
 
-    public function delete(User $user, Question $question): bool
+    public function delete(User $user, Question|QuestionOption $question): bool
     {
         return $this->decide($user, Permission::ExamManage, Purpose::Scheduling, $question);
     }

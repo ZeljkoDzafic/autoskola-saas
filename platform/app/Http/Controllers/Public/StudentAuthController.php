@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\OrganizationMembership;
 use App\Models\Student;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
+use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Studentska registracija i prijava (auth:sanctum).
@@ -30,35 +31,42 @@ final class StudentAuthController extends Controller
             'locale' => 'nullable|string|in:bs,sr,hr,sl,mk,en',
         ]);
 
-        $user = DB::transaction(function () use ($validated) {
-            $user = User::create([
-                'email' => $validated['email'],
-                'password_hash' => Hash::make($validated['password']),
-                'locale' => $validated['locale'] ?? 'bs',
-                'is_platform_admin' => false,
-            ]);
+        $organizationId = $validated['organization_id'];
+        [$user, $token] = DB::transaction(fn (): array => app(TenantContext::class)->runFor(
+            $organizationId,
+            function () use ($validated, $organizationId): array {
+                app(SetsPostgresTenantVariable::class)->set($organizationId);
+                $user = User::create([
+                    'email' => $validated['email'],
+                    'password_hash' => Hash::make($validated['password']),
+                    'locale' => $validated['locale'] ?? 'bs',
+                    'is_platform_admin' => false,
+                ]);
 
-            $token = $user->createToken('student-app')->plainTextToken;
+                Student::create([
+                    'organization_id' => $organizationId,
+                    'user_id' => $user->id,
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'] ?? null,
+                    'jmbg' => $validated['jmbg'] ?? null,
+                    'date_of_birth' => $validated['date_of_birth'] ?? null,
+                    'locale' => $validated['locale'] ?? 'bs',
+                ]);
 
-            Student::create([
-                'organization_id' => $validated['organization_id'],
-                'user_id' => $user->id,
-                'first_name' => $validated['first_name'],
-                'last_name' => $validated['last_name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'] ?? null,
-                'jmbg' => $validated['jmbg'] ?? null,
-                'date_of_birth' => $validated['date_of_birth'] ?? null,
-                'locale' => $validated['locale'] ?? 'bs',
-            ]);
+                OrganizationMembership::create([
+                    'organization_id' => $organizationId, 'user_id' => $user->id, 'role' => 'student',
+                ]);
 
-            return $user;
-        });
+                return [$user, $user->createToken('student-app')->plainTextToken];
+            },
+        ));
 
         return response()->json([
             'message' => 'Polaznik registrovan',
             'user' => ['id' => $user->id, 'email' => $user->email],
-            'token' => $user->tokens->first()?->plainTextToken ?? null,
+            'token' => $token,
         ], 201);
     }
 

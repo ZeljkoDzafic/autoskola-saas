@@ -2,33 +2,40 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Invoice;
 use App\Models\Lesson;
+use App\Models\LessonRequest;
 use App\Models\Location;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\Payment;
-use App\Models\QuestionBank;
+use App\Models\PersonalAccessToken;
 use App\Models\Question;
+use App\Models\QuestionBank;
 use App\Models\QuestionOption;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
 use App\Models\StudentProgress;
-use App\Models\TestAttempt;
 use App\Models\TestAnswer;
+use App\Models\TestAttempt;
 use App\Models\TheoryClass;
 use App\Models\TheoryClassAttendee;
+use App\Models\TrainingAssignment;
+use App\Models\TrainingSubmission;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Policies\AccessAuditLogPolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\ExamPolicy;
+use App\Policies\InstructorPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\LessonPolicy;
+use App\Policies\LessonRequestPolicy;
 use App\Policies\LocationPolicy;
 use App\Policies\OrganizationMembershipPolicy;
 use App\Policies\OrganizationPolicy;
@@ -37,12 +44,13 @@ use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
-use App\Policies\StudentProgressPolicy;
 use App\Policies\StudentPolicy;
+use App\Policies\StudentProgressPolicy;
 use App\Policies\TestAnswerPolicy;
 use App\Policies\TestAttemptPolicy;
 use App\Policies\TheoryClassAttendeePolicy;
 use App\Policies\TheoryClassPolicy;
+use App\Policies\TrainingAssignmentPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VehiclePolicy;
 use App\Support\Audit\AuditLogger;
@@ -55,7 +63,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -67,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         Student::class,
         Enrollment::class,
         Lesson::class,
+        LessonRequest::class,
         Exam::class,
         Invoice::class,
         Payment::class,
@@ -75,6 +86,8 @@ class AppServiceProvider extends ServiceProvider
         SimulatorBooking::class,
         TheoryClass::class,
         TheoryClassAttendee::class,
+        TrainingAssignment::class,
+        TrainingSubmission::class,
         QuestionBank::class,
         Question::class,
         QuestionOption::class,
@@ -92,12 +105,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        config(['database.connections.pgsql.timezone' => config('app.timezone')]);
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
         Model::shouldBeStrict($this->app->isLocal());
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
         RateLimiter::for('public', static fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'));
         RateLimiter::for('student-login', static function (Request $request): Limit {
             $email = $request->input('email');
+
             return Limit::perMinute(5)->by(sprintf(
                 '%s|%s',
                 is_string($email) ? mb_strtolower($email) : 'no-email',
@@ -114,10 +131,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Organization::class, OrganizationPolicy::class);
         Gate::policy(Location::class, LocationPolicy::class);
         Gate::policy(Student::class, StudentPolicy::class);
-        Gate::policy(Instructor::class, \App\Policies\InstructorPolicy::class);
+        Gate::policy(Instructor::class, InstructorPolicy::class);
         Gate::policy(Vehicle::class, VehiclePolicy::class);
         Gate::policy(Enrollment::class, EnrollmentPolicy::class);
         Gate::policy(Lesson::class, LessonPolicy::class);
+        Gate::policy(LessonRequest::class, LessonRequestPolicy::class);
         Gate::policy(Exam::class, ExamPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);
@@ -127,6 +145,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Simulator::class, SimulatorPolicy::class);
         Gate::policy(SimulatorBooking::class, SimulatorBookingPolicy::class);
         Gate::policy(TheoryClass::class, TheoryClassPolicy::class);
+        Gate::policy(TrainingAssignment::class, TrainingAssignmentPolicy::class);
         Gate::policy(TheoryClassAttendee::class, TheoryClassAttendeePolicy::class);
         Gate::policy(QuestionBank::class, QuestionBankPolicy::class);
         Gate::policy(Question::class, QuestionPolicy::class);
@@ -137,7 +156,7 @@ class AppServiceProvider extends ServiceProvider
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)
-                ->middleware(['web']),
+                ->middleware(['web', ScopePracticeUpdates::class]),
         );
     }
 }

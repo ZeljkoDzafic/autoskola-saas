@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,13 +32,15 @@ class Vehicle extends Model
     use BelongsToTenant, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'location_id', 'license_plate', 'make', 'model',
-        'category', 'status', 'has_dual_controls',
+        'category', 'status', 'has_dual_controls', 'registration_expiry',
     ];
 
     protected function casts(): array

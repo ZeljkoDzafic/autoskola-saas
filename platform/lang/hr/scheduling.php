@@ -1,0 +1,13 @@
+<?php
+
+return [
+    'export_enrollments' => 'Izvezi upise u CSV',
+    'export_year' => 'Godina upisa',
+    'weekly' => 'Tjedni raspored',
+    'previous' => 'Prethodni tjedan',
+    'next' => 'Sljedeći tjedan',
+    'empty' => 'Nema termina.',
+    'instructor_busy' => 'Instruktor već ima termin u tom razdoblju.',
+    'vehicle_busy' => 'Vozilo je već zauzeto u tom razdoblju.',
+    'student_busy' => 'Polaznik već ima praktični sat u tom razdoblju.',
+];

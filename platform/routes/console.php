@@ -1,5 +1,6 @@
 <?php
 
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-// Console commands can be registered here.
+Schedule::command('lessons:send-reminders')->everyTenMinutes()->withoutOverlapping(10)
+    ->when(fn (): bool => (bool) config('training.lesson_reminders'));

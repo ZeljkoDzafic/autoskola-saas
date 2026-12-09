@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -31,18 +32,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Organization extends Model
 {
+    use HasFactory;
     use HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['legal_name', 'public_name', 'country_code', 'subdivision_code', 'status'];
+    protected $fillable = [
+        'legal_name', 'public_name', 'country_code', 'subdivision_code', 'status',
+        'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
+    ];
+
+    protected $hidden = [
+        'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
+    ];
 
     protected function casts(): array
     {
-        return ['created_at' => 'immutable_datetime'];
+        return ['created_at' => 'immutable_datetime', 'subscription_amount' => 'decimal:2', 'subscription_period_ends_on' => 'immutable_date'];
     }
 
     /** @return HasMany<OrganizationMembership, $this> */

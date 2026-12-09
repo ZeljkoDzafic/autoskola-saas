@@ -1,0 +1,88 @@
+x-runtime: &runtime
+  build:
+    context: ./platform
+    target: production
+  environment: &app-env
+    APP_NAME: ${APP_NAME:-AutoSkola SaaS}
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Unesi APP_KEY}
+    APP_URL: ${APP_URL:?Unesi APP_URL}
+    APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Sarajevo}
+    SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:-}
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: pgsql
+    DB_HOST: ${DB_HOST:?Unesi DB_HOST}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_DATABASE: ${DB_DATABASE:-autoskola}
+    DB_USERNAME: ${DB_USERNAME:?Unesi DB_USERNAME}
+    DB_PASSWORD: ${DB_PASSWORD:?Unesi DB_PASSWORD}
+    REDIS_HOST: ${REDIS_HOST:?Unesi REDIS_HOST}
+    REDIS_PORT: ${REDIS_PORT:-6379}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    SESSION_SECURE_COOKIE: "true"
+    QUEUE_CONNECTION: redis
+    FILESYSTEM_DISK: s3
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Unesi AWS_ACCESS_KEY_ID}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Unesi AWS_SECRET_ACCESS_KEY}
+    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    AWS_BUCKET: ${AWS_BUCKET:?Unesi AWS_BUCKET}
+    AWS_ENDPOINT: ${AWS_ENDPOINT:-}
+    AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-false}
+    LESSON_REMINDERS_ENABLED: ${LESSON_REMINDERS_ENABLED:-false}
+    MAIL_MAILER: ${MAIL_MAILER:-log}
+    MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_SCHEME: ${MAIL_SCHEME:-}
+    MAIL_USERNAME: ${MAIL_USERNAME:-null}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-null}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@autoskola.example.com}
+    SENTRY_LARAVEL_DSN: ${SENTRY_DSN:-}
+    SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
+    STAFF_MFA_REQUIRED: "true"
+  restart: unless-stopped
+
+x-after-migration: &after-migration
+  migrate:
+    condition: service_completed_successfully
+
+services:
+  migrate:
+    <<: *runtime
+    environment:
+      <<: *app-env
+      DB_USERNAME: ${DB_MIGRATION_USERNAME:?Unesi DB_MIGRATION_USERNAME}
+      DB_PASSWORD: ${DB_MIGRATION_PASSWORD:?Unesi DB_MIGRATION_PASSWORD}
+    command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
+    restart: "no"
+
+  app:
+    <<: *runtime
+    depends_on: *after-migration
+    expose: ["80"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *runtime
+    depends_on: *after-migration
+    command: ["php", "artisan", "horizon"]
+    stop_grace_period: 90s
+    healthcheck:
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    <<: *runtime
+    depends_on: *after-migration
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true

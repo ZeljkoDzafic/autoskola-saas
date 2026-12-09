@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Practice\Resources\Payments;
+
+use App\Enums\PaymentStatus;
+use App\Filament\Practice\Resources\Payments\Pages\ListPayments;
+use App\Filament\Practice\Support\PracticeNavigationGroup;
+use App\Filament\Practice\Support\PracticeResource;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Support\Tenancy\TenantContext;
+use BackedEnum;
+use Filament\Actions\CreateAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use UnitEnum;
+
+final class PaymentResource extends PracticeResource
+{
+    protected static ?string $model = Payment::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
+
+    protected static string|UnitEnum|null $navigationGroup = PracticeNavigationGroup::Billing;
+
+    public static function getModelLabel(): string
+    {
+        return __('billing.payment');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('billing.payments');
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->columns(2)->components([
+            self::tenantSelect('invoice_id', Invoice::class, 'invoice_number')
+                ->label(__('practice.fields.invoice_number'))->searchable(false)->required()->disabledOn('edit'),
+            self::choice('payment_status', PaymentStatus::cases(), 'billing.status')
+                ->label(__('practice.fields.status'))->required()->default(PaymentStatus::Paid->value),
+            TextInput::make('amount')->label(__('practice.fields.amount'))
+                ->required()->numeric()->minValue(0.01)->maxValue(9999999999.99)->rule('decimal:0,2')->step('0.01'),
+            DateTimePicker::make('paid_on')->label(__('billing.payment_date'))->required()->seconds(false)->default(now()),
+            TextInput::make('reference')->label(__('billing.reference'))->maxLength(255)->columnSpanFull(),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return self::editable($table)
+            ->headerActions([
+                CreateAction::make()->using(static function (array $data, CreateAction $action): Payment {
+                    $organizationId = app(TenantContext::class)->id();
+                    $invoice = Invoice::query()->where('organization_id', $organizationId)
+                        ->lockForUpdate()->findOrFail($data['invoice_id']);
+
+                    if ($invoice->currency === null) {
+                        Notification::make()->danger()->title(__('billing.currency_required'))->send();
+                        $action->halt();
+                    }
+
+                    return Payment::create($data + ['organization_id' => $organizationId]);
+                }),
+            ])
+            ->columns([
+                TextColumn::make('invoice.invoice_number')->label(__('practice.fields.invoice_number'))->weight('semibold'),
+                TextColumn::make('invoice.student.full_name')->label(__('practice.fields.student_id')),
+                TextColumn::make('amount')->label(__('practice.fields.amount'))
+                    ->formatStateUsing(fn (string $state, Payment $record): string => trim($state.' '.$record->invoice->currency)),
+                TextColumn::make('payment_status')->label(__('practice.fields.status'))->badge()
+                    ->formatStateUsing(fn (PaymentStatus $state): string => __('billing.status.'.$state->value)),
+                TextColumn::make('paid_on')->label(__('billing.payment_date'))->dateTime('d.m.Y. H:i')->sortable(),
+                TextColumn::make('reference')->label(__('billing.reference')),
+            ])
+            ->filters([
+                SelectFilter::make('invoice_id')->label(__('practice.fields.invoice_number'))->options(
+                    fn (): array => Invoice::query()->where('organization_id', app(TenantContext::class)->id())
+                        ->orderBy('invoice_number')->pluck('invoice_number', 'id')->all(),
+                ),
+            ])
+            ->defaultSort('paid_on', 'desc');
+    }
+
+    public static function getPages(): array
+    {
+        return ['index' => ListPayments::route('/')];
+    }
+}

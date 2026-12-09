@@ -17,7 +17,11 @@ final class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
-        $response->headers->set('Content-Security-Policy', "default-src 'self'");
+        $policy = "default-src 'self'";
+        if (app()->isLocal() && $request->is('practice', 'practice/*', 'platform', 'platform/*', 'student', 'student/*')) {
+            $policy .= "; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:";
+        }
+        $response->headers->set('Content-Security-Policy', $policy);
 
         return $response;
     }

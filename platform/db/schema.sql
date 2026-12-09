@@ -184,6 +184,20 @@ CREATE INDEX idx_access_audit_logs_org_created
 CREATE INDEX idx_access_audit_logs_action
   ON access_audit_logs (action);
 
+CREATE FUNCTION block_audit_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'access_audit_logs je append-only: UPDATE/DELETE nije dozvoljen';
+END;
+$$;
+
+CREATE TRIGGER block_audit_update_trigger
+  BEFORE UPDATE OR DELETE ON access_audit_logs
+  FOR EACH ROW
+  EXECUTE FUNCTION block_audit_mutation();
+
 -- Sekcija 12: Indeksi
 CREATE INDEX idx_locations_org ON locations(organization_id);
 CREATE INDEX idx_instructors_org ON instructors(organization_id);
@@ -427,3 +441,237 @@ CREATE TABLE student_progress (
 CREATE INDEX idx_student_progress_org ON student_progress(organization_id);
 CREATE INDEX idx_student_progress_student ON student_progress(student_id);
 CREATE INDEX idx_student_progress_category ON student_progress(category);
+
+-- Sekcija 25: Podaci Practice OS-a
+ALTER TABLE instructors
+  ADD COLUMN email varchar(255),
+  ADD COLUMN phone varchar(50),
+  ADD COLUMN license_expires_on date,
+  ADD COLUMN hired_on date,
+  ADD COLUMN notes text;
+
+ALTER TABLE invoices
+  ADD COLUMN currency char(3),
+  ADD COLUMN description text,
+  ADD COLUMN notes text;
+
+ALTER TABLE lessons
+  ADD COLUMN attendance_status varchar(20) NOT NULL DEFAULT 'pending'
+    CONSTRAINT lessons_attendance_status_check CHECK (attendance_status IN ('pending', 'present', 'absent', 'excused')),
+  ADD COLUMN attendance_recorded_at timestamptz,
+  ADD COLUMN attendance_recorded_by uuid REFERENCES users(id) ON DELETE SET NULL;
+
+-- Sekcija 26: Prisustvo na teorijskoj nastavi
+ALTER TABLE theory_class_attendees
+  ADD COLUMN attendance_status varchar(20) NOT NULL DEFAULT 'pending'
+    CONSTRAINT theory_attendance_status_check CHECK (attendance_status IN ('pending', 'present', 'absent', 'excused'));
+
+ALTER TABLE theory_classes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY theory_classes_tenant_isolation ON theory_classes
+  USING (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id)
+  WITH CHECK (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id);
+
+ALTER TABLE theory_class_attendees ENABLE ROW LEVEL SECURITY;
+CREATE POLICY theory_class_attendees_tenant_isolation ON theory_class_attendees
+  USING (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id)
+  WITH CHECK (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id);
+
+-- Sekcija 27: Izolacija i verzije probnih testova
+ALTER TABLE questions ADD CONSTRAINT questions_org_id_unique UNIQUE (organization_id, id);
+ALTER TABLE question_options ADD COLUMN organization_id uuid NOT NULL;
+ALTER TABLE question_options ADD CONSTRAINT question_options_org_question_fk
+  FOREIGN KEY (organization_id, question_id) REFERENCES questions (organization_id, id) ON DELETE CASCADE;
+ALTER TABLE test_attempts ADD COLUMN question_snapshot jsonb;
+
+DO $$
+DECLARE table_name text;
+BEGIN
+  FOREACH table_name IN ARRAY ARRAY['question_banks', 'questions', 'question_options', 'test_attempts', 'test_answers']
+  LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', table_name);
+    EXECUTE format(
+      'CREATE POLICY %I ON %I USING (NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid = organization_id) WITH CHECK (NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid = organization_id)',
+      table_name || '_tenant_isolation', table_name
+    );
+  END LOOP;
+END $$;
+
+-- Sekcija 28: Uslovi pretplate autoškole
+ALTER TABLE organizations
+  ADD COLUMN subscription_plan varchar(100),
+  ADD COLUMN subscription_status varchar(20) NOT NULL DEFAULT 'unconfigured',
+  ADD COLUMN subscription_amount numeric(10,2),
+  ADD COLUMN subscription_currency char(3),
+  ADD COLUMN subscription_period_ends_on date,
+  ADD CONSTRAINT organizations_subscription_status_check
+    CHECK (subscription_status IN ('unconfigured', 'trial', 'active', 'past_due', 'cancelled')),
+  ADD CONSTRAINT organizations_subscription_price_check CHECK (
+    (subscription_amount IS NULL AND subscription_currency IS NULL)
+    OR (subscription_amount IS NOT NULL AND subscription_amount >= 0 AND subscription_currency IS NOT NULL AND subscription_currency IN ('BAM', 'RSD', 'EUR', 'MKD'))
+  );
+
+-- Sekcija 29: Zahtjevi za termin vožnje
+ALTER TABLE enrollments ADD CONSTRAINT enrollments_org_id_unique UNIQUE (organization_id, id);
+ALTER TABLE lessons ADD CONSTRAINT lessons_org_id_unique UNIQUE (organization_id, id);
+
+CREATE TABLE lesson_requests (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  enrollment_id uuid NOT NULL,
+  student_id uuid NOT NULL REFERENCES students(id),
+  lesson_id uuid UNIQUE,
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz NOT NULL,
+  status varchar(12) NOT NULL DEFAULT 'pending',
+  reviewed_at timestamptz,
+  reviewed_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (organization_id, enrollment_id) REFERENCES enrollments(organization_id, id),
+  FOREIGN KEY (organization_id, lesson_id) REFERENCES lessons(organization_id, id),
+  CONSTRAINT lesson_requests_status_check CHECK (
+    status IN ('pending', 'approved', 'rejected') AND (status = 'approved') = (lesson_id IS NOT NULL) AND ends_at > starts_at
+  )
+);
+CREATE INDEX lesson_requests_organization_id_status_created_at_index ON lesson_requests (organization_id, status, created_at);
+CREATE UNIQUE INDEX lesson_requests_pending_unique ON lesson_requests (organization_id, enrollment_id, starts_at) WHERE status = 'pending';
+ALTER TABLE lesson_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY lesson_requests_tenant_isolation ON lesson_requests
+  USING (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id)
+  WITH CHECK (NULLIF(current_setting('autoskola.organization_id', true), '')::uuid = organization_id);
+
+-- Sekcija 31: Oznaka dostave podsjetnika
+ALTER TABLE lessons ADD COLUMN reminder_sent_for timestamptz;
+CREATE INDEX idx_lessons_reminder_window ON lessons(organization_id, lesson_status, starts_at);
+
+-- Sekcija 32: Sanctum tokeni za UUID korisnike
+CREATE TABLE personal_access_tokens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  tokenable_type varchar(255) NOT NULL,
+  tokenable_id varchar(64) NOT NULL,
+  name varchar(255) NOT NULL,
+  token varchar(64) NOT NULL UNIQUE,
+  abilities text,
+  last_used_at timestamptz,
+  expires_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz
+);
+CREATE INDEX personal_access_tokens_tokenable_type_tokenable_id_index ON personal_access_tokens(tokenable_type, tokenable_id);
+
+-- Sekcija 33: Operacije platforme
+ALTER TABLE organization_memberships ADD COLUMN marketing_opt_in boolean NOT NULL DEFAULT false;
+
+CREATE TABLE platform_announcements (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  kind varchar(16) NOT NULL CHECK (kind IN ('service', 'promotion')),
+  title varchar(120) NOT NULL,
+  body text NOT NULL,
+  published_at timestamptz NOT NULL,
+  expires_at timestamptz,
+  withdrawn_at timestamptz
+);
+CREATE INDEX platform_announcements_organization_id_published_at_index ON platform_announcements(organization_id, published_at);
+
+CREATE TABLE simulator_licenses (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  label varchar(100) NOT NULL,
+  secret_hash char(64) NOT NULL,
+  installation_id uuid,
+  client_version varchar(40),
+  issued_at timestamptz NOT NULL,
+  expires_at timestamptz NOT NULL CHECK (expires_at > issued_at),
+  revoked_at timestamptz,
+  last_checked_at timestamptz
+);
+CREATE INDEX simulator_licenses_organization_id_issued_at_index ON simulator_licenses(organization_id, issued_at);
+
+DO $$
+DECLARE name text;
+BEGIN
+  FOREACH name IN ARRAY ARRAY['platform_announcements', 'simulator_licenses'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', name);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', name);
+    EXECUTE format('CREATE POLICY %I ON %I USING (current_setting(''autoskola.platform_operations'', true) = ''enabled'' OR organization_id = NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid) WITH CHECK (current_setting(''autoskola.platform_operations'', true) = ''enabled'' OR organization_id = NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid)', name || '_scope', name);
+  END LOOP;
+END $$;
+
+-- Sekcija 34: Dijagnostika provjere licence
+ALTER TABLE simulator_licenses ADD COLUMN last_denied_at timestamptz, ADD COLUMN last_denial_code varchar(24);
+
+-- Sekcija 35: Paket praktične obuke
+ALTER TABLE enrollments ADD COLUMN training_minutes integer
+  CONSTRAINT enrollments_training_minutes_check CHECK (training_minutes >= 0);
+
+-- Sekcija 36: Zadaci teorijske nastave
+ALTER TABLE theory_classes ADD CONSTRAINT theory_classes_org_id_unique UNIQUE (organization_id, id);
+
+CREATE TABLE training_assignments (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  theory_class_id uuid NOT NULL,
+  title varchar(140) NOT NULL,
+  instructions text NOT NULL,
+  material_url text,
+  due_at timestamptz,
+  published boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, id),
+  FOREIGN KEY (organization_id, theory_class_id) REFERENCES theory_classes (organization_id, id)
+);
+CREATE INDEX training_assignments_organization_id_theory_class_id_index ON training_assignments (organization_id, theory_class_id);
+
+CREATE TABLE training_submissions (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  assignment_id uuid NOT NULL,
+  student_id uuid NOT NULL REFERENCES students(id),
+  submitted_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, assignment_id, student_id),
+  FOREIGN KEY (organization_id, assignment_id) REFERENCES training_assignments (organization_id, id)
+);
+
+DO $$
+DECLARE name text;
+BEGIN
+  FOREACH name IN ARRAY ARRAY['training_assignments', 'training_submissions'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', name);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', name);
+    EXECUTE format('CREATE POLICY %I ON %I USING (organization_id = NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid) WITH CHECK (organization_id = NULLIF(current_setting(''autoskola.organization_id'', true), '''')::uuid)', name || '_scope', name);
+  END LOOP;
+END $$;
+
+-- Sekcija 37: Potvrde čitanja obavijesti
+ALTER TABLE platform_announcements ADD CONSTRAINT platform_announcements_org_id_unique UNIQUE (organization_id, id);
+CREATE TABLE announcement_reads (
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  announcement_id uuid NOT NULL,
+  user_id uuid NOT NULL REFERENCES users(id),
+  read_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (organization_id, announcement_id, user_id),
+  FOREIGN KEY (organization_id, announcement_id) REFERENCES platform_announcements (organization_id, id) ON DELETE CASCADE
+);
+ALTER TABLE announcement_reads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE announcement_reads FORCE ROW LEVEL SECURITY;
+CREATE POLICY announcement_reads_scope ON announcement_reads
+  USING (current_setting('autoskola.platform_operations', true) = 'enabled'
+    OR organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 38: Pozivi prvom vlasniku
+CREATE TABLE school_owner_invites (
+  id uuid PRIMARY KEY,
+  organization_id uuid NOT NULL UNIQUE REFERENCES organizations(id),
+  email varchar(255) NOT NULL,
+  secret_hash char(64) NOT NULL,
+  expires_at timestamptz NOT NULL,
+  accepted_at timestamptz
+);
+ALTER TABLE school_owner_invites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE school_owner_invites FORCE ROW LEVEL SECURITY;
+CREATE POLICY school_owner_invites_scope ON school_owner_invites
+  USING (current_setting('autoskola.platform_operations', true) = 'enabled'
+    OR organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (current_setting('autoskola.platform_operations', true) = 'enabled'
+    OR organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);

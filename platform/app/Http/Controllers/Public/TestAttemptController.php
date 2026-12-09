@@ -1,111 +1,58 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Training\PracticeTest;
 use App\Http\Controllers\Controller;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\Student;
 use App\Models\TestAttempt;
-use App\Models\TestAnswer;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
-/**
- * Pokretanje probnog testa i slanje odgovora.
- */
 final class TestAttemptController extends Controller
 {
-    public function start(Request $request)
+    public function start(Request $request, PracticeTest $tests)
     {
-        $validated = $request->validate([
-            'question_bank_id' => 'required|uuid|exists:question_banks,id',
-        ]);
+        $data = $request->validate(['question_bank_id' => ['required', 'uuid']]);
+        $attempt = $tests->start($this->student($request), $data['question_bank_id']);
 
-        $student = Student::where('user_id', $request->user()->id)->first();
-
-        if (! $student) {
-            return response()->json(['message' => 'Nema prijavljenog polaznika'], 404);
-        }
-
-        $attempt = TestAttempt::create([
-            'organization_id' => $student->organization_id,
-            'student_id' => $student->id,
-            'question_bank_id' => $validated['question_bank_id'],
-            'status' => 'in_progress',
-            'started_at' => now(),
-        ]);
-
-        // Vrati pitanja bez tacnih odgovora (samo tekst i opcije)
-        $questions = Question::where('question_bank_id', $validated['question_bank_id'])
-            ->with('options:id,question_id,option_text,sort_order')
-            ->get(['id', 'category', 'area', 'question_text']);
-
-        return response()->json([
-            'data' => [
-                'attempt' => $attempt,
-                'questions' => $questions,
-            ],
-        ], 201);
+        return response()->json(['data' => [
+            'attempt' => $attempt,
+            'questions' => collect($attempt->question_snapshot)->map(fn (array $question): array => [
+                'id' => $question['id'], 'category' => $question['category'], 'area' => $question['area'],
+                'question_text' => $question['text'],
+                'options' => collect($question['options'])->map(fn (array $option): array => [
+                    'id' => $option['id'], 'question_id' => $question['id'],
+                    'option_text' => $option['text'], 'sort_order' => $option['sort_order'],
+                ]),
+            ]),
+        ]], 201);
     }
 
-    public function answers(Request $request, TestAttempt $testAttempt)
+    public function answers(Request $request, string $testAttempt, PracticeTest $tests)
     {
-        $student = Student::where('user_id', $request->user()->id)->first();
-
-        if (! $student || $testAttempt->student_id !== $student->id) {
-            return response()->json(['message' => 'Nemate pristup ovom testu'], 403);
-        }
-
-        if ($testAttempt->status !== 'in_progress') {
-            return response()->json(['message' => 'Test već je završen'], 400);
-        }
-
-        $validated = $request->validate([
-            'answers' => 'required|array|min:1',
-            'answers.*.question_id' => 'required|uuid|exists:questions,id',
-            'answers.*.option_id' => 'required|uuid|exists:question_options,id',
+        $student = $this->student($request);
+        $attempt = TestAttempt::query()->where('organization_id', $student->organization_id)
+            ->where('student_id', $student->id)->lockForUpdate()->findOrFail($testAttempt);
+        $data = $request->validate([
+            'answers' => ['required', 'array', 'max:20'],
+            'answers.*.question_id' => ['required', 'uuid', 'distinct'],
+            'answers.*.option_id' => ['required', 'uuid'],
         ]);
 
-        DB::transaction(function () use ($testAttempt, $validated) {
-            $score = 0;
+        $tests->submit($attempt, array_column($data['answers'], 'option_id', 'question_id'));
 
-            foreach ($validated['answers'] as $ans) {
-                $option = QuestionOption::find($ans['option_id']);
-                $isCorrect = $option?->is_correct ?? false;
+        return response()->json(['data' => [
+            'attempt' => $attempt, 'score' => $attempt->score, 'max_score' => $attempt->max_score,
+            'percentage' => $attempt->max_score > 0 ? round($attempt->score / $attempt->max_score * 100, 2) : 0,
+        ]]);
+    }
 
-                TestAnswer::create([
-                    'organization_id' => $testAttempt->organization_id,
-                    'test_attempt_id' => $testAttempt->id,
-                    'question_id' => $ans['question_id'],
-                    'option_id' => $ans['option_id'],
-                    'is_correct' => $isCorrect,
-                ]);
-
-                if ($isCorrect) {
-                    $score++;
-                }
-            }
-
-            $total = Question::where('question_bank_id', $testAttempt->question_bank_id)->count();
-
-            $testAttempt->update([
-                'status' => 'completed',
-                'score' => $score,
-                'max_score' => $total,
-                'finished_at' => now(),
-            ]);
-        });
-
-        $testAttempt->refresh();
-
-        return response()->json([
-            'data' => [
-                'attempt' => $testAttempt,
-                'score' => $testAttempt->score,
-                'max_score' => $testAttempt->max_score,
-                'percentage' => $testAttempt->max_score > 0 ? round(($testAttempt->score / $testAttempt->max_score) * 100, 2) : 0,
-            ],
-        ]);
+    private function student(Request $request): Student
+    {
+        return Student::query()->where('organization_id', app(TenantContext::class)->id())
+            ->where('user_id', $request->user()->id)->firstOrFail();
     }
 }

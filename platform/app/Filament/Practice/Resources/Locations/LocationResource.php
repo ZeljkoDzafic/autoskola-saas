@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Locations;
 
+use App\Filament\Practice\Resources\Locations\Pages\ListLocations;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
+use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Location;
 use BackedEnum;
-use Filament\Resources\Resource;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
 
-class LocationResource extends Resource
+class LocationResource extends PracticeResource
 {
     protected static ?string $model = Location::class;
 
@@ -39,18 +43,27 @@ class LocationResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([])->statePath('data');
+        return $schema->columns(2)->components([
+            TextInput::make('name')->label(__('practice.fields.name'))->required()->maxLength(255),
+            TextInput::make('timezone')->label(__('practice.fields.timezone'))->required()->default(config('app.timezone'))->rule('timezone'),
+            TextInput::make('address.street')->label(__('practice.fields.address.street'))->maxLength(255),
+            TextInput::make('address.city')->label(__('practice.fields.address.city'))->maxLength(120),
+            Toggle::make('active')->label(__('practice.fields.active'))->default(true),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([]);
+        return static::editable($table)->columns([
+            TextColumn::make('name')->label(__('practice.fields.name')),
+            TextColumn::make('timezone')->label(__('practice.fields.timezone')),
+        ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => \App\Filament\Practice\Resources\Locations\Pages\ListLocations::route('/'),
+            'index' => ListLocations::route('/'),
         ];
     }
 }

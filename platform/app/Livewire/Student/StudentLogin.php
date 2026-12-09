@@ -19,20 +19,21 @@ class StudentLogin extends Component
             'password' => 'required|string',
         ]);
 
-        $key = mb_strtolower($this->email).'|'.request()->ip();
-        if (RateLimiter::tooManyAttempts('student-login', $key)) {
+        $key = 'student-login|'.mb_strtolower($this->email).'|'.request()->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages([
-                'email' => 'Previše pokušaja prijave. Pokušajte ponovo za par minuta.',
+                'email' => __('portal.too_many_attempts'),
             ]);
         }
 
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password])) {
-            RateLimiter::hit('student-login', $key);
-            $this->addError('email', 'Pogrešan email ili lozinka.');
+            RateLimiter::hit($key, 60);
+            $this->addError('email', __('portal.invalid_credentials'));
             return;
         }
 
-        RateLimiter::clear('student-login', $key);
+        RateLimiter::clear($key);
+        request()->session()->regenerate();
 
         $this->redirect('/student', navigate: true);
     }

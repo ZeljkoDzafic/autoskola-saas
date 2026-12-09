@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\InvoiceStatus;
+use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -30,13 +32,15 @@ class Invoice extends Model
     use BelongsToTenant, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'student_id', 'invoice_number', 'invoice_status',
-        'issued_on', 'due_on', 'amount',
+        'issued_on', 'due_on', 'amount', 'currency', 'description', 'notes',
     ];
 
     protected function casts(): array

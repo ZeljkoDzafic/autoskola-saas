@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'tests' => 'Poskusni testi',
+    'start' => 'Začni test',
+    'history' => 'Moji poskusi',
+    'resume' => 'Nadaljuj test',
+    'result' => 'Rezultat',
+    'correct' => 'Pravilen odgovor',
+    'your_answer' => 'Tvoj odgovor',
+    'submit' => 'Oddaj test',
+    'no_questions' => 'Trenutno ni pripravljenih vprašanj.',
+    'complete_answers' => 'Odgovori na vsa vprašanja.',
+    'invalid_answer' => 'Izbrani odgovor ne pripada vprašanju.',
+    'bank' => 'Zbirka vprašanj',
+    'banks' => 'Zbirke vprašanj',
+    'question' => 'Vprašanje',
+    'questions' => 'Vprašanja',
+    'option' => 'Možnost odgovora',
+    'options' => 'Možnosti odgovora',
+    'name' => 'Ime',
+    'area' => 'Področje',
+    'question_text' => 'Besedilo vprašanja',
+    'explanation' => 'Razlaga',
+    'option_text' => 'Besedilo odgovora',
+    'is_correct' => 'Pravilna možnost',
+    'sort_order' => 'Vrstni red',
+];

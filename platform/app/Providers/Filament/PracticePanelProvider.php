@@ -2,16 +2,35 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Practice\Resources\Locations\LocationResource;
-use App\Filament\Practice\Resources\Instructors\InstructorResource;
-use App\Filament\Practice\Resources\Vehicles\VehicleResource;
-use App\Filament\Practice\Resources\Students\StudentResource;
+use App\Filament\Practice\Pages\DailyOperations;
+use App\Filament\Practice\Pages\EnrollmentRegister;
+use App\Filament\Practice\Pages\SchoolReports;
+use App\Filament\Practice\Pages\SchoolSubscription;
+use App\Filament\Practice\Pages\WeeklySchedule;
 use App\Filament\Practice\Resources\Enrollments\EnrollmentResource;
-use App\Filament\Practice\Resources\Lessons\LessonResource;
 use App\Filament\Practice\Resources\Exams\ExamResource;
+use App\Filament\Practice\Resources\Instructors\InstructorResource;
 use App\Filament\Practice\Resources\Invoices\InvoiceResource;
+use App\Filament\Practice\Resources\LessonRequests\LessonRequestResource;
+use App\Filament\Practice\Resources\Lessons\LessonResource;
+use App\Filament\Practice\Resources\Locations\LocationResource;
+use App\Filament\Practice\Resources\Payments\PaymentResource;
+use App\Filament\Practice\Resources\QuestionBanks\QuestionBankResource;
+use App\Filament\Practice\Resources\QuestionOptions\QuestionOptionResource;
+use App\Filament\Practice\Resources\Questions\QuestionResource;
+use App\Filament\Practice\Resources\Students\StudentResource;
+use App\Filament\Practice\Resources\TheoryAttendees\TheoryAttendeeResource;
+use App\Filament\Practice\Resources\TheoryClasses\TheoryClassResource;
+use App\Filament\Practice\Resources\TrainingAssignments\TrainingAssignmentResource;
+use App\Filament\Practice\Resources\Vehicles\VehicleResource;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Assets\Css;
+use Filament\Support\Colors\Color;
 
 class PracticePanelProvider extends PanelProvider
 {
@@ -20,8 +39,18 @@ class PracticePanelProvider extends PanelProvider
         return $panel
             ->id('practice')
             ->path('practice')
+            ->brandName('AutoŠkola · Practice OS')
+            ->colors(['primary' => Color::Blue])
+            ->assets([Css::make('practice-workspace', asset('css/practice.css'))])
             ->login()
             ->profile()
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class])
+            ->middleware([
+                'web',
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([Authenticate::class, 'tenant:staff'], isPersistent: true)
             ->resources([
                 LocationResource::class,
                 InstructorResource::class,
@@ -29,8 +58,16 @@ class PracticePanelProvider extends PanelProvider
                 StudentResource::class,
                 EnrollmentResource::class,
                 LessonResource::class,
+                LessonRequestResource::class,
+                TheoryClassResource::class,
+                TrainingAssignmentResource::class,
+                TheoryAttendeeResource::class,
                 ExamResource::class,
+                QuestionOptionResource::class,
+                QuestionResource::class,
+                QuestionBankResource::class,
                 InvoiceResource::class,
+                PaymentResource::class,
             ]);
     }
 }

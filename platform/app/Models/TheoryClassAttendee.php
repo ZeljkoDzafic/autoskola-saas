@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,13 +26,26 @@ final class TheoryClassAttendee extends Model
     use BelongsToTenant, HasUuids;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'theory_class_id', 'student_id', 'attended',
+        'organization_id', 'theory_class_id', 'student_id', 'attended', 'attendance_status',
     ];
+
+    protected static function booted(): void
+    {
+        self::saving(function (TheoryClassAttendee $attendee): void {
+            if ($attendee->isDirty('attendance_status')) {
+                $attendee->attended = $attendee->attendance_status === 'present';
+            } elseif ($attendee->isDirty('attended')) {
+                $attendee->attendance_status = $attendee->attended ? 'present' : 'pending';
+            }
+        });
+    }
 
     protected function casts(): array
     {

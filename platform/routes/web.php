@@ -1,14 +1,37 @@
 <?php
 
-use App\Http\Controllers\Public\ExamController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Platform\ManageOperations;
+use App\Http\Controllers\Platform\OnboardSchool;
+use App\Http\Controllers\Practice\ExportEnrollments;
+use App\Http\Controllers\Practice\PrintEnrollment;
+use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
+use App\Http\Controllers\Student\Announcements;
+use App\Http\Controllers\Student\Assignments;
+use App\Http\Controllers\Student\PracticeTests;
+use App\Http\Controllers\Student\RequestLessons;
+use App\Http\Middleware\SetUiLocale;
 use App\Livewire\Student\StudentLogin;
 use App\Livewire\Student\StudentPortal;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\Rule;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+Route::post('/jezik', function (Request $request) {
+    $validated = $request->validate([
+        'locale' => ['required', 'string', Rule::in(SetUiLocale::SUPPORTED)],
+    ]);
+
+    $request->session()->put('ui_locale', $validated['locale']);
+
+    return to_route('home', status: 303);
+})->name('locale.update');
 
 // Studentski portal (prijava i pregled sopstvenih ispira/lekcija).
 Route::get('/student/prijava', StudentLogin::class)
@@ -16,12 +39,76 @@ Route::get('/student/prijava', StudentLogin::class)
     ->name('student.login-page');
 
 Route::get('/student', StudentPortal::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'tenant:student'])
     ->name('student.portal');
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/testovi')->name('student.tests.')->group(function (): void {
+    Route::get('/', [PracticeTests::class, 'index'])->name('index');
+    Route::post('/', [PracticeTests::class, 'start'])->name('start');
+    Route::get('/{attempt}', [PracticeTests::class, 'show'])->whereUuid('attempt')->name('show');
+    Route::post('/{attempt}', [PracticeTests::class, 'submit'])->whereUuid('attempt')->name('submit');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('student.lesson-requests.')->group(function (): void {
+    Route::get('/', [RequestLessons::class, 'index'])->name('index');
+    Route::post('/', [RequestLessons::class, 'store'])->middleware('throttle:10,1')->name('store');
+});
+
+Route::post('/odjava', function (Request $request) {
+    $locale = $request->session()->get('ui_locale');
+
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    if ($locale !== null) {
+        $request->session()->put('ui_locale', $locale);
+    }
+
+    return to_route('home', status: 303);
+})->middleware('auth')->name('logout');
+
+Route::get('/practice/izvoz-upisa', ExportEnrollments::class)
+    ->middleware(['auth', 'tenant:staff'])
+    ->name('practice.enrollments.export');
+
+Route::get('/practice/karton-upisa/{enrollment}', PrintEnrollment::class)
+    ->whereUuid('enrollment')->middleware(['auth', 'tenant:staff'])->name('practice.enrollments.print');
+
+Route::middleware('auth')->prefix('platform/operacije')->name('platform.operations.')->group(function (): void {
+    Route::post('/nova-skola', [OnboardSchool::class, 'issue'])->name('onboard');
+    Route::post('/licence', [ManageOperations::class, 'issue'])->name('issue');
+    Route::post('/licence/{organization}/{license}/rotacija', [ManageOperations::class, 'rotate'])->whereUuid(['organization', 'license'])->name('rotate');
+    Route::post('/licence/{organization}/{license}/opoziv', [ManageOperations::class, 'revoke'])->whereUuid(['organization', 'license'])->name('revoke');
+    Route::post('/poruke', [ManageOperations::class, 'publish'])->name('publish');
+    Route::post('/poruke/{organization}/{announcement}/povuci', [ManageOperations::class, 'withdraw'])->whereUuid(['organization', 'announcement'])->name('withdraw');
+});
+
+Route::middleware(['auth', 'tenant:student'])->group(function (): void {
+    Route::get('/student/obavijesti', [Announcements::class, 'index'])->name('student.announcements');
+    Route::post('/student/obavijesti/{announcement}/procitano', [Announcements::class, 'read'])
+        ->whereUuid('announcement')->name('student.announcements.read');
+    Route::post('/student/obavijesti/postavke', [Announcements::class, 'preferences'])->name('student.announcements.preferences');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/zadaci')->name('student.assignments.')->group(function (): void {
+    Route::get('/', [Assignments::class, 'index'])->name('index');
+    Route::post('/{assignment}', [Assignments::class, 'submit'])->whereUuid('assignment')->name('submit');
+});
+
+Route::middleware('throttle:30,1')->prefix('skola/poziv')->name('school.invite.')->group(function (): void {
+    Route::get('/{school}/{invite}', [OnboardSchool::class, 'show'])->whereUuid(['school', 'invite'])->name('show');
+    Route::post('/{school}/{invite}', [OnboardSchool::class, 'accept'])->whereUuid(['school', 'invite'])->name('accept');
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('/practice/odabir-skole', [SelectSchool::class, 'index'])->name('practice.choose-school');
+    Route::post('/practice/odabir-skole', [SelectSchool::class, 'store'])->name('practice.choose-school.store');
+});
 
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)
-    ->name('public.schools');
+    ->name('schools.directory');
 
 // Health.
-Route::get('/up', [\App\Http\Controllers\HealthController::class, 'check'])->name('up');
+Route::get('/up', [HealthController::class, 'check'])->name('up');

@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'tests' => 'Practice tests',
+    'start' => 'Start test',
+    'history' => 'My attempts',
+    'resume' => 'Resume test',
+    'result' => 'Result',
+    'correct' => 'Correct answer',
+    'your_answer' => 'Your answer',
+    'submit' => 'Submit test',
+    'no_questions' => 'There are no ready questions yet.',
+    'complete_answers' => 'Answer every question.',
+    'invalid_answer' => 'The selected answer does not belong to that question.',
+    'bank' => 'Question bank',
+    'banks' => 'Question banks',
+    'question' => 'Question',
+    'questions' => 'Questions',
+    'option' => 'Answer option',
+    'options' => 'Answer options',
+    'name' => 'Name',
+    'area' => 'Topic',
+    'question_text' => 'Question text',
+    'explanation' => 'Explanation',
+    'option_text' => 'Option text',
+    'is_correct' => 'Correct option',
+    'sort_order' => 'Position',
+];

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Audit;
 
-use App\Models\AccessAuditLog;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ChangeAuditObserver
 {
-    public function saved(Model $model): void
+    public function updated(Model $model): void
     {
         $this->write($model, 'updated');
     }
@@ -32,13 +31,13 @@ final class ChangeAuditObserver
     private function write(Model $model, string $action): void
     {
         DB::table('access_audit_logs')->insert([
-            'actor_user_id' => null,
-            'acting_organization_id' => app(TenantContext::class)->id(),
+            'actor_user_id' => auth()->id(),
+            'acting_organization_id' => $model->getAttributes()['organization_id'] ?? app(TenantContext::class)->id(),
             'action' => $action.'.'.$model->getTable(),
             'resource_type' => $model->getTable(),
             'resource_id' => $model->getKey() ?? null,
             'result' => 'ok',
-            'context' => ['model_class' => $model::class],
+            'context' => json_encode(['model_class' => $model::class, 'fields' => array_keys($model->getChanges())], JSON_THROW_ON_ERROR),
             'created_at' => now()->toDateTimeString(),
         ]);
     }

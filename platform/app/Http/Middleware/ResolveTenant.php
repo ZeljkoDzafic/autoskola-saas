@@ -12,6 +12,7 @@ use App\Support\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -28,14 +29,33 @@ final class ResolveTenant
         private readonly AuditLogger $auditLogger,
     ) {}
 
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $audience = null): Response
     {
         $organizationId = $request->header('X-Organization-ID')
-            ?? $request->session()->get('active_organization_id');
+            ?? ($request->hasSession() ? $request->session()->get('active_organization_id') : null);
+
+        abort_unless($organizationId === null || (is_string($organizationId) && Str::isUuid($organizationId)), 403);
 
         $user = $request->user();
+        $memberships = $user instanceof User ? $user->organizationMemberships()
+            ->where('active_from', '<=', now()->toDateString())
+            ->where(fn ($query) => $query->whereNull('active_until')->orWhere('active_until', '>=', now()->toDateString())) : null;
 
-        if ($organizationId === null || $user === null || ! $this->hasActiveMembership($user, $organizationId)) {
+        if ($audience === 'student') {
+            $memberships?->where('role', 'student');
+        } elseif ($audience === 'staff') {
+            $memberships?->where('role', '!=', 'student');
+        }
+
+        if ($organizationId === null && $audience !== null && $memberships !== null) {
+            $organizations = (clone $memberships)->distinct()->limit(2)->pluck('organization_id');
+            if ($audience === 'staff' && $organizations->count() > 1 && $request->isMethod('GET') && ! $request->expectsJson()) {
+                return to_route('practice.choose-school');
+            }
+            $organizationId = $organizations->count() === 1 ? $organizations->first() : null;
+        }
+
+        if ($organizationId === null || ! $memberships?->where('organization_id', $organizationId)->exists()) {
             $this->auditLogger->record(new AuditEvent(
                 action: 'tenant.access_denied',
                 resourceType: 'organization',
@@ -49,25 +69,14 @@ final class ResolveTenant
             abort(403, 'Nemate aktivno clanstvo u ovoj organizaciji.');
         }
 
-        try {
-            return DB::transaction(function () use ($organizationId, $user, $next, $request): Response {
-                $this->tenantContext->set($organizationId);
+        return DB::transaction(fn (): Response => $this->tenantContext->runFor(
+            $organizationId,
+            function () use ($organizationId, $next, $request): Response {
                 $this->tenantVariable->set($organizationId);
 
                 return $next($request);
-            });
-        } finally {
-            $this->tenantContext->forget();
-        }
-    }
-
-    private function hasActiveMembership(User $user, string $organizationId): bool
-    {
-        return $user->organizationMemberships()
-            ->where('organization_id', $organizationId)
-            ->where('active_from', '<=', now()->toDateString())
-            ->where(fn ($q) => $q->whereNull('active_until')->orWhere('active_until', '>=', now()->toDateString()))
-            ->exists();
+            },
+        ));
     }
 
     private function denialReason(?string $organizationId, mixed $user): string

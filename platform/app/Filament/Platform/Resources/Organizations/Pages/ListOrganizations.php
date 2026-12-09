@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Platform\Resources\Organizations\Pages;
 
 use App\Filament\Platform\Resources\Organizations\OrganizationResource;
-use Filament\Pages\ListRecords;
+use Filament\Resources\Pages\ListRecords;
 
 class ListOrganizations extends ListRecords
 {

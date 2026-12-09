@@ -1,56 +1,39 @@
 # Monorepo (2026-12-06): Laravel aplikacija zivi u `platform/`. Compose ostaje u ROOT-u jer
 # opisuje cijeli deployment — zato svaki build context i bind mount pokazuje na `./platform`.
 # Sve komande iz AGENTS.md ("docker compose exec app ...") rade nepromijenjeno iz root-a repoa.
+x-app-image: &app-image
+  image: autoskola-saas-local
+  pull_policy: never
+  volumes: ["./platform:/app"]
+  depends_on: [postgres, redis]
+
 services:
   app:
+    <<: *app-image
     build:
       context: ./platform
-    working_dir: /app
-    volumes: ["./platform:/app"]
-    depends_on: [postgres, redis, minio]
-    # SERVER_NAME=:80 iskljucuje FrankenPHP-ov automatski HTTPS.
-    environment:
-      SERVER_NAME: ":80"
-      APP_PRODUCTION_BOOT: "false"
-    ports: ["8092:80"]
+      target: development
+    ports: ["127.0.0.1:8092:80"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1/up"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 20s
-  vite:
-    build:
-      context: ./platform
-      target: assets
-    working_dir: /app
-    command: npm run dev
-    volumes: ["./platform:/app", "/app/node_modules"]
-    ports: ["5174:5173"]
   worker:
-    build:
-      context: ./platform
-    working_dir: /app
+    <<: *app-image
     command: php artisan horizon
-    volumes: ["./platform:/app"]
-    depends_on: [postgres, redis]
-    environment:
-      APP_PRODUCTION_BOOT: "false"
     healthcheck:
-      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
-      interval: 30s
-      timeout: 5s
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 60s
+      timeout: 20s
       retries: 3
       start_period: 20s
   scheduler:
-    build:
-      context: ./platform
-    working_dir: /app
+    <<: *app-image
     command: php artisan schedule:work
-    volumes: ["./platform:/app"]
-    depends_on: [postgres, redis]
-    environment:
-      APP_PRODUCTION_BOOT: "false"
+    healthcheck:
+      disable: true
   postgres:
     image: postgres:17-alpine
     environment:
@@ -58,24 +41,21 @@ services:
       POSTGRES_USER: autoskola
       POSTGRES_PASSWORD: local-only
     volumes: ["pgdata:/var/lib/postgresql/data"]
-    ports: ["${HOST_POSTGRES_PORT:-5433}:5432"]
+    ports: ["127.0.0.1:${HOST_POSTGRES_PORT:-5433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U autoskola -d autoskola"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
   redis:
     image: redis:7-alpine
-    ports: ["${HOST_REDIS_PORT:-6380}:6379"]
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address :9001
-    environment:
-      MINIO_ROOT_USER: autoskola
-      MINIO_ROOT_PASSWORD: local-only-change-me
-    ports: ["9002:9000", "9003:9001"]
-    volumes: ["miniodata:/data"]
+    ports: ["127.0.0.1:${HOST_REDIS_PORT:-6380}:6379"]
   mailpit:
     image: axllent/mailpit:latest
-    ports: ["1027:1025", "8027:8025"]
+    ports: ["127.0.0.1:1027:1025", "127.0.0.1:8027:8025"]
   clamav:
+    profiles: ["scanning"]
     image: clamav/clamav:stable
 
 volumes:
   pgdata:
-  miniodata:

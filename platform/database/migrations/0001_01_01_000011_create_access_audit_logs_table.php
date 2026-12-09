@@ -36,7 +36,7 @@ return new class extends Migration
         // Append-only: zabrana UPDATE i DELETE na nivou baze.
         DB::statement("
             CREATE OR REPLACE FUNCTION block_audit_mutation()
-            RETURNS event_trigger
+            RETURNS trigger
             LANGUAGE plpgsql
             AS $$
             BEGIN
@@ -45,10 +45,9 @@ return new class extends Migration
             $$
         ");
         DB::statement("
-            DROP TRIGGER IF EXISTS block_audit_update_trigger ON access_audit_logs;
-            CREATE CONSTRAINT TRIGGER block_audit_update_trigger
-              AFTER UPDATE OR DELETE ON access_audit_logs
-              NOT DEFERRABLE
+            CREATE TRIGGER block_audit_update_trigger
+              BEFORE UPDATE OR DELETE ON access_audit_logs
+              FOR EACH ROW
               EXECUTE FUNCTION block_audit_mutation()
         ");
     }

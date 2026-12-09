@@ -4,17 +4,32 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Invoices;
 
+use App\Enums\InvoiceStatus;
+use App\Enums\PaymentStatus;
+use App\Filament\Practice\Resources\Invoices\Pages\ListInvoices;
+use App\Filament\Practice\Resources\Payments\PaymentResource;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
+use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Invoice;
+use App\Models\Student;
+use App\Support\Tenancy\TenantContext;
 use BackedEnum;
-use Filament\Resources\Resource;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
-class InvoiceResource extends Resource
+class InvoiceResource extends PracticeResource
 {
     protected static ?string $model = Invoice::class;
 
@@ -39,18 +54,72 @@ class InvoiceResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([])->statePath('data');
+        return $schema->columns(2)->components([
+            static::tenantSelect('student_id', Student::class, 'full_name')->required(),
+            TextInput::make('invoice_number')->label(__('practice.fields.invoice_number'))->required()->maxLength(80),
+            static::choice('invoice_status', InvoiceStatus::cases(), 'practice.status')->required()->default('draft'),
+            TextInput::make('amount')->label(__('practice.fields.amount'))->required()->numeric()->minValue(0)->maxValue(9999999999.99)->step('0.01'),
+            static::choice('currency', ['BAM', 'EUR', 'RSD', 'MKD'])->required(),
+            DatePicker::make('issued_on')->label(__('practice.fields.issued_on'))->required()->default(today()),
+            DatePicker::make('due_on')->label(__('practice.fields.due_on'))->afterOrEqual('issued_on'),
+            Textarea::make('description')->label(__('practice.fields.description'))->maxLength(4000)->columnSpanFull(),
+            Textarea::make('notes')->label(__('practice.fields.notes'))->maxLength(4000)->columnSpanFull(),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
-        return $table->columns([]);
+        return static::editable($table)
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withSum([
+                'payments as confirmed_amount' => fn (Builder $payments): Builder => $payments
+                    ->where('organization_id', app(TenantContext::class)->id())
+                    ->where('payment_status', PaymentStatus::Paid->value),
+            ], 'amount'))
+            ->recordActions([
+                EditAction::make()->button()->using(static function (Invoice $record, array $data, EditAction $action): void {
+                    $invoice = Invoice::query()
+                        ->where('organization_id', app(TenantContext::class)->id())
+                        ->lockForUpdate()->findOrFail($record->getKey());
+
+                    if ($invoice->currency !== null && $invoice->currency !== $data['currency']
+                        && $invoice->payments()->where('organization_id', $invoice->organization_id)->exists()) {
+                        Notification::make()->danger()->title(__('billing.currency_locked'))->send();
+                        $action->halt();
+                    }
+
+                    $invoice->update($data);
+                }),
+                Action::make('payments')->label(__('billing.payments'))->icon(Heroicon::OutlinedBanknotes)
+                    ->url(fn (Invoice $record): string => PaymentResource::getUrl('index', [
+                        'tableFilters' => ['invoice_id' => ['value' => $record->getKey()]],
+                    ])),
+            ], position: RecordActionsPosition::BeforeColumns)
+            ->columns([
+                TextColumn::make('invoice_number')->label(__('practice.fields.invoice_number'))->weight('semibold')->description(fn (Invoice $record): ?string => $record->description),
+                TextColumn::make('student.full_name')->label(__('practice.fields.student_id')),
+                TextColumn::make('invoice_status')->label(__('practice.fields.invoice_status'))->badge()
+                    ->color(fn (InvoiceStatus $state): string => match ($state) {
+                        InvoiceStatus::Paid => 'success',
+                        InvoiceStatus::Overdue => 'danger',
+                        InvoiceStatus::Issued => 'info',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (InvoiceStatus $state): string => __('practice.status.'.$state->value)),
+                TextColumn::make('amount')->label(__('practice.fields.amount'))->formatStateUsing(
+                    fn (string $state, Invoice $record): string => trim($state.' '.$record->currency),
+                ),
+                TextColumn::make('confirmed_amount')->label(__('billing.confirmed'))
+                    ->state(fn (Invoice $record): string => trim(bcadd((string) ($record->confirmed_amount ?? '0'), '0', 2).' '.$record->currency)),
+                TextColumn::make('balance')->label(__('billing.balance'))->weight('semibold')
+                    ->state(fn (Invoice $record): string => trim(bcsub((string) $record->amount, (string) ($record->confirmed_amount ?? '0'), 2).' '.$record->currency)),
+                TextColumn::make('due_on')->label(__('practice.fields.due_on'))->date('d.m.Y.'),
+            ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => \App\Filament\Practice\Resources\Invoices\Pages\ListInvoices::route('/'),
+            'index' => ListInvoices::route('/'),
         ];
     }
 }

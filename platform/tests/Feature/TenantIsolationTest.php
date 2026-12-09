@@ -1,47 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
 use App\Models\Organization;
 use App\Models\Student;
-use App\Models\User;
+use App\Support\Tenancy\MissingTenantContextException;
+use Tests\DatabaseTestCase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+final class TenantIsolationTest extends DatabaseTestCase
+{
+    public function test_each_organization_sees_only_its_own_students(): void
+    {
+        $first = Organization::factory()->create();
+        $second = Organization::factory()->create();
 
-it('tenant A cannot read students from tenant B', function () {
-    $orgA = Organization::factory()->create(['public_name' => 'AutoSkola A']);
-    $orgB = Organization::factory()->create(['public_name' => 'AutoSkola B']);
+        $this->selectOrganization($first->id);
+        $studentA = Student::factory()->create(['organization_id' => $first->id]);
 
-    $studentA = Student::factory()->create(['organization_id' => $orgA->id, 'first_name' => 'A']);
-    $studentB = Student::factory()->create(['organization_id' => $orgB->id, 'first_name' => 'B']);
+        $this->selectOrganization($second->id);
+        $studentB = Student::factory()->create(['organization_id' => $second->id]);
 
-    $user = User::factory()->create();
+        $this->assertSame([$studentB->id], Student::query()->pluck('id')->all());
 
-    // Simulate tenant context for org A
-    app(\App\Support\Tenancy\TenantContext::class)->set($orgA->id);
+        $this->selectOrganization($first->id);
+        $this->assertSame([$studentA->id], Student::query()->pluck('id')->all());
+    }
 
-    $students = Student::query()->get();
-    expect($students->pluck('id'))->not->toContain($studentB->id);
-    expect($students->pluck('id'))->toContain($studentA->id);
-});
+    public function test_student_query_requires_tenant_context(): void
+    {
+        $this->expectException(MissingTenantContextException::class);
 
-it('tenant B cannot read students from tenant A', function () {
-    $orgA = Organization::factory()->create(['public_name' => 'AutoSkola A']);
-    $orgB = Organization::factory()->create(['public_name' => 'AutoSkola B']);
-
-    Student::factory()->create(['organization_id' => $orgA->id, 'first_name' => 'A']);
-    $studentB = Student::factory()->create(['organization_id' => $orgB->id, 'first_name' => 'B']);
-
-    app(\App\Support\Tenancy\TenantContext::class)->set($orgB->id);
-
-    $students = Student::query()->get();
-    expect($students->pluck('id'))->toContain($studentB->id);
-    expect($students->count())->toBe(1);
-});
-
-it('query without TenantContext throws MissingTenantContextException', function () {
-    app(\App\Support\Tenancy\TenantContext::class)->forget();
-
-    $student = Student::factory()->create();
-
-    expect(fn () => Student::query()->first())
-        ->toThrow(\App\Support\Tenancy\MissingTenantContextException::class);
-});
+        Student::query()->first();
+    }
+}

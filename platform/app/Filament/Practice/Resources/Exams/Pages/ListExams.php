@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\Exams\Pages;
 
 use App\Filament\Practice\Resources\Exams\ExamResource;
-use Filament\Pages\ListRecords;
+use Filament\Resources\Pages\ListRecords;
 
 class ListExams extends ListRecords
 {

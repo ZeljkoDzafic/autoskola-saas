@@ -14,6 +14,7 @@ class ExamFactory extends Factory
         return [
             'exam_type' => 'theory',
             'exam_status' => 'scheduled',
+            'scheduled_at' => now()->addDay(),
             'score' => null,
             'max_score' => null,
             'certificate_issued' => false,

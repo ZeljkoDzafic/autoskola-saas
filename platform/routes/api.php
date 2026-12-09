@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Public\ExamController;
 use App\Http\Controllers\Public\ProgressController;
 use App\Http\Controllers\Public\QuestionBankController;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Javni spisak autoskola (direktorijum).
-Route::get('/public/schools', [SchoolController::class, 'index'])
+Route::get('/public/schools', SchoolController::class)
     ->name('public.schools')
     ->middleware('throttle:public');
 
@@ -50,13 +51,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/public/student/simulator-bookings', [SimulatorController::class, 'book'])->name('public.student.simulator.book');
 
     // Banke pitanja i testovi.
-    Route::get('/public/student/question-banks', [QuestionBankController::class, 'index'])->name('public.student.question.banks');
-    Route::post('/public/student/test-attempts', [TestAttemptController::class, 'start'])->name('public.student.test.attempts.start');
-    Route::post('/public/student/test-attempts/{testAttempt}/answers', [TestAttemptController::class, 'answers'])->name('public.student.test.attempts.answers');
+    Route::get('/public/student/question-banks', [QuestionBankController::class, 'index'])->middleware('tenant:student')->name('public.student.question.banks');
+    Route::post('/public/student/test-attempts', [TestAttemptController::class, 'start'])->middleware('tenant:student')->name('public.student.test.attempts.start');
+    Route::post('/public/student/test-attempts/{testAttempt}/answers', [TestAttemptController::class, 'answers'])->whereUuid('testAttempt')->middleware('tenant:student')->name('public.student.test.attempts.answers');
 
     // Progres.
     Route::get('/public/student/progress', [ProgressController::class, 'show'])->name('public.student.progress');
 });
 
 // Health check.
-Route::get('/up', [\App\Http\Controllers\HealthController::class, 'check'])->name('up');
+Route::get('/up', [HealthController::class, 'check'])->name('up');
+
+Route::post('/simulator/v1/license/verify', \App\Http\Controllers\Public\VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
+Route::get('/public/student/announcements', [\App\Http\Controllers\Student\Announcements::class, 'index'])
+    ->middleware(['auth:sanctum', 'tenant:student'])->name('public.student.announcements');

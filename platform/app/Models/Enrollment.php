@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Upis polaznika u kategoriju vozačke dozvole u okviru jedne autoskole.
@@ -27,19 +31,32 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Enrollment extends Model
 {
     use BelongsToTenant, HasUuids;
+    use HasFactory;
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'student_id', 'category', 'status', 'enrolled_on',
+        'organization_id', 'student_id', 'category', 'status', 'enrolled_on', 'training_minutes',
     ];
 
     protected function casts(): array
     {
-        return ['enrolled_on' => 'immutable_datetime'];
+        return ['enrolled_on' => 'immutable_datetime', 'training_minutes' => 'integer', 'consumed_minutes' => 'integer'];
+    }
+
+    public function scopeWithTrainingBalance(Builder $query, string $organizationId): Builder
+    {
+        return $query->withSum([
+            'lessons as consumed_minutes' => fn (Builder $lessons): Builder => $lessons
+                ->where('organization_id', $organizationId)
+                ->where('lesson_status', 'completed')
+                ->whereNotIn('attendance_status', ['absent', 'excused']),
+        ], DB::raw('ceil(extract(epoch from ends_at - starts_at) / 60)'));
     }
 
     /** @return BelongsTo<Organization, $this> */
