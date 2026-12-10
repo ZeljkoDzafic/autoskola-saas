@@ -12,7 +12,7 @@ return [
     'directory' => 'School directory',
     'login' => 'Staff sign-in',
     'eyebrow' => 'Driving school software',
-    'hero' => 'Pass first time.',
+    'hero' => 'Run your driving school',
     'hero_accent' => 'in one place.',
     'open_practice' => 'Open Practice OS',
     'explore' => 'Explore the platform',

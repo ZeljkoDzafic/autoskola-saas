@@ -43,6 +43,7 @@ class OrganizationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
+            TextInput::make('city')->label(__('directory.city'))->maxLength(80),
             TextInput::make('subscription_plan')->label(__('subscription.plan'))->maxLength(100),
             Select::make('subscription_status')->label(__('practice.fields.status'))
                 ->options(collect(['unconfigured', 'trial', 'active', 'past_due', 'cancelled'])
@@ -64,11 +65,12 @@ class OrganizationResource extends Resource
                 ->action(fn (Organization $record): bool => $record->update(['status' => 'active'])),
             EditAction::make()->label(__('subscription.title'))->button()->mutateRecordDataUsing(
                 fn (array $data, Organization $record): array => $data + $record->only([
-                    'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
+                    'city', 'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
                 ]),
             ),
         ])->columns([
             TextColumn::make('public_name')->label(__('practice.fields.public_name')),
+            TextColumn::make('city')->label(__('directory.city'))->placeholder('—'),
             TextColumn::make('country_code')->label(__('practice.fields.country_code')),
             TextColumn::make('status')->label(__('practice.fields.status')),
             TextColumn::make('subscription_status')->label(__('subscription.title'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))

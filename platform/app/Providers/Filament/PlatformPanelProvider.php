@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Platform\Pages\PlatformOperations;
 use App\Filament\Platform\Resources\Organizations\OrganizationResource;
+use App\Filament\Platform\Resources\SchoolReviews\SchoolReviewResource;
 use App\Filament\Platform\Resources\Users\UserResource;
 use App\Filament\Shared\Pages\Profile;
 use App\Support\Authorization\StaffMfa;
@@ -39,6 +40,7 @@ class PlatformPanelProvider extends PanelProvider
             ->authMiddleware([Authenticate::class], isPersistent: true)
             ->resources([
                 OrganizationResource::class,
+                SchoolReviewResource::class,
                 UserResource::class,
             ]);
     }

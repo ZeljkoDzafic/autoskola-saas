@@ -926,3 +926,21 @@ CREATE TABLE payment_intents (
   completed_at timestamptz,
   UNIQUE (provider, order_number)
 );
+
+-- Sekcija 51: Javni imenik sa rangiranjem (grad škole, ocjene polaznika, zbirna statistika; vidi migraciju 051)
+ALTER TABLE organizations ADD COLUMN city varchar(80);
+
+CREATE TABLE school_reviews (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  body text CHECK (body IS NULL OR char_length(body) <= 1000),
+  status varchar(10) NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'hidden')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id)
+);
+-- RLS: school_reviews_tenant_isolation (organization_id = autoskola.organization_id) + school_reviews_public_read (SELECT, status = 'published').
+-- Funkcija public_school_stats(): po aktivnoj školi kategorije upisa i broj položenih/palih praktičnih ispita u zadnjih 365 dana.

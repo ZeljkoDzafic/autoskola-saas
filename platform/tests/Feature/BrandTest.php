@@ -28,7 +28,7 @@ final class BrandTest extends DatabaseTestCase
         $manifest = json_decode((string) file_get_contents(public_path('student-manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame('/student', $manifest['start_url']);
-        $this->assertSame('#1a1c20', $manifest['theme_color']);
+        $this->assertSame('#1c1917', $manifest['theme_color']);
         $this->assertContains('maskable', array_column($manifest['icons'], 'purpose'));
     }
 }

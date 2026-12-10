@@ -18,6 +18,7 @@ use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
+use App\Http\Controllers\Student\SchoolReview as StudentSchoolReview;
 use App\Http\Controllers\Student\SelfBooking;
 use App\Http\Middleware\SetUiLocale;
 use App\Livewire\Student\StudentLogin;
@@ -70,6 +71,9 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->na
     Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
     Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
 });
+
+Route::post('/student/ocjena', [StudentSchoolReview::class, 'store'])
+    ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.review.store');
 
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
     ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.calendar.issue');
@@ -149,6 +153,9 @@ Route::middleware('auth')->group(function (): void {
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)
     ->name('schools.directory');
+
+Route::get('/skole/{organization}', [SchoolController::class, 'show'])
+    ->whereUuid('organization')->name('schools.show');
 
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
