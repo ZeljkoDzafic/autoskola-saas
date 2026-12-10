@@ -196,7 +196,9 @@ Route::middleware('auth')->group(function (): void {
 Route::get('/skole', SchoolController::class)
     ->name('schools.directory');
 
-Route::get('/skole/{organization}', [SchoolController::class, 'show'])
+Route::get('/autoskole/{city}', [SchoolController::class, 'city'])->where('city', '[a-z0-9-]+')->name('schools.city');
+
+Route::get('/skole/{organization}',[SchoolController::class, 'show'])
     ->whereUuid('organization')->name('schools.show');
 
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');

@@ -51,7 +51,7 @@ final class SchoolDirectory
 
         $schools = DB::table('organizations')->where('status', 'active')
             ->when($city !== null && $city !== '', fn ($q) => $q->whereRaw('lower(city) = lower(?)', [$city]))
-            ->select('id', 'legal_name', 'public_name', 'country_code', 'city', 'created_at')
+            ->select('id', 'legal_name', 'public_name', 'country_code', 'city', 'created_at', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'verified_at')
             ->get()
             ->map(function (object $row) use ($ratings, $stats): SchoolListing {
                 $id = self::str($row, 'id');
@@ -73,6 +73,11 @@ final class SchoolDirectory
                     exams_total: $exams,
                     pass_rate: $exams >= self::MIN_EXAMS ? round($passed / $exams * 100, 1) : null,
                     categories: $categories,
+                    description: self::nullable($row, 'description'),
+                    contact_phone: self::nullable($row, 'contact_phone'),
+                    contact_email: self::nullable($row, 'contact_email'),
+                    opening_hours: self::nullable($row, 'opening_hours'),
+                    verified: self::nullable($row, 'verified_at') !== null,
                 );
             })
             ->when($category !== null && $category !== '', fn (Collection $c) => $c->filter(fn (SchoolListing $s): bool => in_array($category, $s->categories, true)));
@@ -120,6 +125,13 @@ final class SchoolDirectory
         $value = $row->{$key} ?? '';
 
         return is_scalar($value) ? (string) $value : '';
+    }
+
+    private static function nullable(object $row, string $key): ?string
+    {
+        $value = self::str($row, $key);
+
+        return $value === '' ? null : $value;
     }
 
     private static function int(object $row, string $key): int

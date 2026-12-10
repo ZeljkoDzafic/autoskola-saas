@@ -21,5 +21,10 @@ final class SchoolListing
         public readonly int $exams_total,
         public readonly ?float $pass_rate,
         public readonly array $categories,
+        public readonly ?string $description = null,
+        public readonly ?string $contact_phone = null,
+        public readonly ?string $contact_email = null,
+        public readonly ?string $opening_hours = null,
+        public readonly bool $verified = false,
     ) {}
 }

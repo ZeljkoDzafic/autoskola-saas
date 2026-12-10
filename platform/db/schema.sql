@@ -964,3 +964,5 @@ CREATE TABLE school_reviews (
 
 -- Sekcija 59: users.app_authentication_secret / app_authentication_recovery_codes (B3, TOTP; vidi migraciju 059).
 -- Sekcija 60: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 060).
+
+-- Sekcija 61: Javni profil skole (vidi migraciju 061): organizations.description, contact_phone, contact_email, opening_hours, verified_at (globalna tabela, bez RLS).

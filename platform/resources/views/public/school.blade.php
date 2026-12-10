@@ -5,7 +5,27 @@
             <a class="button button-outline" href="{{ route('schools.directory') }}">&larr; {{ __('directory.back') }}</a>
         </header>
         <h1>{{ $school->public_name }}</h1>
+        @if ($school->verified)<p><span class="badge-verified">✓ {{ __('hybrid.verified') }}</span></p>@endif
         <p class="directory-meta">{{ $school->city ?? $school->country_code }}@if ($school->categories) · {{ __('directory.categories') }}: {{ implode(', ', $school->categories) }}@endif</p>
+        <script type="application/ld+json">{!! json_encode(array_filter([
+            '@context' => 'https://schema.org', '@type' => 'DrivingSchool', 'name' => $school->public_name,
+            'url' => route('schools.show', $school->id),
+            'description' => $school->description, 'telephone' => $school->contact_phone, 'email' => $school->contact_email, 'openingHours' => $school->opening_hours,
+            'address' => $school->city ? ['@type' => 'PostalAddress', 'addressLocality' => $school->city, 'addressCountry' => $school->country_code] : null,
+            'aggregateRating' => $school->rating_count > 0 ? ['@type' => 'AggregateRating', 'ratingValue' => $school->rating_avg, 'reviewCount' => $school->rating_count, 'bestRating' => 5] : null,
+        ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+        @if ($school->description)<section class="feature-card"><h2>{{ __('hybrid.about') }}</h2><p>{{ $school->description }}</p></section>@endif
+        @if ($school->contact_phone || $school->contact_email || $school->opening_hours)
+            <section class="feature-card">
+                <h2>{{ __('hybrid.contact') }}</h2>
+                <dl class="practice-overview">
+                    @if ($school->contact_phone)<div><dt>{{ __('hybrid.phone') }}</dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $school->contact_phone) }}">{{ $school->contact_phone }}</a></dd></div>@endif
+                    @if ($school->contact_email)<div><dt>{{ __('hybrid.email') }}</dt><dd><a href="mailto:{{ $school->contact_email }}">{{ $school->contact_email }}</a></dd></div>@endif
+                    @if ($school->opening_hours)<div><dt>{{ __('hybrid.hours') }}</dt><dd>{{ $school->opening_hours }}</dd></div>@endif
+                </dl>
+            </section>
+        @endif
+        <p><a class="button button-accent" href="{{ route('student.login-page') }}">{{ __('hybrid.book') }} <span aria-hidden="true">→</span></a></p>
 
         <div class="portal-grid">
             <section class="feature-card">

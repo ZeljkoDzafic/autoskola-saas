@@ -41,7 +41,7 @@
                     <li class="feature-card directory-item">
                         <span class="directory-rank" aria-hidden="true">{{ $loop->iteration }}</span>
                         <div class="directory-main">
-                            <h2><a href="{{ route('schools.show', $school->id) }}">{{ $school->public_name }}</a></h2>
+                            <h2><a href="{{ route('schools.show', $school->id) }}">{{ $school->public_name }}</a>@if ($school->verified) <span class="badge-verified">✓ {{ __('hybrid.verified') }}</span>@endif</h2>
                             <p class="directory-meta">{{ $school->city ?? $school->country_code }}@if ($school->categories) · {{ __('directory.categories') }}: {{ implode(', ', $school->categories) }}@endif</p>
                         </div>
                         <div class="directory-stats">
