@@ -93,3 +93,164 @@
 .sign-info { color: #1d4ed8; background: color-mix(in srgb, #1d4ed8 10%, transparent); }
 .sign-warn { color: var(--amber-text); background: var(--amber-soft); }
 .sign-stop { color: #b91c1c; background: color-mix(in srgb, #b91c1c 10%, transparent); }
+
+
+/* ==========================================================================
+   HIBRID: svijetli amber (prvi dizajn) + najbolji elementi redizajna.
+   Znak statusa (x-sign), brzinomjer (x-gauge), traka puta (x-road-progress), putokaz-navigacija, isprekidana linija puta,
+   dispečerske trake, vremenska traka dana, uski display font + čitljiv sans, tamni mod (asfalt + signalna žuta).
+   Svijetla tema je podrazumijevana; tamna prati OS postavku ili klasu .dark / data-theme="dark".
+   ========================================================================== */
+:root,
+.public-site {
+    --font: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Barlow Condensed", "Fira Sans Extra Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+    --asphalt: #1a1c20;
+    --asphalt-2: #2b2e34;
+    --paint: #ffffff;
+    --sign-blue: #1d5fbf;
+    --sign-red: #c4281c;
+    --sign-green: #1b7a3a;
+    --signal: #ffc400;
+    --road-dash: repeating-linear-gradient(90deg, var(--amber) 0 18px, transparent 18px 34px);
+}
+body { font-family: var(--font); }
+h1, h2, h3, .brand-word, .directory-big, .fi-header-heading, .fi-section-header-heading { font-family: var(--font-display); font-weight: 800; letter-spacing: 0; }
+h1 { line-height: .98; }
+h2, h3 { line-height: 1.02; }
+.brand-word { font-weight: 800; letter-spacing: -.01em; }
+
+/* Tamna tema: asfalt + signalna žuta, ravnopravna svijetloj */
+:root.dark, .dark, :root[data-theme="dark"], [data-theme="dark"] body {
+    color-scheme: dark;
+    --ink: #f2f1ec; --ink-2: #a7abb3; --paper: #111215; --surface: #1a1c20; --surface-2: #2b2e34;
+    --line: rgb(242 241 236 / 12%); --line-strong: rgb(242 241 236 / 30%);
+    --amber: #ffc400; --amber-hover: #ffd23d; --amber-text: #ffc400; --amber-soft: rgb(255 196 0 / 14%); --on-amber: #1a1c20;
+    --btn-dark-bg: #f2f1ec; --btn-dark-fg: #1a1c20; --focus: #ffc400;
+}
+@media (prefers-color-scheme: dark) {
+    .public-site:not([data-theme="light"]), :root:not([data-theme="light"]) .public-site {
+        color-scheme: dark;
+        --ink: #f2f1ec; --ink-2: #a7abb3; --paper: #111215; --surface: #1a1c20; --surface-2: #2b2e34;
+        --line: rgb(242 241 236 / 12%); --line-strong: rgb(242 241 236 / 30%);
+        --amber: #ffc400; --amber-hover: #ffd23d; --amber-text: #ffc400; --amber-soft: rgb(255 196 0 / 14%); --on-amber: #1a1c20;
+        --btn-dark-bg: #f2f1ec; --btn-dark-fg: #1a1c20; --focus: #ffc400;
+    }
+}
+.public-site { background: var(--paper); color: var(--ink); }
+/* Isprekidana linija puta: razdjelnik sekcija */
+.road-line { display: block; height: 4px; border: 0; margin: 0; background: var(--road-dash); opacity: .95; }
+.road-line-white { background: repeating-linear-gradient(90deg, var(--line-strong) 0 18px, transparent 18px 34px); }
+
+/* Brzinomjer (minute obuke) */
+.gauge { position: relative; width: min(100%, 15rem); margin-inline: auto; }
+.gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gauge .track { fill: none; stroke: var(--surface-2); stroke-width: 9; stroke-linecap: butt; }
+.gauge .fill { fill: none; stroke: var(--amber); stroke-width: 9; stroke-linecap: butt; }
+.gauge .ticks { stroke: var(--ink-2); stroke-width: 1.6; }
+.gauge .needle { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.gauge .hub { fill: var(--ink); }
+.gauge-readout { display: grid; justify-items: center; margin-top: .5rem; line-height: 1; }
+.gauge-readout strong { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gauge-readout span { margin-top: .15rem; color: var(--ink-2); font-size: .78rem; }
+
+/* Traka puta do cilja: upis, teorija, vožnja, ispit */
+.road-progress { position: relative; display: grid; grid-template-columns: repeat(var(--stages, 4), 1fr); margin: 0; padding: 0; list-style: none; }
+.road-progress::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 1.05rem; height: 6px; border-radius: 3px; background: var(--asphalt-2); }
+.road-progress::after { content: ""; position: absolute; left: 1rem; width: calc((100% - 2rem) * var(--done, 0)); top: calc(1.05rem + 1.5px); height: 3px; background: var(--road-dash); background-size: 34px 3px; }
+.road-stage { position: relative; display: grid; justify-items: center; gap: .55rem; text-align: center; font-size: .86rem; font-weight: 600; }
+.road-stage .sign { z-index: 1; background: var(--paper); border-radius: 999px; padding: 0; }
+.road-stage .sign svg { width: 2.1rem; height: 2.1rem; }
+.road-stage .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.road-stage[aria-current="step"] { color: var(--ink); }
+.road-stage:not([aria-current="step"]):not(.is-done) { color: var(--ink-2); font-weight: 500; }
+.road-flag { position: absolute; right: 0; top: .15rem; width: 1.7rem; height: 1.7rem; border: 2px solid var(--ink); background: conic-gradient(var(--ink) 25%, #fff 0 50%, var(--ink) 0 75%, #fff 0) 0 0 / 50% 50%; }
+
+/* Putokaz: navigacija sa smjerom */
+.signpost { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.5rem; padding: .7rem 2.2rem .7rem 1.1rem; color: #fff; background: var(--asphalt-2); border-radius: 4px 0 0 4px; clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 50%, calc(100% - 1.5rem) 100%, 0 100%); font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; text-decoration: none; letter-spacing: .005em; transition: background-color var(--t) var(--ease); }
+.signpost:hover { background: #3a3e46; }
+.signpost-go { background: var(--amber); color: var(--on-amber); }
+.signpost-go:hover { background: var(--amber-hover); }
+.signpost:focus-visible { outline-offset: -4px; outline-color: #fff; }
+
+
+.road-progress::before { background: var(--asphalt-2); }
+.road-stage .sign { background: transparent; padding: 0; }
+.road-stage .sign .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gauge .needle, .gauge .hub { stroke: var(--ink); }
+.gauge .hub { fill: var(--ink); }
+.signposts { display: grid; gap: .6rem; max-width: 22rem; }
+.portal-nav { display: grid; gap: .5rem; }
+.portal-nav .signpost { margin-right: 1rem; }
+.signpost[aria-current="page"] { background: var(--amber); color: var(--on-amber); }
+.gauge-card { text-align: center; }
+.road-card { position: relative; }
+
+/* Dispečerske trake i vremenska traka dana */
+.board { margin: 0; padding: 1rem 1.1rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); background: var(--surface); box-shadow: 0 0 0 6px rgb(255 255 255 / 6%); }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; margin-bottom: .9rem; }
+.board-head strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.board-head span { color: var(--ink-2); font-size: .82rem; align-self: end; }
+.board-axis, .board-lane { display: grid; grid-template-columns: 6.6rem 1fr; gap: .6rem; }
+.board-axis { margin-bottom: .3rem; color: var(--ink-2); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.board-scale { position: relative; height: 1rem; }
+.board-scale span { position: absolute; top: 0; transform: translateX(-2px); white-space: nowrap; }
+.board-scale span:last-child { transform: translateX(-100%); }
+.board-lane + .board-lane { margin-top: .5rem; }
+.board-who { display: grid; align-content: center; min-width: 0; line-height: 1.2; }
+.board-who strong { font-size: .9rem; }
+.board-who span { color: var(--ink-2); font-size: .74rem; font-variant-numeric: tabular-nums; }
+.board-track { position: relative; height: 2.6rem; border-radius: 4px; background: var(--surface-2) repeating-linear-gradient(90deg, transparent 0 calc(23.5294% - 1px), var(--line-strong) calc(23.5294% - 1px) 23.5294%); }
+.board-block { position: absolute; top: 4px; bottom: 4px; display: grid; place-items: center; min-width: 1.9rem; border-radius: 3px; background: var(--surface); border: 1.5px solid var(--ink-2); overflow: hidden; }
+.board-block.is-completed { border-color: var(--sign-green); }
+.board-block.is-scheduled { border-color: var(--sign-blue); }
+.board-block.is-pending_approval { border-color: var(--amber); background: var(--amber-soft); }
+.board-block.is-cancelled { border-color: var(--sign-red); background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(196 40 28 / 16%) 5px 7px); }
+.board .sign-text, .board-block .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.board-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .9rem 0 0; padding: .8rem 0 0; border-top: 2px dashed var(--line-strong); list-style: none; }
+.board-legend .sign-text { position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
+.road { padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: .92; }
+.road h2 { margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+.road-demo { --done: 0; }
+.road-demo .road-stage { font-family: var(--font-display); font-size: clamp(1.1rem, 2.4vw, 1.7rem); font-weight: 700; }
+.road-demo .road-stage .sign svg { width: clamp(2.2rem, 4vw, 3rem); height: clamp(2.2rem, 4vw, 3rem); }
+.road-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); margin: clamp(2rem, 4vw, 3.5rem) 0 0; padding: 0; list-style: none; }
+.road-notes li { padding-top: 1rem; border-top: 3px dashed var(--line-strong); }
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.week-day { display: grid; justify-items: center; gap: .15rem; min-height: 4.2rem; padding: .45rem .2rem; border: 2px solid var(--line-strong); border-radius: var(--radius-sm); text-decoration: none; font-size: .78rem; font-weight: 700; line-height: 1.1; }
+.week-day strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.week-day .count { min-width: 1.4rem; padding-inline: .3rem; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: .72rem; text-align: center; }
+.week-day:hover { border-color: var(--ink); }
+.week-day[aria-current="date"] { border-color: var(--asphalt); background: var(--amber); color: var(--on-amber); }
+.week-day[aria-current="date"] .count { background: var(--asphalt); color: #fff; }
+.timeline { position: relative; display: grid; grid-template-columns: 3.4rem 1fr; margin-block: .5rem 1.25rem; }
+.timeline-hours { position: relative; height: var(--rows); }
+.timeline-hours span { position: absolute; left: 0; transform: translateY(-.6em); color: var(--ink-2); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.timeline-road { position: relative; height: var(--rows); border-left: 6px solid var(--asphalt-2); background: repeating-linear-gradient(180deg, transparent 0 calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px) var(--hour)); }
+.timeline-road::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(180deg, var(--amber) 0 14px, transparent 14px 26px); opacity: .9; }
+.timeline-block { position: absolute; display: grid; align-content: start; gap: .1rem; min-height: 2.6rem; padding: .35rem .6rem .35rem .75rem; overflow: hidden; border: 1.5px solid var(--sign-blue); border-left-width: 6px; border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .85rem; line-height: 1.25; text-decoration: none; }
+.timeline-block strong { font-variant-numeric: tabular-nums; }
+.timeline-block.is-completed { border-color: var(--sign-green); }
+.timeline-block.is-pending_approval, .timeline-block.is-theory { border-color: var(--amber); background: var(--amber-soft); }
+.timeline-block.is-cancelled, .timeline-block.is-no_show { border-color: var(--sign-red); background: repeating-linear-gradient(135deg, var(--surface) 0 6px, color-mix(in srgb, var(--sign-red) 14%, var(--surface)) 6px 8px); }
+.timeline-now { position: absolute; left: -6px; right: 0; height: 0; border-top: 3px solid var(--sign-red); }
+.instructor-day article.feature-card { align-items: stretch; width: 100%; }
+.instructor-day article.feature-card > strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; }
+.timeline-block { background: var(--surface); }
+
+/* Asfaltna sekcija na naslovnoj: jedna istaknuta traka unutar svijetle stranice */
+.asphalt { background: var(--asphalt); color: #f2f1ec; padding-block: clamp(2rem, 5vw, 3.5rem); --ink: #f2f1ec; --ink-2: #b6bac2; --surface: #23262b; --line: rgb(242 241 236 / 16%); --line-strong: rgb(242 241 236 / 34%); --amber-text: #ffc400; --paper: #1a1c20; }
+.asphalt-grid { display: grid; gap: clamp(1.25rem, 4vw, 3rem); align-items: center; }
+.asphalt h2 { color: #fff; font-size: clamp(2.4rem, 7vw, 4.4rem); }
+.asphalt h2 em { font-style: normal; color: var(--signal); }
+.asphalt p { color: #c9ccd2; max-width: 34rem; }
+.asphalt .board { background: #23262b; border-color: rgb(242 241 236 / 16%); }
+.asphalt .road-line { margin-top: 1.5rem; }
+@media (min-width: 900px) { .asphalt-grid { grid-template-columns: .9fr 1.1fr; } }
+.directory-teaser { padding-block: clamp(2rem, 5vw, 3.5rem); }
+.directory-teaser form { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: end; margin-block: 1rem; }
+.directory-teaser select { width: 100%; }
+.teaser-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: 1rem 0 0; padding: 0; list-style: none; }
+.badge-verified { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .55rem; border-radius: 999px; background: color-mix(in srgb, #15803d 12%, transparent); color: #15803d; font-size: .75rem; font-weight: 700; }
+.divider { margin-block: clamp(1.5rem, 4vw, 2.5rem); }

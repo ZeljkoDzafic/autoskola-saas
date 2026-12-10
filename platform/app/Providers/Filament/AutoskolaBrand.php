@@ -26,6 +26,7 @@ final class AutoskolaBrand
             ->brandLogoHeight('2rem')
             ->favicon(asset('favicon.svg'))
             ->assets([
+                Css::make('autoskola-fonts', asset('css/fonts.css')),
                 Css::make('autoskola-brand', asset('css/brand.css')),
                 Css::make('autoskola-panels', asset('css/panels.css')),
                 Css::make($id, asset($stylesheet)),
