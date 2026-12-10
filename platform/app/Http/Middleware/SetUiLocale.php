@@ -19,7 +19,8 @@ final class SetUiLocale
     {
         $locale = self::normalize($request->session()->get('ui_locale'))
             ?? self::normalize($request->cookie('ui_locale'))
-            ?? ($request->acceptsHtml() ? self::fromAcceptLanguage($request) : null)
+            // Jezik preglednika se ne gleda (odluka vlasnika proizvoda 2026-12-10): srpski
+            // latinica je prvi jezik za svakoga; drugi jezik samo preko biraca.
             ?? self::DEFAULT;
 
         app()->setLocale($locale);
@@ -40,20 +41,5 @@ final class SetUiLocale
         $primary = strtolower(strtok($value, '-_') ?: '');
 
         return in_array($primary, self::SUPPORTED, true) ? $primary : null;
-    }
-
-    private static function fromAcceptLanguage(Request $request): ?string
-    {
-        // Prvi jezik po prioritetu koji podrzavamo; nepodrzani jezici (npr. de) ne smiju
-        // tiho dati prvi element liste, nego pasti na podrazumijevani srpski.
-        foreach ($request->getLanguages() as $language) {
-            $locale = self::normalize($language);
-
-            if ($locale !== null) {
-                return $locale;
-            }
-        }
-
-        return null;
     }
 }
