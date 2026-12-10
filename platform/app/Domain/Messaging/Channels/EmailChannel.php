@@ -28,7 +28,7 @@ final class EmailChannel implements MessagingChannel
         if (! $this->isUsable()) {
             throw ChannelNotConfigured::for('email');
         }
-        Mail::raw($text, static fn ($message) => $message->to($recipient)->subject(__('messaging.subject')));
+        Mail::raw($text."\n\n— ".config('app.name')." (".config('app.domain').")", static fn ($message) => $message->to($recipient)->subject(__('messaging.subject')));
 
         return 'email-accepted';
     }

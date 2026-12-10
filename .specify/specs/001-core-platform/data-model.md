@@ -1,4 +1,4 @@
-# Data model — AutoSkola SaaS
+# Data model — Vozačka
 
 ## Entiteti i vlasništvo
 

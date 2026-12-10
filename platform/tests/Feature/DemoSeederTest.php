@@ -27,7 +27,7 @@ final class DemoSeederTest extends DatabaseTestCase
         $this->seed(DemoSeeder::class);
         $this->seed(DemoSeeder::class);
 
-        $this->assertSame(3, DB::table('users')->whereIn('email', ['admin@autoskola.test', 'osoblje@autoskola.test', 'polaznik@autoskola.test'])->count());
+        $this->assertSame(3, DB::table('users')->whereIn('email', ['admin@vozacka.test', 'osoblje@vozacka.test', 'polaznik@vozacka.test'])->count());
         $this->assertSame(1, DB::table('organizations')->where('id', DemoSeeder::DEMO_ORGANIZATION)->count());
     }
 

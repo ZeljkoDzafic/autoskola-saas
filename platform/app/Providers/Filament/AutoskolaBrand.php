@@ -21,7 +21,7 @@ final class AutoskolaBrand
                 'primary' => Color::Amber,
                 'gray' => Color::Stone,
             ])
-            ->brandName('Autoškola')
+            ->brandName('Vozačka')
             ->brandLogo(fn () => view('components.brand-logo'))
             ->brandLogoHeight('2rem')
             ->favicon(asset('favicon.svg'))

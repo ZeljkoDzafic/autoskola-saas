@@ -1,7 +1,7 @@
 {
     "name": "autoskola/platform",
     "type": "project",
-    "description": "AutoSkola SaaS - regionalna multi-tenant platforma za upravljanje autoskom sa testovima za polaganje.",
+    "description": "Vozačka - regionalna multi-tenant platforma za upravljanje autoškolom sa testovima za polaganje.",
     "keywords": ["laravel", "driving-school", "saas", "multi-tenant"],
     "license": "proprietary",
     "require": {

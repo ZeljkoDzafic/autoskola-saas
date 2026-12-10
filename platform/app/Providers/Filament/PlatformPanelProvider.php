@@ -20,7 +20,7 @@ class PlatformPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return AutoskolaBrand::apply($panel, 'platform-operations', 'css/platform-operations.css')
-            ->brandName('Autoškola · Platforma')
+            ->brandName('Vozačka · Platforma')
             ->id('platform')
             ->path('platform')
             ->login()

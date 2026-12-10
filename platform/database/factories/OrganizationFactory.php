@@ -12,8 +12,8 @@ class OrganizationFactory extends Factory
     public function definition(): array
     {
         return [
-            'legal_name' => fake()->company().' AutoSkola d.o.o.',
-            'public_name' => fake()->company().' AutoSkola',
+            'legal_name' => fake()->company().' autoškola d.o.o.',
+            'public_name' => fake()->company().' autoškola',
             'country_code' => 'BA',
             'subdivision_code' => null,
             'status' => 'active',

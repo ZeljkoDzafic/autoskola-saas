@@ -1,4 +1,4 @@
-# Plan implementacije — AutoSkola SaaS
+# Plan implementacije — Vozačka
 
 Faze P0–P4, po uzoru iz dental-saas.
 

@@ -1,6 +1,6 @@
 <div class="shell portal-content">
     <header class="portal-header">
-        <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="Vozačka"><x-brand-logo /></a>
     </header>
     <form class="feature-card learner-login" wire:submit.prevent="login">
         <h1>{{ __('landing.features.students.link') }}</h1>

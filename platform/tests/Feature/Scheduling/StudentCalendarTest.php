@@ -37,7 +37,7 @@ final class StudentCalendarTest extends DatabaseTestCase
         $this->assertStringStartsWith('text/calendar', (string) $response->headers->get('Content-Type'));
         $body = $response->getContent();
         $this->assertStringContainsString('BEGIN:VCALENDAR', (string) $body);
-        $this->assertStringContainsString('UID:exam-'.$exam->id.'@autoskola', (string) $body);
+        $this->assertStringContainsString('UID:exam-'.$exam->id.'@vozacka.net', (string) $body);
         $this->assertStringContainsString("\r\n", (string) $body);
     }
 

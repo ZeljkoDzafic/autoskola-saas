@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ $title ?? config('app.name') }} | Autoškola</title>
+    <title>{{ $title ?? config('app.name') }} | Vozačka</title>
     @include('partials.brand-head', ['manifest' => $manifest ?? null])
 </head>
 <body class="public-site">

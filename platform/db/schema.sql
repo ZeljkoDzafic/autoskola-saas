@@ -1,4 +1,4 @@
--- AutoSkola SaaS — PostgreSQL DDL snapshot (sinhronizovano sa migracijama)
+-- Vozačka — PostgreSQL DDL snapshot (sinhronizovano sa migracijama)
 -- Sekcija 01: Ekstenze i tipovi
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS btree_gist;

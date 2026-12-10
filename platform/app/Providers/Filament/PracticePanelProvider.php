@@ -48,7 +48,7 @@ class PracticePanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return AutoskolaBrand::apply($panel, 'practice-workspace', 'css/practice.css')
-            ->brandName('Autoškola · Practice OS')
+            ->brandName('Vozačka · Practice OS')
             ->id('practice')
             ->path('practice')
             ->login()

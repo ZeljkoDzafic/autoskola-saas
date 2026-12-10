@@ -1,4 +1,4 @@
-# Ustav projekta — AutoSkola SaaS
+# Ustav projekta — Vozačka
 
 8 normativnih principa koji nadglasavaju sve ostalo u ovom repou. Prihvaćeni principle se ne mijenja retroaktivno; nova odluka ide u novi ADR.
 

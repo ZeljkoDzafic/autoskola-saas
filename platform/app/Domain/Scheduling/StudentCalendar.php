@@ -78,7 +78,7 @@ final class StudentCalendar
             $events[] = self::event('exam-'.$exam->id, $title, $exam->scheduled_at, $exam->scheduled_at->addHour(), $now);
         }
 
-        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AutoSkola//Termini//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vozačka//vozacka.net//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
             'X-WR-CALNAME:'.self::escape(__('booking.calendar.name', [], $locale))];
 
         foreach ($events as $event) {
@@ -97,7 +97,7 @@ final class StudentCalendar
 
         return [
             'BEGIN:VEVENT',
-            'UID:'.$uid.'@autoskola',
+            'UID:'.$uid.'@vozacka.net',
             'DTSTAMP:'.$format($stamp),
             'DTSTART:'.$format($start),
             'DTEND:'.$format($end),

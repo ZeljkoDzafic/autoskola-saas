@@ -1,6 +1,6 @@
 <div class="shell portal-content">
     <header class="portal-header">
-        <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="Vozačka"><x-brand-logo /></a>
         <form method="post" action="{{ route('logout') }}">
             @csrf
             <button class="button button-outline" type="submit">{{ __('landing.logout') }}</button>

@@ -3,7 +3,7 @@ x-runtime: &runtime
     context: ./platform
     target: production
   environment: &app-env
-    APP_NAME: ${APP_NAME:-AutoSkola SaaS}
+    APP_NAME: ${APP_NAME:-Vozačka}
     APP_ENV: production
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?Unesi APP_KEY}
@@ -39,7 +39,7 @@ x-runtime: &runtime
     MAIL_SCHEME: ${MAIL_SCHEME:-}
     MAIL_USERNAME: ${MAIL_USERNAME:-null}
     MAIL_PASSWORD: ${MAIL_PASSWORD:-null}
-    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@autoskola.example.com}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@vozacka.net}
     SENTRY_LARAVEL_DSN: ${SENTRY_DSN:-}
     SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
     STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-true}

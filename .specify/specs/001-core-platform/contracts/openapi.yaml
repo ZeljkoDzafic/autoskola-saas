@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: AutoSkola SaaS API
+  title: Vozačka API
   version: 1.0.0
   description: Regionalna multi-tenant platforma za upravljanje autoskom sa testovima za polaganje.
 servers:

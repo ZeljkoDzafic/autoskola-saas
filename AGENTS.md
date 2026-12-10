@@ -4,7 +4,7 @@ Ovo je jedini kanonski izvor pravila za AI agente u ovom repou. `CLAUDE.md` je p
 
 ## Šta je ovaj projekat
 
-AutoSkola SaaS je regionalna, multi-tenant platforma za upravljanje autoskom (BiH i region: Srbija, Hrvatska, Crna Gora, Sjeverna Makedonija, Slovenija). Tri proizvoda:
+Vozačka (vozacka.net; repo i interni identifikatori ostaju `autoskola-saas`) je regionalna, multi-tenant platforma za upravljanje autoškolom (BiH i region: Srbija, Hrvatska, Crna Gora, Sjeverna Makedonija, Slovenija). Tri proizvoda:
 - **Practice OS** — evidencija polaznika, instruktora, vozila, kategorija, lekcija i testova;
 - **pacijent/studentski portal** — istorija polaganja, saglasnosti, zakazivanje lekcija i testova;
 - **javni direktorijum** autoskola.

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="{{ __('landing.description') }}">
-    <title>{{ __('landing.title') }} | Autoškola</title>
+    <title>{{ __('landing.title') }} | Vozačka</title>
     @include('partials.brand-head')
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>
     <header class="site-header">
         <div class="shell header-inner">
-            <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
+            <a class="brand" href="{{ route('home') }}" aria-label="Vozačka"><x-brand-logo /></a>
             <nav class="nav" aria-label="{{ __('landing.navigation') }}">
                 <a href="#platforma">{{ __('landing.platform') }}</a>
                 <a href="{{ route('student.login-page') }}">{{ __('landing.portal') }}</a>
@@ -113,7 +113,7 @@
 
     <footer class="site-footer">
         <div class="shell footer-inner">
-            <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
+            <a class="brand" href="{{ route('home') }}" aria-label="Vozačka"><x-brand-logo /></a>
             @auth
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
