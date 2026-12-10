@@ -7,4 +7,6 @@ Schedule::command('lessons:send-reminders')->everyTenMinutes()->withoutOverlappi
 
 Schedule::command('reminders:send')->everyTenMinutes()->withoutOverlapping(10);
 
+Schedule::command('plans:expire-trials')->dailyAt('02:30')->withoutOverlapping(30);
+
 Schedule::command('vehicles:notify-alerts')->dailyAt('07:00')->withoutOverlapping(30);

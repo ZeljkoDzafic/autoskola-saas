@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Payments\MonriGateway;
 use App\Domain\Payments\PaymentGateway;
@@ -168,6 +169,17 @@ class AppServiceProvider extends ServiceProvider
         foreach (self::AUDITED_WRITE_MODELS as $model) {
             $model::observe(ChangeAuditObserver::class);
         }
+
+        // T-26: ogranicenja plana pri dodavanju (fail-closed; vidi EntitlementService).
+        Instructor::creating(fn (Instructor $m) => ($m->status ?? 'active') === 'active' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'instructors') : null);
+        Vehicle::creating(fn (Vehicle $m) => ($m->status ?? 'active') === 'active' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'vehicles') : null);
+        Enrollment::creating(function (Enrollment $m): void {
+            $plans = app(EntitlementService::class);
+            if (($m->status ?? 'active') === 'active' && ! $plans->studentAlreadyCounted($m->organization_id, $m->student_id)) {
+                $plans->assertCanAdd($m->organization_id, 'students');
+            }
+        });
+        Lesson::creating(fn (Lesson $m) => $m->lesson_status?->value !== 'cancelled' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'lessons_per_month', $m->starts_at) : null);
 
         Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
 

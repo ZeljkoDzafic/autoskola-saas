@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Platform\Resources\Organizations;
 
 use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
+use App\Domain\Billing\Plans\PlanCatalog;
 use App\Filament\Shared\Support\StatusTone;
 use App\Models\Organization;
 use BackedEnum;
@@ -43,7 +44,7 @@ class OrganizationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            TextInput::make('subscription_plan')->label(__('subscription.plan'))->maxLength(100),
+            Select::make('subscription_plan')->label(__('subscription.plan'))->options(fn (): array => collect(app(PlanCatalog::class)->codes())->mapWithKeys(fn (string $c): array => [$c => $c])->all())->in(fn (): array => app(PlanCatalog::class)->codes()),
             Select::make('subscription_status')->label(__('practice.fields.status'))
                 ->options(collect(['unconfigured', 'trial', 'active', 'past_due', 'cancelled'])
                     ->mapWithKeys(fn (string $status): array => [$status => __('subscription.status.'.$status)])->all())

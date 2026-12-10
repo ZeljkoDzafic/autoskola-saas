@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling\SelfBooking;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Enums\LessonStatus;
 use App\Models\BookingSetting;
 use App\Models\Enrollment;
@@ -58,6 +59,9 @@ final class SelfBookingService
         $settings = BookingSetting::forOrganization($orgId);
         if (! $settings->self_booking_enabled) {
             throw new BookingRejected('disabled');
+        }
+        if (! app(EntitlementService::class)->hasFeature($orgId, 'self_booking')) {
+            throw new BookingRejected('plan');
         }
 
         $enrollment = Enrollment::query()->where('organization_id', $orgId)->where('student_id', $student->id)

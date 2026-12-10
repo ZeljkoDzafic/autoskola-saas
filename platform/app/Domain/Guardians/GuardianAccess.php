@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Guardians;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Models\GuardianLink;
 use App\Models\Student;
 use App\Models\User;
@@ -34,6 +35,7 @@ final class GuardianAccess
     public function issue(Student $student, string $name, string $relationship, string $basis, ?string $email, User $actor, int $days = self::DEFAULT_DAYS): string
     {
         Gate::forUser($actor)->authorize('update', $student);
+        app(EntitlementService::class)->assertFeature($student->organization_id, 'parent_access');
         if (! in_array($relationship, ['parent', 'legal_guardian'], true) || ! in_array($basis, ['written_on_file', 'in_person'], true) || trim($name) === '') {
             throw new GuardianAccessRejected('invalid');
         }
