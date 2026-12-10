@@ -93,3 +93,17 @@
 .sign-info { color: #1d4ed8; background: color-mix(in srgb, #1d4ed8 10%, transparent); }
 .sign-warn { color: var(--amber-text); background: var(--amber-soft); }
 .sign-stop { color: #b91c1c; background: color-mix(in srgb, #b91c1c 10%, transparent); }
+
+/* Put do dozvole (x-road-progress): asfaltna traka sa isprekidanom amber linijom do trenutne faze.
+   Preuzeto iz tamnog redizajna i prebojeno u svijetle tokene. */
+.road-progress { --road: color-mix(in srgb, var(--ink) 12%, transparent); position: relative; display: grid; grid-template-columns: repeat(var(--stages, 4), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.road-progress::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 1.05rem; height: 6px; border-radius: 3px; background: var(--road); }
+.road-progress::after { content: ""; position: absolute; left: 12.5%; width: calc(75% * var(--done, 0)); top: calc(1.05rem + 1.5px); height: 3px; background: repeating-linear-gradient(90deg, var(--amber) 0 18px, transparent 18px 30px); }
+.road-stage { position: relative; display: grid; justify-items: center; gap: .55rem; text-align: center; font-size: .86rem; font-weight: 600; color: var(--ink); }
+.road-stage .sign { z-index: 1; padding: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 4px var(--surface); }
+.road-stage .sign svg { width: 2.1rem; height: 2.1rem; }
+.road-stage .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.road-stage.is-todo { color: var(--ink-2); font-weight: 500; }
+
+/* Isprekidana linija kao na putu, tanki akcent izmedju sekcija. */
+.road-line { display: block; height: 3px; margin: 0; background: repeating-linear-gradient(90deg, var(--amber) 0 26px, transparent 26px 46px); opacity: .55; }

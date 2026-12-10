@@ -66,4 +66,6 @@ return [
     'cta_title' => 'Find a driving school in the directory',
     'board_title' => 'Dispatch board',
     'road_title' => 'The road to your licence',
+    'steps_eyebrow' => 'How training works',
+    'board_body' => 'Instructors, vehicles and learners on one board. Overlaps cannot happen, and the status of every lesson is visible at a glance.',
 ];
