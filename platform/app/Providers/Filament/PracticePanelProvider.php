@@ -7,8 +7,10 @@ use App\Filament\Practice\Pages\EnrollmentRegister;
 use App\Filament\Practice\Pages\SchoolReports;
 use App\Filament\Practice\Pages\SchoolSubscription;
 use App\Filament\Practice\Pages\WeeklySchedule;
+use App\Filament\Practice\Resources\BookingSettings\BookingSettingResource;
 use App\Filament\Practice\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Practice\Resources\Exams\ExamResource;
+use App\Filament\Practice\Resources\InstructorAvailabilities\InstructorAvailabilityResource;
 use App\Filament\Practice\Resources\Instructors\InstructorResource;
 use App\Filament\Practice\Resources\Invoices\InvoiceResource;
 use App\Filament\Practice\Resources\LessonRequests\LessonRequestResource;
@@ -64,6 +66,8 @@ class PracticePanelProvider extends PanelProvider
                 EnrollmentResource::class,
                 LessonResource::class,
                 LessonRequestResource::class,
+                BookingSettingResource::class,
+                InstructorAvailabilityResource::class,
                 TheoryClassResource::class,
                 TrainingAssignmentResource::class,
                 TheoryAttendeeResource::class,

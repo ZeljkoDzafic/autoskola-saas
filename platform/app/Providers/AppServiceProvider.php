@@ -4,15 +4,19 @@ namespace App\Providers;
 
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Messaging\ChannelRegistry;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
+use App\Models\BookingSetting;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Instructor;
+use App\Models\InstructorAvailability;
 use App\Models\Invoice;
 use App\Models\InvoiceInstallment;
 use App\Models\Lesson;
 use App\Models\LessonRequest;
+use App\Models\LessonWaitlistEntry;
 use App\Models\Location;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
@@ -35,8 +39,10 @@ use App\Models\TrainingSubmission;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Policies\AccessAuditLogPolicy;
+use App\Policies\BookingSettingPolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\ExamPolicy;
+use App\Policies\InstructorAvailabilityPolicy;
 use App\Policies\InstructorPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\LessonPolicy;
@@ -104,6 +110,9 @@ class AppServiceProvider extends ServiceProvider
         TestAttempt::class,
         TestAnswer::class,
         StudentProgress::class,
+        BookingSetting::class,
+        InstructorAvailability::class,
+        LessonWaitlistEntry::class,
     ];
 
     public function register(): void
@@ -111,6 +120,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 
         // Fiskalizacija je fail-closed: FiscalizationRouter baca izuzetak za svaku jurisdikciju koja
@@ -170,6 +180,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TestAttempt::class, TestAttemptPolicy::class);
         Gate::policy(TestAnswer::class, TestAnswerPolicy::class);
         Gate::policy(StudentProgress::class, StudentProgressPolicy::class);
+        Gate::policy(BookingSetting::class, BookingSettingPolicy::class);
+        Gate::policy(InstructorAvailability::class, InstructorAvailabilityPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)

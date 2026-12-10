@@ -12,6 +12,7 @@ use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
+use App\Http\Controllers\Student\SelfBooking;
 use App\Http\Middleware\SetUiLocale;
 use App\Livewire\Student\StudentLogin;
 use App\Livewire\Student\StudentPortal;
@@ -54,6 +55,14 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/testovi')->name('
 Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('student.lesson-requests.')->group(function (): void {
     Route::get('/', [RequestLessons::class, 'index'])->name('index');
     Route::post('/', [RequestLessons::class, 'store'])->middleware('throttle:10,1')->name('store');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->name('student.booking.')->group(function (): void {
+    Route::get('/', [SelfBooking::class, 'index'])->name('index');
+    Route::post('/', [SelfBooking::class, 'store'])->middleware('throttle:20,1')->name('store');
+    Route::post('/lista-cekanja', [SelfBooking::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
+    Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
+    Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
 });
 
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])

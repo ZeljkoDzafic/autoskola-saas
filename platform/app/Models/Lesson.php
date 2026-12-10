@@ -42,7 +42,7 @@ class Lesson extends Model
     protected $fillable = [
         'organization_id', 'enrollment_id', 'instructor_id', 'vehicle_id',
         'lesson_status', 'starts_at', 'ends_at', 'notes',
-        'attendance_status',
+        'attendance_status', 'booked_via', 'cancelled_at', 'cancelled_by', 'cancel_reason',
     ];
 
     protected static function booted(): void
@@ -67,6 +67,7 @@ class Lesson extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'attendance_recorded_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
         ];
     }
 

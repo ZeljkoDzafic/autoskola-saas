@@ -753,3 +753,80 @@ ALTER TABLE invoice_installments FORCE ROW LEVEL SECURITY;
 CREATE POLICY invoice_installments_tenant_isolation ON invoice_installments
   USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
   WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 46: Samozakazivanje termina voznje
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE TABLE booking_settings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL UNIQUE REFERENCES organizations(id),
+  self_booking_enabled boolean NOT NULL DEFAULT false,
+  requires_approval boolean NOT NULL DEFAULT false,
+  min_notice_minutes integer NOT NULL DEFAULT 720 CHECK (min_notice_minutes >= 0),
+  horizon_days smallint NOT NULL DEFAULT 30 CHECK (horizon_days BETWEEN 1 AND 365),
+  cancel_notice_hours smallint NOT NULL DEFAULT 24 CHECK (cancel_notice_hours >= 0),
+  max_active_per_student smallint NOT NULL DEFAULT 3 CHECK (max_active_per_student >= 1),
+  slot_minutes smallint NOT NULL DEFAULT 60 CHECK (slot_minutes BETWEEN 15 AND 240),
+  waitlist_enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE instructor_availabilities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  instructor_id uuid NOT NULL REFERENCES instructors(id) ON DELETE CASCADE,
+  weekday smallint NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+  starts_time time NOT NULL,
+  ends_time time NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (starts_time < ends_time)
+);
+CREATE TABLE lesson_waitlist (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  enrollment_id uuid NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+  student_id uuid NOT NULL REFERENCES students(id),
+  instructor_id uuid REFERENCES instructors(id) ON DELETE CASCADE,
+  window_from timestamptz NOT NULL,
+  window_to timestamptz NOT NULL,
+  status varchar(12) NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'notified', 'fulfilled', 'cancelled')),
+  notified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (window_from < window_to)
+);
+-- RLS + FORCE RLS + politika tenant_isolation na sve tri tabele (vidi migraciju 046).
+ALTER TABLE lessons
+  ADD COLUMN booked_via varchar(10) NOT NULL DEFAULT 'staff' CHECK (booked_via IN ('staff', 'student')),
+  ADD COLUMN cancelled_at timestamptz,
+  ADD COLUMN cancelled_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  ADD COLUMN cancel_reason varchar(200);
+-- lesson_status dopusta i 'pending_approval' (termin ceka odobrenje osoblja; zauzima slot).
+ALTER TABLE lessons ADD CONSTRAINT lessons_instructor_no_overlap
+  EXCLUDE USING gist (instructor_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (lesson_status <> 'cancelled');
+ALTER TABLE lessons ADD CONSTRAINT lessons_vehicle_no_overlap
+  EXCLUDE USING gist (vehicle_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (lesson_status <> 'cancelled');
+
+-- Sekcija 47: Opt-in evidencija i dnevnik poruka (RLS + FORCE RLS, vidi migraciju 047)
+CREATE TABLE messaging_consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  channel varchar(10) NOT NULL CHECK (channel IN ('sms', 'viber', 'telegram', 'email')),
+  address text,
+  opted_in_at timestamptz,
+  opted_out_at timestamptz,
+  source varchar(30) NOT NULL DEFAULT 'portal',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id, channel)
+);
+CREATE TABLE message_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid REFERENCES students(id) ON DELETE SET NULL,
+  channel varchar(10) NOT NULL,
+  template varchar(40) NOT NULL,
+  dedupe_key varchar(120),
+  status varchar(10) NOT NULL CHECK (status IN ('sent', 'failed', 'skipped')),
+  provider_ref varchar(120),
+  error varchar(200),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX message_log_dedupe ON message_log (organization_id, dedupe_key) WHERE status = 'sent' AND dedupe_key IS NOT NULL;

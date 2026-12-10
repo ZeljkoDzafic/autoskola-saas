@@ -8,6 +8,7 @@
     </header>
     <nav class="portal-nav" aria-label="{{ __('landing.navigation') }}">
         <a class="button button-accent" href="{{ route('student.tests.index') }}">{{ __('training.tests') }} <span aria-hidden="true">→</span></a>
+        <a class="button button-accent" href="{{ route('student.booking.index') }}">{{ __('selfbooking.title') }} <span aria-hidden="true">→</span></a>
         <a class="button button-outline" href="{{ route('student.lesson-requests.index') }}">{{ __('booking.title') }} <span aria-hidden="true">→</span></a>
         <a class="button button-outline" href="{{ route('student.announcements') }}">{{ __('operations.messages') }} <span aria-hidden="true">→</span></a>
         <a class="button button-outline" href="{{ route('student.assignments.index') }}">{{ __('assignments.title') }} <span aria-hidden="true">→</span></a>
