@@ -926,3 +926,8 @@ CREATE TABLE payment_intents (
   completed_at timestamptz,
   UNIQUE (provider, order_number)
 );
+
+-- Sekcija 51: FORCE ROW LEVEL SECURITY na starim tabelama (T-29) i politike sa NULLIF (vidi migraciju 051).
+-- Tabele: instructors, locations, students, enrollments, vehicles, exams, payments, simulators, simulator_bookings, question_banks,
+-- questions, theory_classes, theory_class_attendees, question_options, test_attempts, test_answers, lesson_requests, student_progress,
+-- invoices, lessons. Politika: organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid
