@@ -28,6 +28,10 @@ Ovaj dokument opisuje produkcijski deploy AutoŠkole (Coolify, `docker-compose.p
 | Fiskalizacija | ukljucena jurisdikcija mora imati endpoint |
 | Redis | odgovara na PING |
 
+## Jezik
+
+Podrazumijevani jezik je srpski (latinica): `APP_LOCALE=sr` i `APP_FALLBACK_LOCALE=sr` (vidi `.env.production.example`). Redoslijed odabira po zahtjevu: sesija, cookie `ui_locale`, `Accept-Language` (samo podržani jezici `sr, bs, hr, sl, mk, en`), pa `sr`. Oznake poput `sr-Cyrl-RS` svode se na `sr` (latinica); Filament prijevodi za `sr` dolaze iz `sr_Latn`.
+
 ## Dvostepena prijava osoblja
 
 `STAFF_MFA_REQUIRED=true` traži kod poslan na e-mail pri prijavi u Practice i Platform panel. Zahtijeva ispravan SMTP (`MAIL_MAILER=smtp`), inače se osoblje ne može prijaviti. Osoblje i administratori ne mogu dobiti API token niti se prijaviti u portal polaznika samo lozinkom.
