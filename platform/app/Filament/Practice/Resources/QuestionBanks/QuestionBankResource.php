@@ -10,6 +10,8 @@ use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Models\QuestionBank;
 use BackedEnum;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -45,6 +47,14 @@ final class QuestionBankResource extends PracticeResource
             self::choice('category', LicenseCategory::cases())->required()->default('B'),
             Textarea::make('description')->label(__('practice.fields.description'))->maxLength(4000),
             Toggle::make('is_active')->label(__('practice.fields.active'))->default(true),
+            Select::make('source_type')->label(__('questionbank.fields.source_type'))->required()->default('school_own')
+                ->options(collect(QuestionBank::SOURCE_TYPES)->mapWithKeys(fn (string $t): array => [$t => __('questionbank.types.'.$t)])->all())->live(),
+            TextInput::make('source_name')->label(__('questionbank.fields.source_name'))->required()->maxLength(200)->helperText(__('questionbank.not_official')),
+            TextInput::make('license_name')->label(__('questionbank.fields.license_name'))->maxLength(200)
+                ->required(fn (callable $get): bool => $get('source_type') !== 'school_own'),
+            TextInput::make('source_version')->label(__('questionbank.fields.source_version'))->maxLength(40),
+            TextInput::make('source_url')->label(__('questionbank.fields.source_url'))->url()->maxLength(500),
+            DatePicker::make('source_checked_on')->label(__('questionbank.fields.source_checked_on')),
         ]);
     }
 
@@ -53,6 +63,10 @@ final class QuestionBankResource extends PracticeResource
         return self::editable($table)->columns([
             TextColumn::make('name')->label(__('training.name'))->weight('semibold'),
             TextColumn::make('category')->label(__('practice.fields.category')),
+            TextColumn::make('source_type')->label(__('questionbank.fields.source_type'))->badge()
+                ->formatStateUsing(fn (string $state): string => $state === 'unspecified' ? __('questionbank.source.unspecified') : __('questionbank.types.'.$state))
+                ->color(fn (string $state): string => $state === 'unspecified' ? 'warning' : 'gray'),
+            TextColumn::make('source_name')->label(__('questionbank.fields.source_name'))->placeholder('-'),
             IconColumn::make('is_active')->label(__('practice.fields.active'))->boolean(),
         ]);
     }

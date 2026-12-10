@@ -931,3 +931,6 @@ CREATE TABLE payment_intents (
 -- Tabele: instructors, locations, students, enrollments, vehicles, exams, payments, simulators, simulator_bookings, question_banks,
 -- questions, theory_classes, theory_class_attendees, question_options, test_attempts, test_answers, lesson_requests, student_progress,
 -- invoices, lessons. Politika: organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid
+
+-- Sekcija 52: Izvor banke pitanja (T-23, vidi migraciju 052): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
+-- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.

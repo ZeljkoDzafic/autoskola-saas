@@ -11,6 +11,7 @@
                 <article class="feature-card">
                     <h2>{{ $bank->name }} · {{ $bank->category }}</h2>
                     <p>{{ $bank->description }}</p>
+                    <p><small>{{ $bank->sourceLabel() }}</small></p>
                     <form method="post" action="{{ route('student.tests.start') }}">
                         @csrf
                         <input type="hidden" name="bank" value="{{ $bank->id }}">
