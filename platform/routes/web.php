@@ -11,6 +11,7 @@ use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
+use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Student\Announcements;
@@ -83,6 +84,9 @@ Route::middleware(['auth', 'tenant:staff'])->prefix('instruktor')->name('instruc
 });
 
 Route::post('/placanje/monri/{organization}/callback', MonriCallback::class)->whereUuid('organization')->middleware('throttle:120,1')->name('payments.monri.callback');
+
+// Roditeljski pregled (T-22): tajna veza, read-only, bez sesije.
+Route::get('/roditelj/{token}', GuardianView::class)->where('token', '[A-Za-z0-9.\-]+')->middleware('throttle:30,1')->name('guardian.view');
 
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');

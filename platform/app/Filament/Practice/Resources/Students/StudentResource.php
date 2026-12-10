@@ -10,7 +10,14 @@ use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Http\Middleware\SetUiLocale;
 use App\Models\Student;
+use App\Domain\Guardians\GuardianAccess;
+use App\Domain\Guardians\GuardianAccessRejected;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Gate;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -59,6 +66,35 @@ class StudentResource extends PracticeResource
         return static::editable($table)->columns([
             TextColumn::make('first_name')->label(__('practice.fields.first_name')),
             TextColumn::make('last_name')->label(__('practice.fields.last_name')),
+        ])->recordActions([
+            Action::make('guardianAccess')->label(__('guardian.staff.invite'))->color('gray')
+                ->visible(fn (Student $record): bool => GuardianAccess::isMinor($record) && Gate::allows('update', $record))
+                ->modalDescription(__('guardian.staff.legal'))
+                ->schema([
+                    TextInput::make('name')->label(__('guardian.staff.name'))->required()->maxLength(120),
+                    TextInput::make('email')->label(__('practice.fields.email'))->email()->maxLength(255),
+                    Select::make('relationship')->label(__('guardian.staff.relationship'))->required()->default('parent')
+                        ->options(['parent' => __('guardian.staff.parent'), 'legal_guardian' => __('guardian.staff.legal_guardian')]),
+                    Select::make('basis')->label(__('guardian.staff.basis'))->required()->default('written_on_file')
+                        ->options(['written_on_file' => __('guardian.staff.written_on_file'), 'in_person' => __('guardian.staff.in_person')]),
+                    Checkbox::make('consent')->label(__('guardian.staff.consent'))->accepted(),
+                ])
+                ->action(function (Student $record, array $data, GuardianAccess $access): void {
+                    try {
+                        $token = $access->issue($record, $data['name'], $data['relationship'], $data['basis'], $data['email'] ?? null, auth()->user());
+                    } catch (GuardianAccessRejected $e) {
+                        Notification::make()->danger()->title(__('guardian.staff.rejected.'.$e->reason))->send();
+
+                        return;
+                    }
+                    Notification::make()->success()->persistent()->title(__('guardian.staff.created'))->body(route('guardian.view', ['token' => $token]))->send();
+                }),
+            Action::make('guardianRevoke')->label(__('guardian.staff.revoke'))->color('gray')->requiresConfirmation()
+                ->visible(fn (Student $record): bool => Gate::allows('update', $record) && \App\Models\GuardianLink::query()->where('organization_id', $record->organization_id)->where('student_id', $record->id)->whereNull('revoked_at')->exists())
+                ->action(function (Student $record, GuardianAccess $access): void {
+                    $access->revokeAll($record, auth()->user());
+                    Notification::make()->success()->title(__('guardian.staff.revoked'))->send();
+                }),
         ]);
     }
 

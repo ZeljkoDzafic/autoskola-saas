@@ -934,3 +934,5 @@ CREATE TABLE payment_intents (
 
 -- Sekcija 52: Izvor banke pitanja (T-23, vidi migraciju 052): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
 -- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.
+
+-- Sekcija 53: Roditeljski pristup (T-22, vidi migraciju 053). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
