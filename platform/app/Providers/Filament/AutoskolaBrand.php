@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use Filament\FontProviders\LocalFontProvider;
 use Filament\Panel;
 use Filament\Support\Assets\Css;
 use Filament\Support\Colors\Color;
 
 /**
- * Vizuelni identitet Vozačke za Filament panele: signalna žuta + asfalt (ugljen), znakovi kao oznake statusa,
- * wordmark sa putem i zajednički CSS tokeni (public/css/brand.css) bez Vite/Tailwind build koraka.
+ * Vizuelni identitet Vozačke za Filament panele: amber akcent, topli charcoal/stone neutrali,
+ * wordmark sa volanom i zajednicki CSS tokeni (public/css/brand.css) bez Vite/Tailwind build koraka.
  */
 final class AutoskolaBrand
 {
@@ -19,14 +18,9 @@ final class AutoskolaBrand
     {
         return $panel
             ->colors([
-                'primary' => Color::hex('#ffc400'),
-                'gray' => Color::Zinc,
-                'success' => Color::hex('#1b7a3a'),
-                'danger' => Color::hex('#c4281c'),
-                'info' => Color::hex('#1d5fbf'),
-                'warning' => Color::hex('#ffc400'),
+                'primary' => Color::Amber,
+                'gray' => Color::Stone,
             ])
-            ->font('Public Sans', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->brandName('Vozačka')
             ->brandLogo(fn () => view('components.brand-logo'))
             ->brandLogoHeight('2rem')

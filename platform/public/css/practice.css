@@ -1,31 +1,29 @@
-/* Practice OS: specifični dijelovi (raspored, izvještaji, upisni registar). Zajednički sloj je panels.css. */
+/* Practice OS: specificni dijelovi (raspored, izvjestaji, upisni registar). Zajednicki sloj je panels.css. */
 .fi-user-menu-trigger:has(img[src*="ui-avatars.com"]) {
     border-radius: 50%;
     background:
-        radial-gradient(circle at 50% 36%, var(--asphalt) 0 13%, transparent 15%),
-        radial-gradient(ellipse at 50% 84%, var(--asphalt) 0 29%, transparent 31%),
-        var(--amber);
+        radial-gradient(circle at 50% 36%, var(--amber-text) 0 13%, transparent 15%),
+        radial-gradient(ellipse at 50% 84%, var(--amber-text) 0 29%, transparent 31%),
+        var(--amber-soft);
 }
 .fi-user-menu-trigger img[src*="ui-avatars.com"] { visibility: hidden; }
 
 .practice-week-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.practice-week-controls strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; }
 .practice-week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .85rem; }
-.practice-week-day { min-width: 0; padding: .9rem; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius); }
-.practice-week-day h2 { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; padding-bottom: .5rem; border-bottom: 3px dashed var(--amber); text-transform: capitalize; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; }
-.practice-week-day h2 time, .practice-week-day p { color: var(--ink-2); font-size: .85rem; font-family: var(--font); font-weight: 600; }
-.practice-week-event { display: grid; gap: .25rem; margin-bottom: .5rem; padding: .6rem; border: 2px solid var(--sign-blue); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .83rem; text-decoration: none; }
-.practice-week-event:hover { background: var(--amber-soft); }
-.practice-week-theory { border-color: var(--amber); background: var(--amber-soft); }
+.practice-week-day { min-width: 0; padding: .9rem; border: 1px solid var(--line); background: var(--surface); border-radius: .95rem; }
+.practice-week-day h2 { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; text-transform: capitalize; font-weight: 700; }
+.practice-week-day h2 time, .practice-week-day p { color: var(--ink-2); font-size: .85rem; }
+.practice-week-event { display: grid; gap: .25rem; margin-bottom: .5rem; padding: .6rem; border-radius: .55rem; background: var(--amber-soft); color: var(--ink); font-size: .83rem; }
+.practice-week-theory { background: var(--surface-2); color: var(--ink); }
 
 .practice-period { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-.practice-period label { display: grid; gap: .35rem; font-weight: 700; }
-.practice-period input, .practice-period select { min-height: 2.5rem; padding: .45rem .75rem; border: 2px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.practice-period label { display: grid; gap: .35rem; font-weight: 600; }
+.practice-period input { min-height: 2.5rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface); }
 .practice-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: .75rem; }
-.practice-overview > div { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: .9rem; background: var(--surface); }
-.practice-overview dt { font-size: .85rem; font-weight: 700; }
-.practice-overview dd { font-family: var(--font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.practice-overview > div { border: 1px solid var(--line); border-radius: .85rem; padding: .9rem; background: var(--surface); }
+.practice-overview dt { font-size: .85rem; font-weight: 600; }
+.practice-overview dd { font-size: 1.35rem; font-weight: 750; }
 .practice-register-table { overflow-x: auto; }
 .practice-register-table table { width: 100%; text-align: start; }
-.practice-register-table th, .practice-register-table td { padding: .8rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.practice-register-table td:first-child { font-weight: 700; }
+.practice-register-table th, .practice-register-table td { padding: .8rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.practice-period select { min-height: 2.5rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface); }

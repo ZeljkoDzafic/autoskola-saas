@@ -2,32 +2,49 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Response;
 
 /**
- * Javni direktorijum autoskola — bez auth/tenant middleware-a.
- * Vraca samo aktivne autoskole (organizacije).
+ * Javni imenik auto-škola — bez auth/tenant middleware-a. Samo aktivne škole, rangirane po ocjenama polaznika
+ * (Bayesov prosjek) i prolaznosti praktičnog ispita; filteri: grad i kategorija.
  */
 final class SchoolController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, SchoolDirectory $directory)
     {
-        $schools = DB::table('organizations')
-            ->where('status', 'active')
-            ->select('id', 'legal_name', 'public_name', 'country_code', 'created_at')
-            ->orderBy('public_name')
-            ->get();
+        $request->validate([
+            'city' => ['nullable', 'string', 'max:80'],
+            'category' => ['nullable', 'string', 'max:10'],
+            'sort' => ['nullable', 'string', 'in:'.implode(',', SchoolDirectory::SORTS)],
+        ]);
+        $filters = ['city' => $request->string('city')->trim()->toString(), 'category' => $request->string('category')->trim()->toString()];
+        $sort = $request->string('sort', 'rating')->toString() ?: 'rating';
+        $schools = $directory->search($filters['city'], $filters['category'], $sort);
 
         // Preglednik dobija stranicu imenika; API klijenti (Accept: application/json) dobijaju JSON.
         if ($request->route()?->getName() === 'schools.directory' && $request->prefers(['text/html', 'application/json']) === 'text/html') {
-            return response()->view('public.schools', ['schools' => $schools]);
+            $categories = $directory->search()->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all();
+
+            return response()->view('public.schools', [
+                'schools' => $schools, 'cities' => $directory->cities(), 'categories' => $categories,
+                'filters' => $filters + ['sort' => $sort],
+            ]);
         }
 
         return response()->json([
             'data' => $schools,
-            'meta' => ['count' => $schools->count()],
+            'meta' => ['count' => $schools->count(), 'sort' => $sort],
         ]);
+    }
+
+    public function show(SchoolDirectory $directory, string $organization): Response
+    {
+        $school = $directory->search()->firstWhere('id', $organization);
+        abort_if($school === null, 404);
+
+        return response()->view('public.school', ['school' => $school, 'reviews' => $directory->reviews($organization)]);
     }
 }

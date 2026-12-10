@@ -31,6 +31,7 @@ use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\QuestionOption;
 use App\Models\RegisterSetting;
+use App\Models\SchoolReview;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
@@ -63,6 +64,7 @@ use App\Policies\PriceItemPolicy;
 use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
 use App\Policies\RegisterSettingPolicy;
+use App\Policies\SchoolReviewPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
 use App\Policies\StudentPolicy;
@@ -172,6 +174,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
 
         Gate::policy(Organization::class, OrganizationPolicy::class);
+        Gate::policy(SchoolReview::class, SchoolReviewPolicy::class);
         Gate::policy(Location::class, LocationPolicy::class);
         Gate::policy(Student::class, StudentPolicy::class);
         Gate::policy(Instructor::class, InstructorPolicy::class);

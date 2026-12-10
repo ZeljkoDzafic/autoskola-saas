@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Vozačka: prvi dizajn vraćen + imenik sa rangiranjem (grana `feature/prvi-dizajn-direktorijum`)
+- Vraćen prvi (svijetli, amber) dizajn javnih stranica, portala i panela uz naziv Vozačka; tamni "putokaz" stil i fontovi uklonjeni, PWA/OG slike ponovo iscrtane u prvom stilu.
+- Javni imenik `/skole` sa rangiranjem: ocjene polaznika (samo polaznici sa odrađenim časom ili ispitom, jedna ocjena po polazniku), Bayesov prosjek za poredak, prolaznost praktičnog ispita (zadnjih 12 mjeseci, od 5 ispita), filteri grad/kategorija, profil škole `/skole/{id}`; JSON `/public/schools` vraća iste brojke.
+- Migracija 051: `organizations.city`, `school_reviews` (RLS + javno čitanje objavljenih), funkcija `public_school_stats()`; moderacija ocjena u platform panelu.
+
 ## Vozačka: preimenovanje i redizajn (grana `feature/vozacka-brand-design`, nespojeno)
 - Proizvod se zove Vozačka (vozacka.net): naslovi, meta/OG, PWA, ICS, e-mail potpis, PDF podnožje, config i demo podaci; pregled u [RENAME-VOZACKA.md](RENAME-VOZACKA.md).
 - Konfiguracija za vozacka.net: kanonski host i 301 za www/stare hostove, `TRUSTED_HOSTS`, `robots.txt`, `sitemap.xml`, koraci u [DEPLOYMENT.md](DEPLOYMENT.md).

@@ -1,151 +1,95 @@
 /*
- * Vozačka identitet: put, znakovi, brzinomjer.
- * Asfalt (ugljen) + signalna žuta + bijele oznake kolovoza; uski čvrsti display (Barlow Condensed) + čitljiv sans (Public Sans).
- * Tokeni su zajednički za javne stranice, portal polaznika, instruktorski pogled i Filament panele.
- * Kontrasti (WCAG AA, izračunato): ink na paper 16.3:1, ink-2 na paper 7.8:1, amber-text na paper 5.2:1, asfalt na žutoj 10.7:1,
- * bijelo na znak-plavoj 6.1:1, na znak-crvenoj 5.7:1, na znak-zelenoj 5.4:1; tamni mod: ink-2 na paper 8.1:1, žuta na paper 11.7:1.
+ * Autoškola identitet: topla amber akcent boja, charcoal tekst i navigacija, svijetle površine.
+ * Tokeni su zajednički za javne stranice, portal polaznika i Filament panele.
+ * Kontrasti (WCAG AA): ink na paper 16:1, ink-2 na paper 7:1, amber-text na paper 4.9:1, ink na amber 8.7:1.
  */
-:root {
-    color-scheme: light dark;
-    --font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
-    --ink: #15171a;
-    --ink-2: #474c55;
-    --paper: #f4f4f1;
+:root,
+.public-site {
+    color-scheme: light;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ink: #1c1917;
+    --ink-2: #57534e;
+    --paper: #fafaf9;
     --surface: #ffffff;
-    --surface-2: #ebebe6;
-    --line: rgb(21 23 26 / 14%);
-    --line-strong: rgb(21 23 26 / 34%);
-    --asphalt: #1a1c20;
-    --asphalt-2: #2b2e34;
-    --paint: #ffffff;
-    --amber: #ffc400;
-    --amber-hover: #f0b400;
-    --amber-text: #8a5d00;
-    --amber-soft: #fff3c4;
-    --on-amber: #1a1c20;
-    --btn-dark-bg: #1a1c20;
-    --btn-dark-fg: #f4f4f1;
-    --focus: #1d5fbf;
-    --sign-blue: #1d5fbf;
-    --sign-red: #c4281c;
-    --sign-green: #1b7a3a;
-    --text-blue: #1d5fbf;
-    --text-red: #b3261b;
-    --text-green: #17692f;
-    --ok: #17692f;
-    --radius-sm: 6px;
-    --radius: 10px;
-    --radius-lg: 14px;
-    --shadow-sm: 0 1px 0 rgb(21 23 26 / 8%);
-    --shadow: 0 10px 28px rgb(21 23 26 / 14%);
+    --surface-2: #f5f5f4;
+    --line: rgb(28 25 23 / 10%);
+    --line-strong: rgb(28 25 23 / 22%);
+    --amber: #f59e0b;
+    --amber-hover: #d97706;
+    --orange: #f97316;
+    --amber-text: #b45309;
+    --amber-soft: #fef3c7;
+    --on-amber: #1c1917;
+    --btn-dark-bg: #1c1917;
+    --btn-dark-fg: #fafaf9;
+    --focus: #b45309;
+    --ok: #166534;
+    --radius-sm: 12px;
+    --radius: 16px;
+    --radius-lg: 20px;
+    --shadow-sm: 0 1px 2px rgb(28 25 23 / 6%), 0 1px 1px rgb(28 25 23 / 4%);
+    --shadow: 0 8px 30px rgb(28 25 23 / 8%), 0 1px 2px rgb(28 25 23 / 6%);
     --ease: cubic-bezier(.2, .7, .2, 1);
-    --t: 160ms;
-    --road-dash: repeating-linear-gradient(90deg, var(--amber) 0 18px, transparent 18px 34px);
+    --t: 180ms;
 }
 
-/* Tamni mod: ista paleta za OS postavku (javne stranice) i za Filament klasu .dark */
-:root.dark,
-.dark {
+.dark,
+.dark body {
     color-scheme: dark;
-    --ink: #f2f1ec;
-    --ink-2: #a7abb3;
-    --paper: #111215;
-    --surface: #1a1c20;
-    --surface-2: #23262b;
-    --line: rgb(242 241 236 / 12%);
-    --line-strong: rgb(242 241 236 / 32%);
-    --amber-text: #ffc400;
-    --amber-soft: rgb(255 196 0 / 14%);
-    --btn-dark-bg: #f2f1ec;
-    --btn-dark-fg: #15171a;
-    --focus: #ffc400;
-    --text-blue: #6ea8ff;
-    --text-red: #ff7a6e;
-    --text-green: #5fd98a;
-    --ok: #5fd98a;
-    --shadow-sm: 0 1px 0 rgb(0 0 0 / 40%);
-    --shadow: 0 10px 28px rgb(0 0 0 / 50%);
+    --ink: #fafaf9;
+    --ink-2: #a8a29e;
+    --paper: #141211;
+    --surface: #1f1c1a;
+    --surface-2: #292524;
+    --line: rgb(250 250 249 / 10%);
+    --line-strong: rgb(250 250 249 / 24%);
+    --amber-text: #fbbf24;
+    --amber-soft: rgb(245 158 11 / 16%);
+    --btn-dark-bg: #fafaf9;
+    --btn-dark-fg: #1c1917;
+    --focus: #fbbf24;
+    --ok: #86efac;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow: 0 8px 30px rgb(0 0 0 / 45%), 0 1px 2px rgb(0 0 0 / 40%);
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(.light):not(:has(.fi-body)) {
-        --ink: #f2f1ec;
-        --ink-2: #a7abb3;
-        --paper: #111215;
-        --surface: #1a1c20;
-        --surface-2: #23262b;
-        --line: rgb(242 241 236 / 12%);
-        --line-strong: rgb(242 241 236 / 32%);
-        --amber-text: #ffc400;
-        --amber-soft: rgb(255 196 0 / 14%);
-        --btn-dark-bg: #f2f1ec;
-        --btn-dark-fg: #15171a;
-        --focus: #ffc400;
-        --text-blue: #6ea8ff;
-        --text-red: #ff7a6e;
-        --text-green: #5fd98a;
-        --ok: #5fd98a;
-        --shadow-sm: 0 1px 0 rgb(0 0 0 / 40%);
-        --shadow: 0 10px 28px rgb(0 0 0 / 50%);
+    .public-site {
+        color-scheme: dark;
+        --ink: #fafaf9;
+        --ink-2: #a8a29e;
+        --paper: #141211;
+        --surface: #1f1c1a;
+        --surface-2: #292524;
+        --line: rgb(250 250 249 / 10%);
+        --line-strong: rgb(250 250 249 / 24%);
+        --amber-text: #fbbf24;
+        --amber-soft: rgb(245 158 11 / 16%);
+        --btn-dark-bg: #fafaf9;
+        --btn-dark-fg: #1c1917;
+        --focus: #fbbf24;
+        --ok: #86efac;
+        --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+        --shadow: 0 8px 30px rgb(0 0 0 / 45%), 0 1px 2px rgb(0 0 0 / 40%);
     }
 }
 
-/* Filament bira svijetlo/tamno sam: tamo se OS postavka ne primjenjuje bez klase .dark */
-html:has(.fi-body):not(.dark) { color-scheme: light; }
-
 /* Logo (komponenta x-brand-logo) */
-.brand-logo { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); white-space: nowrap; }
-.brand-mark { flex: none; width: 34px; height: 34px; border-radius: 8px; }
-.brand-word { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
-
-/* Isprekidana linija puta: razdjelnik sekcija */
-.road-line { display: block; height: 4px; border: 0; margin: 0; background: var(--road-dash); opacity: .95; }
-.road-line-white { background: repeating-linear-gradient(90deg, var(--line-strong) 0 18px, transparent 18px 34px); }
-
-/* Znakovi kao oznake statusa: oblik + simbol + tekst (ne samo boja) */
-.sign { display: inline-flex; align-items: center; gap: .45rem; font-size: .88rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.sign svg { flex: none; width: 1.35em; height: 1.35em; overflow: visible; }
-.sign-info svg .shape { fill: var(--sign-blue); }
-.sign-ok svg .shape { fill: var(--sign-green); }
-.sign-warn svg .shape { fill: var(--amber); stroke: var(--asphalt); stroke-width: 1.6; stroke-linejoin: round; }
-.sign-stop svg .shape { fill: var(--sign-red); }
-.sign-neutral svg .shape { fill: none; stroke: var(--ink-2); stroke-width: 1.6; }
-.sign svg .glyph { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.sign-warn svg .glyph { stroke: var(--asphalt); }
-.sign-neutral svg .glyph { stroke: var(--ink-2); }
-
-/* Brzinomjer (minute obuke) */
-.gauge { position: relative; width: min(100%, 15rem); margin-inline: auto; }
-.gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
-.gauge .track { fill: none; stroke: var(--surface-2); stroke-width: 9; stroke-linecap: butt; }
-.gauge .fill { fill: none; stroke: var(--amber); stroke-width: 9; stroke-linecap: butt; }
-.gauge .ticks { stroke: var(--ink-2); stroke-width: 1.6; }
-.gauge .needle { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-.gauge .hub { fill: var(--ink); }
-.gauge-readout { display: grid; justify-items: center; margin-top: .5rem; line-height: 1; }
-.gauge-readout strong { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.gauge-readout span { margin-top: .15rem; color: var(--ink-2); font-size: .78rem; }
-
-/* Traka puta do cilja: upis, teorija, vožnja, ispit */
-.road-progress { position: relative; display: grid; grid-template-columns: repeat(var(--stages, 4), 1fr); margin: 0; padding: 0; list-style: none; }
-.road-progress::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 1.05rem; height: 6px; border-radius: 3px; background: var(--asphalt-2); }
-.road-progress::after { content: ""; position: absolute; left: 1rem; width: calc((100% - 2rem) * var(--done, 0)); top: calc(1.05rem + 1.5px); height: 3px; background: var(--road-dash); background-size: 34px 3px; }
-.road-stage { position: relative; display: grid; justify-items: center; gap: .55rem; text-align: center; font-size: .86rem; font-weight: 600; }
-.road-stage .sign { z-index: 1; background: var(--paper); border-radius: 999px; padding: 0; }
-.road-stage .sign svg { width: 2.1rem; height: 2.1rem; }
-.road-stage .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.road-stage[aria-current="step"] { color: var(--ink); }
-.road-stage:not([aria-current="step"]):not(.is-done) { color: var(--ink-2); font-weight: 500; }
-.road-flag { position: absolute; right: 0; top: .15rem; width: 1.7rem; height: 1.7rem; border: 2px solid var(--ink); background: conic-gradient(var(--ink) 25%, #fff 0 50%, var(--ink) 0 75%, #fff 0) 0 0 / 50% 50%; }
-
-/* Putokaz: navigacija sa smjerom */
-.signpost { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.5rem; padding: .7rem 2.2rem .7rem 1.1rem; color: #fff; background: var(--asphalt-2); border-radius: 4px 0 0 4px; clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 50%, calc(100% - 1.5rem) 100%, 0 100%); font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; text-decoration: none; letter-spacing: .005em; transition: background-color var(--t) var(--ease); }
-.signpost:hover { background: #3a3e46; }
-.signpost-go { background: var(--amber); color: var(--on-amber); }
-.signpost-go:hover { background: var(--amber-hover); }
-.signpost:focus-visible { outline-offset: -4px; outline-color: #fff; }
+.brand-logo { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); white-space: nowrap; }
+.brand-mark { flex: none; width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); }
+.brand-word { font-family: var(--font); font-size: 1.3rem; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+.brand-word span { color: var(--amber-text); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Oznaka statusa (komponenta x-sign): mala pilula sa ikonom, u boji prvog dizajna. */
+.sign { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .55rem .15rem .35rem; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: .78rem; font-weight: 600; line-height: 1.4; white-space: nowrap; vertical-align: middle; }
+.sign svg { width: .95rem; height: .95rem; flex: none; }
+.sign .shape { fill: currentColor; opacity: .18; }
+.sign .glyph { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sign-ok { color: #15803d; background: color-mix(in srgb, #15803d 10%, transparent); }
+.sign-info { color: #1d4ed8; background: color-mix(in srgb, #1d4ed8 10%, transparent); }
+.sign-warn { color: var(--amber-text); background: var(--amber-soft); }
+.sign-stop { color: #b91c1c; background: color-mix(in srgb, #b91c1c 10%, transparent); }

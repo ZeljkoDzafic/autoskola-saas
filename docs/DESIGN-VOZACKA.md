@@ -1,4 +1,11 @@
-# Dizajn: Vozačka (put, znakovi, brzinomjer)
+# Dizajn: Vozačka
+
+> **Odluka vlasnika (2026-12-10):** tamni dizajn "put, znakovi, brzinomjer" opisan ispod je povučen. Vraćen je prvi
+> dizajn (svijetli, topli amber, sistemski font, volan u znaku, fotografija auta na početnoj; commitovi 675ae9d, d314218,
+> c4a554c), sa nazivom Vozačka. Zadržane su funkcije iz redizajna (dispečerska tabla, oznake statusa `x-sign`), ali u
+> stilu prvog dizajna. Ostatak dokumenta je istorija.
+
+## Istorija: povučeni pravac (put, znakovi, brzinomjer)
 
 Pravac: energično i jasno, "položi iz prve". Ovo je preporuka za pregled vlasnika, ne konačna odluka.
 
