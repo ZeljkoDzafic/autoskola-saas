@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('operations.messages')">
-    <main class="shell portal-content">
+    <main class="shell portal-content" id="main">
         <header class="portal-header"><a href="{{ route('student.portal') }}">{{ __('landing.portal') }}</a></header>
         <h1>{{ __('operations.messages') }}</h1>
 

@@ -20,6 +20,11 @@ final class SchoolController extends Controller
             ->orderBy('public_name')
             ->get();
 
+        // Preglednik dobija stranicu imenika; API klijenti (Accept: application/json) dobijaju JSON.
+        if ($request->route()?->getName() === 'schools.directory' && $request->prefers(['text/html', 'application/json']) === 'text/html') {
+            return response()->view('public.schools', ['schools' => $schools]);
+        }
+
         return response()->json([
             'data' => $schools,
             'meta' => ['count' => $schools->count()],

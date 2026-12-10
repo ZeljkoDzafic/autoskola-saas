@@ -5,7 +5,7 @@
             <form method="post" action="{{ route('logout') }}" style="display:inline">@csrf<button class="button button-outline" type="submit">{{ __('landing.logout') }}</button></form>
         </header>
         <h1>{{ $day->locale(app()->getLocale())->translatedFormat('l, d.m.Y.') }}</h1>
-        <nav class="slot-row">
+        <nav class="slot-row" style="border:0">
             <a class="button button-outline" href="{{ route('instructor.day', ['date' => $day->subWeek()->toDateString()]) }}">&larr; {{ __('instructor.prev_week') }}</a>
             <a class="button button-outline" href="{{ route('instructor.day') }}">{{ __('instructor.today') }}</a>
             <a class="button button-outline" href="{{ route('instructor.day', ['date' => $day->addWeek()->toDateString()]) }}">{{ __('instructor.next_week') }} &rarr;</a>
@@ -13,11 +13,64 @@
         @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
         @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
 
-        <div class="slot-row" role="tablist">
+        @php
+            $dayLessons = $lessons->filter(fn ($l) => $l->starts_at->setTimezone($tz)->isSameDay($day));
+            $dayClasses = $classes->filter(fn ($c) => $c->starts_at->setTimezone($tz)->isSameDay($day));
+            $dayExams = $exams->filter(fn ($e) => $e->scheduled_at->setTimezone($tz)->isSameDay($day));
+            $minutesOf = fn ($t) => (int) $t->setTimezone($tz)->format('G') * 60 + (int) $t->setTimezone($tz)->format('i');
+            $items = collect();
+            foreach ($dayLessons as $l) {
+                $items->push(['from' => $minutesOf($l->starts_at), 'to' => $minutesOf($l->ends_at), 'status' => $l->lesson_status->value, 'title' => $l->enrollment?->student?->full_name, 'meta' => $l->vehicle?->license_plate, 'sign' => $l->lesson_status->value]);
+            }
+            foreach ($dayClasses as $c) {
+                $items->push(['from' => $minutesOf($c->starts_at), 'to' => $minutesOf($c->ends_at), 'status' => 'theory', 'title' => $c->title, 'meta' => __('landing.theory'), 'sign' => 'scheduled']);
+            }
+            foreach ($dayExams as $e) {
+                $items->push(['from' => $minutesOf($e->scheduled_at), 'to' => $minutesOf($e->scheduled_at) + 60, 'status' => $e->exam_status->value, 'title' => $e->student?->full_name, 'meta' => __('portal.exam_type.'.$e->exam_type->value), 'sign' => $e->exam_status->value]);
+            }
+            $items = $items->sortBy('from')->values();
+            $startHour = $items->isEmpty() ? 8 : max(0, intdiv($items->min('from'), 60) - 1);
+            $endHour = $items->isEmpty() ? 18 : min(24, intdiv($items->max('to') + 59, 60) + 1);
+            $hour = 64;
+            $laneEnds = [];
+            $items = $items->map(function ($item) use (&$laneEnds) {
+                foreach ($laneEnds as $i => $end) {
+                    if ($end <= $item['from']) { $laneEnds[$i] = $item['to']; return $item + ['lane' => $i]; }
+                }
+                $laneEnds[] = $item['to'];
+                return $item + ['lane' => count($laneEnds) - 1];
+            });
+            $laneCount = max(1, count($laneEnds));
+            $nowMinutes = $day->isToday() ? $minutesOf(now()) : null;
+        @endphp
+        <div class="week-strip" aria-label="{{ __('instructor.week') }}">
             @foreach (range(0, 6) as $i)
-                @php $d = $weekStart->addDays($i); @endphp
-                <a class="button {{ $d->isSameDay($day) ? 'button-accent' : 'button-outline' }}" href="{{ route('instructor.day', ['date' => $d->toDateString()]) }}">{{ $d->format('D d.') }}</a>
+                @php
+                    $d = $weekStart->addDays($i);
+                    $n = $lessons->filter(fn ($l) => $l->starts_at->setTimezone($tz)->isSameDay($d))->count() + $classes->filter(fn ($c) => $c->starts_at->setTimezone($tz)->isSameDay($d))->count() + $exams->filter(fn ($e) => $e->scheduled_at->setTimezone($tz)->isSameDay($d))->count();
+                @endphp
+                <a class="week-day" href="{{ route('instructor.day', ['date' => $d->toDateString()]) }}" @if ($d->isSameDay($day)) aria-current="date" @endif>
+                    <span>{{ $d->locale(app()->getLocale())->isoFormat('dd') }}</span><strong>{{ $d->format('d') }}</strong><span class="count" aria-label="{{ $n }}">{{ $n }}</span>
+                </a>
             @endforeach
+        </div>
+
+        <div class="timeline" style="--hour: {{ $hour }}px; --rows: {{ ($endHour - $startHour) * $hour }}px" role="list" aria-label="{{ __('instructor.title') }}">
+            <div class="timeline-hours" aria-hidden="true">
+                @foreach (range($startHour, $endHour) as $h)<span style="top: {{ ($h - $startHour) * $hour }}px">{{ sprintf('%02d:00', $h) }}</span>@endforeach
+            </div>
+            <div class="timeline-road">
+                @foreach ($items as $item)
+                    <div class="timeline-block is-{{ $item['status'] }}" role="listitem" style="top: {{ ($item['from'] / 60 - $startHour) * $hour }}px; height: {{ max(42, ($item['to'] - $item['from']) / 60 * $hour - 3) }}px; left: calc(6px + {{ $item['lane'] }} * (100% - 6px) / {{ $laneCount }}); width: calc((100% - 6px) / {{ $laneCount }} - 4px)">
+                        <strong>{{ sprintf('%02d:%02d', intdiv($item['from'], 60), $item['from'] % 60) }}–{{ sprintf('%02d:%02d', intdiv($item['to'], 60) % 24, $item['to'] % 60) }}</strong>
+                        <span>{{ $item['title'] }}@if ($item['meta']) · {{ $item['meta'] }}@endif</span>
+                        <x-sign :status="$item['sign']">{{ __('portal.status.'.($item['status'] === 'theory' ? 'scheduled' : $item['status'])) }}</x-sign>
+                    </div>
+                @endforeach
+                @if ($nowMinutes !== null && $nowMinutes / 60 >= $startHour && $nowMinutes / 60 <= $endHour)
+                    <div class="timeline-now" style="top: {{ ($nowMinutes / 60 - $startHour) * $hour }}px" aria-hidden="true"></div>
+                @endif
+            </div>
         </div>
 
         <h2>{{ __('instructor.lessons') }}</h2>
@@ -25,7 +78,7 @@
             <article class="feature-card">
                 <strong>{{ $lesson->starts_at->setTimezone($tz)->format('H:i') }} - {{ $lesson->ends_at->setTimezone($tz)->format('H:i') }}</strong>
                 · {{ $lesson->enrollment?->student?->full_name }} · {{ $lesson->vehicle?->license_plate }}
-                <small>({{ __('portal.status.'.$lesson->lesson_status->value) }}@if ($lesson->attendance_status !== 'pending'), {{ __('practice.attendance.'.$lesson->attendance_status) }}@endif)</small>
+                <x-sign :status="$lesson->lesson_status->value">{{ __('portal.status.'.$lesson->lesson_status->value) }}</x-sign>@if ($lesson->attendance_status !== 'pending') <x-sign :status="$lesson->attendance_status">{{ __('practice.attendance.'.$lesson->attendance_status) }}</x-sign>@endif
                 @if ($lesson->starts_at <= now() && in_array($lesson->lesson_status->value, ['scheduled', 'in_progress', 'completed', 'no_show'], true))
                     <form method="post" action="{{ route('instructor.lesson.record', $lesson->id) }}" class="learner-login">
                         @csrf
