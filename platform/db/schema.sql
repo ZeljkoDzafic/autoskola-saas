@@ -938,3 +938,5 @@ CREATE TABLE payment_intents (
 -- Sekcija 53: Roditeljski pristup (T-22, vidi migraciju 053). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
 
 -- Sekcija 54: Povrat online uplate (T-27, vidi migraciju 054). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.
+
+-- Sekcija 55: Kodovi za vezivanje Telegram/Viber (T-28, vidi migraciju 055). messaging_link_codes: SHA-256, rok 15 min, jednokratni; RLS + FORCE RLS.

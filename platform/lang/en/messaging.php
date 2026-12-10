@@ -18,6 +18,16 @@ return [
         'active' => 'Active',
         'inactive' => 'Not active',
         'saved' => 'Preference saved.',
+        'link' => 'Link via bot',
+        'link_ready' => 'Your :channel link is ready (valid 15 minutes):',
+        'link_open' => 'Open',
+        'link_unavailable' => 'Linking through the bot is currently unavailable.',
+    ],
+    'bot' => [
+        'linked' => 'Linked. Reminders will arrive here. Send /stop to unsubscribe.',
+        'invalid' => 'The code is invalid or expired. Request a new link in the portal.',
+        'stopped' => 'You are unsubscribed. You will no longer receive messages.',
+        'how_to' => 'To link, open the link from the school portal.',
     ],
     'channels' => [
         'sms' => 'SMS',

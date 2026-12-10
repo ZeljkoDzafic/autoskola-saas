@@ -33,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: SetUiLocale::class);
 
+        // Potpisani webhookovi provajdera nemaju sesiju ni CSRF token; vjerodostojnost dokazuje potpis/secret (vidi kontrolere).
+        $middleware->validateCsrfTokens(except: ['placanje/monri/*/callback', 'webhooks/*']);
+
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'tenant.required' => RequireTenant::class,

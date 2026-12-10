@@ -15,6 +15,8 @@ use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Student\Announcements;
+use App\Http\Controllers\Webhooks\TelegramWebhook;
+use App\Http\Controllers\Webhooks\ViberWebhook;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\Invoices;
@@ -70,6 +72,7 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->na
     Route::post('/', [SelfBooking::class, 'store'])->middleware('throttle:20,1')->name('store');
     Route::post('/lista-cekanja', [SelfBooking::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
     Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
+    Route::post('/kanali/poveznica', [SelfBooking::class, 'link'])->middleware('throttle:10,1')->name('channels.link');
     Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
 });
 
@@ -94,6 +97,10 @@ Route::post('/placanje/monri/{organization}/callback', MonriCallback::class)->wh
 
 // Roditeljski pregled (T-22): tajna veza, read-only, bez sesije.
 Route::get('/roditelj/{token}', GuardianView::class)->where('token', '[A-Za-z0-9.\-]+')->middleware('throttle:30,1')->name('guardian.view');
+
+// Webhookovi kanala poruka (T-28): potpis/secret u kontroleru, 404 dok kanal nije ukljucen i konfigurisan.
+Route::post('/webhooks/telegram', TelegramWebhook::class)->middleware('throttle:120,1')->name('webhooks.telegram');
+Route::post('/webhooks/viber', ViberWebhook::class)->middleware('throttle:120,1')->name('webhooks.viber');
 
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');

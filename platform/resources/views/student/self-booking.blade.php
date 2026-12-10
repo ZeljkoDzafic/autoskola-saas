@@ -63,6 +63,20 @@
         <section class="feature-card">
             <h2>{{ __('messaging.prefs.title') }}</h2>
             <p>{{ __('messaging.prefs.hint') }}</p>
+            @if (session('link_url'))
+                <aside class="portal-reminder">
+                    <strong>{{ __('messaging.prefs.link_ready', ['channel' => __('messaging.channels.'.session('link_channel'))]) }}</strong>
+                    <a class="button button-accent" href="{{ session('link_url') }}" rel="noopener">{{ __('messaging.prefs.link_open') }}</a>
+                </aside>
+            @endif
+            @foreach (['telegram', 'viber'] as $channel)
+                <form method="post" action="{{ route('student.booking.channels.link') }}" class="slot-row">
+                    @csrf
+                    <input type="hidden" name="channel" value="{{ $channel }}">
+                    <strong>{{ __('messaging.channels.'.$channel) }}</strong>
+                    <button class="button button-outline" type="submit">{{ __('messaging.prefs.link') }}</button>
+                </form>
+            @endforeach
             @foreach (['telegram', 'viber', 'sms'] as $channel)
                 <form method="post" action="{{ route('student.booking.channels') }}" class="slot-row">
                     @csrf
