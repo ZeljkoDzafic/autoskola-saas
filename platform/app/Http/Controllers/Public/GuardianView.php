@@ -29,6 +29,7 @@ final class GuardianView
                 return null;
             }
             $student = $link->student;
+            abort_if($student === null, 404);
 
             return [
                 'link' => $link,

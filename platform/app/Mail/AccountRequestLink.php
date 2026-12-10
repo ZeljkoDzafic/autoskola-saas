@@ -19,7 +19,7 @@ final class AccountRequestLink extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: (string) __('privacy.mail.subject.'.$this->kind, [], $this->locale ?? 'sr'));
+        return new Envelope(subject: (string) __('privacy.mail.subject.'.$this->kind, [], $this->locale));
     }
 
     public function content(): Content

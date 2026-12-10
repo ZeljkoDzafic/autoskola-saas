@@ -31,14 +31,15 @@ final class VehicleWeekBoard
 
         $vehicles = Vehicle::query()->where('organization_id', $organizationId)->where('status', '!=', 'retired')->orderBy('license_plate')->get();
         $days = array_map(fn (int $i): string => $start->addDays($i)->toDateString(), range(0, 6));
-        $empty = fn (): array => array_combine($days, array_map(static fn (): Collection => collect(), $days));
+        /** @var \Closure(): array<string, Collection<int, Lesson>> $empty */
+        $empty = fn (): array => array_combine($days, array_map(static fn (): Collection => new Collection, $days));
 
         $rows = [];
         foreach ($vehicles as $vehicle) {
             $rows[$vehicle->id] = ['vehicle' => $vehicle, 'days' => $empty()];
         }
         foreach ($lessons as $lesson) {
-            $key = $lesson->vehicle_id !== null && isset($rows[$lesson->vehicle_id]) ? $lesson->vehicle_id : 'none';
+            $key = isset($rows[$lesson->vehicle_id]) ? $lesson->vehicle_id : 'none';
             $rows[$key] ??= ['vehicle' => null, 'days' => $empty()];
             $day = $lesson->starts_at->setTimezone($timezone)->toDateString();
             $rows[$key]['days'][$day]->push($lesson);

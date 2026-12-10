@@ -42,7 +42,7 @@ final class AccountErasure
         $students = 0;
         $organizations = DB::table('organization_memberships')->where('user_id', $user->id)->distinct()->pluck('organization_id');
         foreach ($organizations as $organizationId) {
-            $students += $this->anonymizeIn((string) $organizationId, $user);
+            $students += is_string($organizationId) ? $this->anonymizeIn($organizationId, $user) : 0;
         }
 
         DB::transaction(function () use ($user, $students): void {

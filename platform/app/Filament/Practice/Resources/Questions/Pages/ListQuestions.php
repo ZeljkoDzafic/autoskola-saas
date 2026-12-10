@@ -31,8 +31,8 @@ final class ListQuestions extends ListRecords
                         ->acceptedFileTypes(['text/csv', 'text/plain', 'application/vnd.ms-excel'])->maxSize(1024),
                 ])
                 ->action(function (array $data, QuestionImporter $importer): void {
-                    $bank = QuestionBank::query()->where('organization_id', app(TenantContext::class)->id())->findOrFail($data['bank']);
-                    $path = (string) $data['file'];
+                    $bank = QuestionBank::query()->where('organization_id', app(TenantContext::class)->id())->whereKey($data['bank'])->firstOrFail();
+                    $path = is_string($data['file']) ? $data['file'] : '';
                     $csv = Storage::disk('local')->get($path) ?? '';
                     Storage::disk('local')->delete($path);
                     $result = $importer->import($bank, $csv);

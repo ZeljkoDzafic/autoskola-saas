@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Payments;
 
+use App\Domain\Payments\PaymentRejected;
+use App\Domain\Payments\RefundFailedException;
+use App\Domain\Payments\RefundService;
 use App\Enums\PaymentStatus;
 use App\Filament\Practice\Resources\Payments\Pages\ListPayments;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
@@ -11,24 +14,22 @@ use App\Filament\Practice\Support\PracticeResource;
 use App\Filament\Shared\Support\StatusTone;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
-use App\Domain\Payments\PaymentRejected;
-use App\Domain\Payments\RefundFailedException;
-use App\Domain\Payments\RefundService;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Enums\RecordActionsPosition;
-use Illuminate\Support\Facades\Gate;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 final class PaymentResource extends PracticeResource
@@ -87,7 +88,9 @@ final class PaymentResource extends PracticeResource
                     ->schema([TextInput::make('reason')->label(__('payonline.refund.reason'))->maxLength(200)])
                     ->action(function (Payment $record, array $data): void {
                         try {
-                            app(RefundService::class)->refund($record, auth()->user(), $data['reason'] ?? null);
+                            $actor = auth()->user();
+                            abort_unless($actor instanceof User, 403);
+                            app(RefundService::class)->refund($record, $actor, is_string($data['reason'] ?? null) ? $data['reason'] : null);
                             Notification::make()->success()->title(__('payonline.refund.done'))->send();
                         } catch (RefundFailedException $e) {
                             Notification::make()->danger()->title(__('payonline.refund.failed.'.$e->reason))->send();

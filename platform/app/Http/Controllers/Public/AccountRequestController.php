@@ -27,7 +27,7 @@ final class AccountRequestController
     {
         abort_unless(isset(self::KINDS[$kind]), 404);
         $data = $request->validate(['email' => ['required', 'string', 'email', 'max:254']]);
-        $requests->request($data['email'], self::KINDS[$kind]);
+        $requests->request(is_string($data['email']) ? $data['email'] : '', self::KINDS[$kind]);
 
         // Isti odgovor za svaku adresu: postojeci nalog, nepostojeci, osoblje, ogranicenje broja zahtjeva.
         return $this->page('privacy.requested', ['kind' => self::KINDS[$kind]]);
@@ -37,7 +37,7 @@ final class AccountRequestController
     {
         $kind = $requests->peek($accountRequest, $secret);
 
-        return $kind === null ? $this->page('privacy.invalid', [], 410) : $this->page('privacy.confirm', ['kind' => $kind, 'days' => (int) config('privacy.erasure_grace_days')]);
+        return $kind === null ? $this->page('privacy.invalid', [], 410) : $this->page('privacy.confirm', ['kind' => $kind, 'days' => config()->integer('privacy.erasure_grace_days')]);
     }
 
     public function confirm(string $accountRequest, string $secret, AccountRequests $requests): Response

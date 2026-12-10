@@ -101,7 +101,7 @@ final class QuestionImporter
         $this->audit->record(new AuditEvent(
             action: 'question_bank.imported', resourceType: 'question_bank', resourceId: $bank->id,
             context: ['rows' => count($rows), 'source_type' => $bank->source_type, 'source_version' => $bank->source_version],
-            actorUserId: auth()->id(), actingOrganizationId: $bank->organization_id,
+            actorUserId: auth()->id() !== null ? (string) auth()->id() : null, actingOrganizationId: $bank->organization_id,
         ));
         $this->audit->flush();
 

@@ -14,6 +14,7 @@ use App\Support\Audit\AuditLogger;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,8 +44,8 @@ final class EntitlementService
             return new EntitlementState($this->catalog->unsubscribed(), 'none', null, null);
         }
 
-        $code = (string) $org->subscription_plan;
-        $end = $org->subscription_period_ends_on !== null ? CarbonImmutable::parse($org->subscription_period_ends_on, config('plans.billing_timezone', 'Europe/Sarajevo'))->endOfDay() : null;
+        $code = is_string($org->subscription_plan) ? $org->subscription_plan : '';
+        $end = is_string($org->subscription_period_ends_on) ? CarbonImmutable::parse($org->subscription_period_ends_on, config()->string('plans.billing_timezone', 'Europe/Sarajevo'))->endOfDay() : null;
         $free = $this->catalog->free();
         $plan = $this->catalog->find($code);
         if ($plan === null) {
@@ -157,7 +158,7 @@ final class EntitlementService
     /** Pocinje probni period (npr. pri otvaranju skole). */
     public function startTrial(string $organizationId, ?string $planCode = null): void
     {
-        $code = $planCode ?? (string) config('plans.signup_plan', 'start');
+        $code = $planCode ?? config()->string('plans.signup_plan', 'start');
         DB::table('organizations')->where('id', $organizationId)->update([
             'subscription_plan' => $code, 'subscription_status' => 'trial',
             'subscription_period_ends_on' => CarbonImmutable::now()->addDays($this->catalog->trialDays())->toDateString(),
@@ -168,11 +169,12 @@ final class EntitlementService
     /** Skolama kojima je istekao trial status postaje `cancelled` (efektivni plan je ionako free). Idempotentno. */
     public function expireDueTrials(?CarbonImmutable $now = null): int
     {
-        $today = ($now ?? CarbonImmutable::now())->setTimezone((string) config('plans.billing_timezone', 'Europe/Sarajevo'))->toDateString();
-        $due = DB::table('organizations')->where('subscription_status', 'trial')->where(fn ($q) => $q->whereNull('subscription_period_ends_on')->orWhere('subscription_period_ends_on', '<', $today))->pluck('id');
+        $today = ($now ?? CarbonImmutable::now())->setTimezone(config()->string('plans.billing_timezone', 'Europe/Sarajevo'))->toDateString();
+        $due = DB::table('organizations')->where('subscription_status', 'trial')->where(fn (Builder $q) => $q->whereNull('subscription_period_ends_on')->orWhere('subscription_period_ends_on', '<', $today))->pluck('id');
         foreach ($due as $id) {
+            $id = is_string($id) ? $id : '';
             DB::table('organizations')->where('id', $id)->update(['subscription_status' => 'cancelled']);
-            $this->audit->record(new AuditEvent(action: 'subscription.trial_expired', resourceType: 'organization', resourceId: (string) $id, actingOrganizationId: (string) $id));
+            $this->audit->record(new AuditEvent(action: 'subscription.trial_expired', resourceType: 'organization', resourceId: $id, actingOrganizationId: $id));
         }
 
         return $due->count();
@@ -202,7 +204,7 @@ final class EntitlementService
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
     private function monthBounds(CarbonImmutable $at): array
     {
-        $start = $at->setTimezone((string) config('plans.billing_timezone', 'Europe/Sarajevo'))->startOfMonth();
+        $start = $at->setTimezone(config()->string('plans.billing_timezone', 'Europe/Sarajevo'))->startOfMonth();
 
         return [$start, $start->addMonthNoOverflow()];
     }

@@ -32,7 +32,7 @@ final class AccountRequests
             return;
         }
         $limiterKey = 'account-request:'.hash('sha256', $kind.'|'.$email);
-        if (RateLimiter::tooManyAttempts($limiterKey, (int) config('privacy.requests_per_hour', 3))) {
+        if (RateLimiter::tooManyAttempts($limiterKey, config()->integer('privacy.requests_per_hour', 3))) {
             return;
         }
         RateLimiter::hit($limiterKey, 3600);
@@ -43,7 +43,7 @@ final class AccountRequests
         }
 
         $secret = Str::random(40);
-        $ttl = (int) config('privacy.link_ttl_hours', 24);
+        $ttl = config()->integer('privacy.link_ttl_hours', 24);
         DB::table('account_requests')->where('user_id', $user->id)->where('kind', $kind)->whereNull('confirmed_at')->whereNull('cancelled_at')->update(['cancelled_at' => now()]);
         $id = (string) Str::uuid();
         DB::table('account_requests')->insert([
@@ -60,7 +60,7 @@ final class AccountRequests
     {
         $row = $this->usable($id, $secret);
 
-        return $row?->kind;
+        return $row !== null && is_string($row->kind) ? $row->kind : null;
     }
 
     /**
@@ -87,7 +87,7 @@ final class AccountRequests
                 return ['kind' => 'export', 'data' => app(StudentDataExport::class)->build($user)];
             }
 
-            $scheduled = Carbon::today()->addDays((int) config('privacy.erasure_grace_days', 14))->toDateString();
+            $scheduled = Carbon::today()->addDays(config()->integer('privacy.erasure_grace_days', 14))->toDateString();
             DB::table('account_requests')->where('id', $row->id)->update(['confirmed_at' => now(), 'scheduled_for' => $scheduled]);
             $this->audit('account.erasure_confirmed', $user->id, ['scheduled_for' => $scheduled]);
 
@@ -103,9 +103,9 @@ final class AccountRequests
         }
         $existing = $this->pendingErasure($user);
         if ($existing !== null) {
-            return (string) $existing->scheduled_for;
+            return is_string($existing->scheduled_for) ? $existing->scheduled_for : '';
         }
-        $scheduled = Carbon::today()->addDays((int) config('privacy.erasure_grace_days', 14))->toDateString();
+        $scheduled = Carbon::today()->addDays(config()->integer('privacy.erasure_grace_days', 14))->toDateString();
         DB::table('account_requests')->insert([
             'user_id' => $user->id, 'kind' => 'erasure', 'token_hash' => hash('sha256', Str::random(40)), 'link_expires_at' => now(),
             'confirmed_at' => now(), 'scheduled_for' => $scheduled,

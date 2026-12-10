@@ -27,7 +27,7 @@ final class TelegramWebhook
             return response()->json(['ok' => false], 401);
         }
 
-        $text = trim((string) $request->input('message.text', ''));
+        $text = trim($request->string('message.text')->value());
         $chatId = $request->input('message.chat.id');
         if (! is_int($chatId) && ! (is_string($chatId) && preg_match('/^-?\d{1,20}$/', $chatId) === 1)) {
             return response()->json(['ok' => true]);
@@ -46,7 +46,7 @@ final class TelegramWebhook
 
         if ($reply !== null) {
             try {
-                $channel->send($chatId, (string) __('messaging.bot.'.$reply));
+                $channel->send($chatId, __('messaging.bot.'.$reply));
             } catch (Throwable) {
                 // Odgovor korisniku je best-effort; webhook uvijek vraca 200 da Telegram ne ponavlja isporuku.
             }

@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RequireOwnerTotp
 {
+    /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::guard('web')->user();

@@ -135,6 +135,11 @@ class AppServiceProvider extends ServiceProvider
         PaymentIntent::class,
     ];
 
+    private static function isCancelled(mixed $status): bool
+    {
+        return ($status instanceof \BackedEnum ? $status->value : $status) === 'cancelled';
+    }
+
     public function register(): void
     {
         $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
@@ -143,7 +148,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
         $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
             ? new FakeRefundGateway
-            : new MonriRefundGateway((array) config('payments.monri', [])));
+            : new MonriRefundGateway(config()->array('payments.monri', [])));
         $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 
@@ -185,7 +190,7 @@ class AppServiceProvider extends ServiceProvider
                 $plans->assertCanAdd($m->organization_id, 'students');
             }
         });
-        Lesson::creating(fn (Lesson $m) => $m->lesson_status?->value !== 'cancelled' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'lessons_per_month', $m->starts_at) : null);
+        Lesson::creating(fn (Lesson $m) => ! self::isCancelled($m->getAttribute('lesson_status')) ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'lessons_per_month', $m->starts_at) : null);
 
         Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
 

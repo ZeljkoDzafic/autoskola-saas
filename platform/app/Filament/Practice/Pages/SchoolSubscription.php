@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
-use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;

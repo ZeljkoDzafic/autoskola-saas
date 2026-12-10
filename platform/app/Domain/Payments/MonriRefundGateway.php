@@ -13,7 +13,7 @@ use App\Models\PaymentIntent;
  */
 final class MonriRefundGateway implements RefundGateway
 {
-    /** @param array<string, mixed> $config */
+    /** @param array<mixed> $config */
     public function __construct(private readonly array $config) {}
 
     public function name(): string

@@ -112,12 +112,13 @@ final class SelfBooking
     {
         $data = $request->validate(['channel' => ['required', Rule::in(['telegram', 'viber'])]]);
         $student = $this->student($request);
-        $url = $channels->get($data['channel'])->isUsable() ? $links->deepLink($data['channel'], $links->issue($student, $data['channel'])) : null;
+        $channel = is_string($data['channel']) ? $data['channel'] : '';
+        $url = $channels->get($channel)->isUsable() ? $links->deepLink($channel, $links->issue($student, $channel)) : null;
         if ($url === null) {
             return back()->withErrors(['address' => __('messaging.prefs.link_unavailable')]);
         }
 
-        return to_route('student.booking.index', status: 303)->with('link_url', $url)->with('link_channel', $data['channel']);
+        return to_route('student.booking.index', status: 303)->with('link_url', $url)->with('link_channel', $channel);
     }
 
     private function run(callable $work): RedirectResponse

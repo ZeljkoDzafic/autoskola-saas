@@ -22,7 +22,10 @@ final class StudentDataExport
     {
         $schools = [];
         foreach (DB::table('organization_memberships')->where('user_id', $user->id)->where('role', 'student')->distinct()->pluck('organization_id') as $organizationId) {
-            $schools[] = DB::transaction(fn (): array => $this->tenant->runFor((string) $organizationId, fn (): array => $this->school((string) $organizationId, $user)));
+            if (! is_string($organizationId)) {
+                continue;
+            }
+            $schools[] = DB::transaction(fn (): array => $this->tenant->runFor($organizationId, fn (): array => $this->school($organizationId, $user)));
         }
         DB::table('access_audit_logs')->insert(['actor_user_id' => $user->id, 'action' => 'account.export_built', 'resource_type' => 'user', 'resource_id' => $user->id, 'result' => 'ok']);
 

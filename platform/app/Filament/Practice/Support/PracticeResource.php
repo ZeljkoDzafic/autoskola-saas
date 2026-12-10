@@ -11,8 +11,8 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
-use Filament\Support\Exceptions\Halt;
 use Filament\Resources\Resource;
+use Filament\Support\Exceptions\Halt;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +36,10 @@ abstract class PracticeResource extends Resource
                     return $data;
                 })->using(function (array $data, string $model): Model {
                     try {
-                        return $model::create($data);
+                        /** @var Model $created */
+                        $created = $model::create($data);
+
+                        return $created;
                     } catch (PlanLimitExceeded $e) {
                         // T-26: ogranicenje plana je poslovna poruka, ne greska servera.
                         Notification::make()->danger()->title($e->getMessage())->send();

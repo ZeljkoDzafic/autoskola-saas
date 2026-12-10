@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Students;
 
+use App\Domain\Guardians\GuardianAccess;
+use App\Domain\Guardians\GuardianAccessRejected;
 use App\Filament\Practice\Resources\Students\Pages\ListStudents;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Http\Middleware\SetUiLocale;
+use App\Models\GuardianLink;
 use App\Models\Student;
-use App\Domain\Guardians\GuardianAccess;
-use App\Domain\Guardians\GuardianAccessRejected;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Gate;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 class StudentResource extends PracticeResource
@@ -84,7 +86,9 @@ class StudentResource extends PracticeResource
                 ])
                 ->action(function (Student $record, array $data, GuardianAccess $access): void {
                     try {
-                        $token = $access->issue($record, $data['name'], $data['relationship'], $data['basis'], $data['email'] ?? null, auth()->user());
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+                        $token = $access->issue($record, is_string($data['name']) ? $data['name'] : '', is_string($data['relationship']) ? $data['relationship'] : '', is_string($data['basis']) ? $data['basis'] : '', is_string($data['email'] ?? null) ? $data['email'] : null, $actor);
                     } catch (GuardianAccessRejected $e) {
                         Notification::make()->danger()->title(__('guardian.staff.rejected.'.$e->reason))->send();
 
@@ -93,9 +97,11 @@ class StudentResource extends PracticeResource
                     Notification::make()->success()->persistent()->title(__('guardian.staff.created'))->body(route('guardian.view', ['token' => $token]))->send();
                 }),
             Action::make('guardianRevoke')->label(__('guardian.staff.revoke'))->color('gray')->requiresConfirmation()
-                ->visible(fn (Student $record): bool => Gate::allows('update', $record) && \App\Models\GuardianLink::query()->where('organization_id', $record->organization_id)->where('student_id', $record->id)->whereNull('revoked_at')->exists())
+                ->visible(fn (Student $record): bool => Gate::allows('update', $record) && GuardianLink::query()->where('organization_id', $record->organization_id)->where('student_id', $record->id)->whereNull('revoked_at')->exists())
                 ->action(function (Student $record, GuardianAccess $access): void {
-                    $access->revokeAll($record, auth()->user());
+                    $actor = auth()->user();
+                    abort_unless($actor instanceof User, 403);
+                    $access->revokeAll($record, $actor);
                     Notification::make()->success()->title(__('guardian.staff.revoked'))->send();
                 }),
         ], position: RecordActionsPosition::BeforeColumns);

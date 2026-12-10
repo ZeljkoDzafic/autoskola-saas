@@ -48,14 +48,14 @@ final class VehicleWeekBoard extends Page
     protected function getViewData(): array
     {
         abort_unless(self::canAccess(), 403);
-        $timezone = (string) config('app.timezone');
+        $timezone = config()->string('app.timezone');
         $start = CarbonImmutable::now($timezone);
         $requested = request()->query('week');
         if (is_string($requested) && preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/D', $requested) === 1
             && checkdate((int) substr($requested, 5, 2), (int) substr($requested, 8, 2), (int) substr($requested, 0, 4))) {
             $start = CarbonImmutable::parse($requested, $timezone);
         }
-        $organizationId = (string) app(TenantContext::class)->id();
+        $organizationId = app(TenantContext::class)->id() ?? '';
         $board = Board::build($organizationId, $start, $timezone);
 
         DB::table('access_audit_logs')->insert([

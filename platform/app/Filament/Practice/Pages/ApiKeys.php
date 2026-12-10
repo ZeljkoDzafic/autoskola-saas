@@ -69,7 +69,9 @@ final class ApiKeys extends Page
                     Select::make('lifetime')->label(__('apikeys.lifetime'))->options([30 => '30', 90 => '90', 180 => '180', 365 => '365'])->default(ApiKeyService::DEFAULT_LIFETIME_DAYS)->required(),
                 ])
                 ->action(function (array $data): void {
-                    $this->revealedSecret = app(ApiKeyService::class)->issue((string) $data['name'], array_values(array_filter((array) $data['scopes'], 'is_string')), $this->actor(), (int) $data['lifetime'])['secret'];
+                    $name = is_string($data['name'] ?? null) ? $data['name'] : '';
+                    $days = is_numeric($data['lifetime'] ?? null) ? (int) $data['lifetime'] : ApiKeyService::DEFAULT_LIFETIME_DAYS;
+                    $this->revealedSecret = app(ApiKeyService::class)->issue($name, array_values(array_filter((array) ($data['scopes'] ?? []), 'is_string')), $this->actor(), $days)['secret'];
                 }),
         ];
     }

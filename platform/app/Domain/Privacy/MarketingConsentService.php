@@ -68,7 +68,7 @@ final class MarketingConsentService
         $this->audit->record(new AuditEvent(
             action: $action, resourceType: 'marketing_consent', resourceId: $consent->id,
             context: ['purpose' => $consent->purpose, 'source' => $consent->source, 'notice_version' => $consent->notice_version, 'student_id' => $consent->student_id],
-            actorUserId: $actorId ?? auth()->id(), actingOrganizationId: $consent->organization_id,
+            actorUserId: $actorId ?? (auth()->id() !== null ? (string) auth()->id() : null), actingOrganizationId: $consent->organization_id,
         ));
         $this->audit->flush();
     }

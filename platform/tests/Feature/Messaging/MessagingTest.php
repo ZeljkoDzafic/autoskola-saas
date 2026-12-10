@@ -13,6 +13,7 @@ use App\Domain\Messaging\Exceptions\ChannelDeliveryFailed;
 use App\Domain\Messaging\Exceptions\ChannelNotConfigured;
 use App\Domain\Messaging\ReminderService;
 use App\Domain\Messaging\StudentMessenger;
+use App\Domain\Privacy\MarketingConsentService;
 use App\Models\BookingSetting;
 use App\Models\Exam;
 use App\Models\Lesson;
@@ -127,7 +128,7 @@ final class MessagingTest extends DatabaseTestCase
         app(ChannelRegistry::class)->fake($channel);
         app(ConsentService::class)->optIn($student, 'viber', 'v-1');
         // B2: poruke o ispitu traze marketinski pristanak.
-        app(\App\Domain\Privacy\MarketingConsentService::class)->grant($student, 'in_school');
+        app(MarketingConsentService::class)->grant($student, 'in_school');
 
         Lesson::create(['organization_id' => $this->org->id, 'enrollment_id' => $enrollment->id, 'instructor_id' => $instructor->id, 'vehicle_id' => $vehicle->id,
             'lesson_status' => 'scheduled', 'starts_at' => $now->addHours(5), 'ends_at' => $now->addHours(6)]);

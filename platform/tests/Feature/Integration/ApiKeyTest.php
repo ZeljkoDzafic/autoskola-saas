@@ -8,6 +8,8 @@ use App\Domain\Integration\ApiKeyService;
 use App\Models\ApiKey;
 use App\Models\Lesson;
 use App\Models\Organization;
+use App\Models\OrganizationMembership;
+use App\Models\User;
 use App\Support\Api\OpenApiContract;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -153,8 +155,8 @@ final class ApiKeyTest extends DatabaseTestCase
     public function test_api_keys_page_renders_for_school_admin(): void
     {
         $this->school();
-        $owner = \App\Models\User::factory()->create();
-        \App\Models\OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $owner->id, 'role' => 'owner', 'permissions' => ['student.read', 'lesson.manage']]);
+        $owner = User::factory()->create();
+        OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $owner->id, 'role' => 'owner', 'permissions' => ['student.read', 'lesson.manage']]);
 
         $this->actingAs($owner)->withSession(['active_organization_id' => $this->org->id])->get('/practice/api-pristup')->assertOk()->assertSee(__('apikeys.title'));
     }

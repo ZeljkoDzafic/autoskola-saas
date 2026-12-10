@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Billing\Plans\FeatureNotInPlan;
 use App\Domain\Payments\OnlinePayments;
 use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\PaymentRejected;
@@ -13,6 +14,7 @@ use App\Domain\Payments\PaymentsDisabled;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -20,7 +22,7 @@ use Illuminate\Http\Response;
 /** Racuni polaznika i online placanje (T-27). Povratak sa stranice banke ne mijenja stanje; jedini izvor istine je potpisani callback. */
 final class Invoices
 {
-    public function index(Request $request, PaymentGateway $gateway, EntitlementService $plans, InstallmentPlanService $installments)
+    public function index(Request $request, PaymentGateway $gateway, EntitlementService $plans, InstallmentPlanService $installments): View
     {
         $student = $this->student($request);
         $invoices = Invoice::query()->where('organization_id', $student->organization_id)->where('student_id', $student->id)
@@ -48,7 +50,7 @@ final class Invoices
                 'success_url' => route('student.invoices.return', ['result' => 'uspjeh']), 'cancel_url' => route('student.invoices.return', ['result' => 'otkazano']),
                 'callback_url' => route('payments.monri.callback', ['organization' => $student->organization_id]),
             ]);
-        } catch (PaymentsDisabled|PaymentRejected|\App\Domain\Billing\Plans\FeatureNotInPlan $e) {
+        } catch (PaymentsDisabled|PaymentRejected|FeatureNotInPlan $e) {
             return redirect()->route('student.invoices.index')->withErrors(['payment' => __('payonline.errors.'.($e instanceof PaymentRejected ? $e->reason : 'unavailable'))], 'default');
         }
 
@@ -64,6 +66,6 @@ final class Invoices
 
     private function student(Request $request): Student
     {
-        return Student::query()->where('organization_id', app(TenantContext::class)->id())->where('user_id', $request->user()->id)->firstOrFail();
+        return Student::query()->where('organization_id', app(TenantContext::class)->id())->where('user_id', $request->user()?->id)->firstOrFail();
     }
 }

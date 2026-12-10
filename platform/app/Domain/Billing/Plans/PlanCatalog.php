@@ -14,7 +14,14 @@ final class PlanCatalog
             return null;
         }
 
-        return new Plan($code, (int) ($raw['rank'] ?? 0), (array) ($raw['limits'] ?? []), (array) ($raw['channels'] ?? []), (array) ($raw['features'] ?? []));
+        $limits = [];
+        foreach ((array) ($raw['limits'] ?? []) as $key => $value) {
+            $limits[(string) $key] = $value === null ? null : (is_numeric($value) ? (int) $value : 0);
+        }
+        $strings = static fn (mixed $list): array => array_values(array_map(static fn (mixed $v): string => is_scalar($v) ? (string) $v : '', (array) $list));
+        $rank = $raw['rank'] ?? 0;
+
+        return new Plan($code, is_numeric($rank) ? (int) $rank : 0, $limits, $strings($raw['channels'] ?? []), $strings($raw['features'] ?? []));
     }
 
     public function free(): Plan
@@ -38,11 +45,11 @@ final class PlanCatalog
 
     public function graceDays(): int
     {
-        return max(0, (int) config('plans.past_due_grace_days', 7));
+        return max(0, config()->integer('plans.past_due_grace_days', 7));
     }
 
     public function trialDays(): int
     {
-        return max(1, (int) config('plans.trial_days', 30));
+        return max(1, config()->integer('plans.trial_days', 30));
     }
 }

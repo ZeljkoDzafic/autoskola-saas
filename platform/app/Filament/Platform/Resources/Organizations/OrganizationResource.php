@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Platform\Resources\Organizations;
 
-use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
 use App\Domain\Billing\Plans\PlanCatalog;
+use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
 use App\Filament\Shared\Support\StatusTone;
 use App\Models\Organization;
 use BackedEnum;

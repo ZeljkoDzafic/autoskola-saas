@@ -78,7 +78,7 @@ final class LinkCodes
             if ($row === null) {
                 return false;
             }
-            $student = Student::query()->where('organization_id', $organizationId)->find($row->student_id);
+            $student = Student::query()->where('organization_id', $organizationId)->whereKey($row->student_id)->first();
             if ($student === null) {
                 return false;
             }
@@ -98,14 +98,14 @@ final class LinkCodes
     public function optOutByAddress(string $channel, string $address): int
     {
         $count = 0;
-        foreach (DB::table('organizations')->pluck('id') as $organizationId) {
-            $organizationId = (string) $organizationId;
+        foreach (DB::table('organizations')->pluck('id') as $rawId) {
+            $organizationId = is_string($rawId) ? $rawId : '';
             $count += DB::transaction(fn (): int => app(TenantContext::class)->runFor($organizationId, function () use ($organizationId, $channel, $address): int {
                 app(SetsPostgresTenantVariable::class)->set($organizationId);
                 $rows = DB::table('messaging_consents')->where('organization_id', $organizationId)->where('channel', $channel)
                     ->where('address', $address)->whereNotNull('opted_in_at')->whereNull('opted_out_at')->get();
                 foreach ($rows as $row) {
-                    $student = Student::query()->where('organization_id', $organizationId)->find($row->student_id);
+                    $student = Student::query()->where('organization_id', $organizationId)->whereKey($row->student_id)->first();
                     if ($student !== null) {
                         $this->consents->optOut($student, $channel, $channel.'_stop');
                     }

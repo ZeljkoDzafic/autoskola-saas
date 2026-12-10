@@ -40,7 +40,9 @@ final class MarketingConsent extends Model
         return ['granted_at' => 'immutable_datetime', 'revoked_at' => 'immutable_datetime'];
     }
 
-    /** @param Builder<MarketingConsent> $query @return Builder<MarketingConsent> */
+    /** @param Builder<MarketingConsent> $query
+     * @return Builder<MarketingConsent>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNull('revoked_at');
