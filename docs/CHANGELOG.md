@@ -11,6 +11,8 @@ Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; 
 - T-28: Telegram `/start` vezivanje i `/stop`, Viber webhook (potpis, opt-in, STOP) iza zastavica.
 - Sedmična tabla po vozilima u svijetlom (amber) dizajnu. Makedonski ostaje na sistemskom fontu (ćirilični font nije dodan jer je main odlučio bez self-host fontova).
 - Iz dental-saas: brisanje i izvoz naloga, marketinški pristanak, TOTP, API ključevi + OpenAPI dokumentacija, retention pregled; vidi [PORT-FROM-DENTAL.md](PORT-FROM-DENTAL.md) i [CLOSE-CODE-TASKS.md](CLOSE-CODE-TASKS.md).
+- Hibridni dizajn: svijetli amber + putokaz navigacija, brzinomjer, traka puta, linija puta, dispečerske trake, vremenska traka sa linijom "sada", Barlow Condensed + Public Sans (+ Fira ćirilica), tamna tema asfalt + signalna žuta; vidi [DESIGN-VOZACKA.md](DESIGN-VOZACKA.md).
+- Imenik: javni profil škole (opis, kontakt, radno vrijeme, migracija 061), oznaka "verifikovana škola" (platform admin), stranice `/autoskole/{grad}`, schema.org DrivingSchool, sitemap sa školama, teaser na naslovnoj.
 - Poruke o ispitu idu samo uz marketinški pristanak (`PRIVACY_EXAM_MESSAGES_REQUIRE_CONSENT`, podrazumijevano uključeno).
 
 ## Vozačka: prvi dizajn vraćen + imenik sa rangiranjem (grana `feature/prvi-dizajn-direktorijum`)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Instructor\MyDay;
 use App\Http\Controllers\Payments\MonriCallback;
@@ -35,7 +36,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
-Route::get('/', function (\App\Domain\Directory\SchoolDirectory $directory) {
+Route::get('/', function (SchoolDirectory $directory) {
     $all = $directory->search();
 
     return view('welcome', [
@@ -198,7 +199,7 @@ Route::get('/skole', SchoolController::class)
 
 Route::get('/autoskole/{city}', [SchoolController::class, 'city'])->where('city', '[a-z0-9-]+')->name('schools.city');
 
-Route::get('/skole/{organization}',[SchoolController::class, 'show'])
+Route::get('/skole/{organization}', [SchoolController::class, 'show'])
     ->whereUuid('organization')->name('schools.show');
 
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');
