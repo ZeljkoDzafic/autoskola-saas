@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Domain\Billing\Fiscalization\FiscalizationSettings;
+use Illuminate\Support\Arr;
 use Tests\DatabaseTestCase;
 
 /**
@@ -21,7 +22,7 @@ final class PublicClaimsTest extends DatabaseTestCase
         foreach (self::LOCALES as $locale) {
             foreach (['landing', 'portal', 'booking', 'onboarding'] as $file) {
                 $path = lang_path("$locale/$file.php");
-                $strings = implode("\n", \Illuminate\Support\Arr::flatten(require $path));
+                $strings = implode("\n", Arr::flatten(require $path));
 
                 $this->assertDoesNotMatchRegularExpression(self::FORBIDDEN, $strings, "$locale/$file.php");
             }

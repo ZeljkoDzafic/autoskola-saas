@@ -62,8 +62,8 @@ class VehicleResource extends PracticeResource
             TextInput::make('service_cost')->label(__('practice.fields.service_cost'))->numeric()->minValue(0)->default(0)->required(),
             TextInput::make('fuel_capacity')->label(__('practice.fields.fuel_capacity'))->numeric()->minValue(0)->default(0)->required()
                 ->rule(static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
-                    if ((float) $get('current_fuel') > (float) $value) {
-                        $fail(__('practice.vehicle.fuel_over_capacity'));
+                    if (is_numeric($get('current_fuel')) && is_numeric($value) && (float) $get('current_fuel') > (float) $value) {
+                        $fail(trans('practice.vehicle.fuel_over_capacity'));
                     }
                 }),
             TextInput::make('current_fuel')->label(__('practice.fields.current_fuel'))->numeric()->minValue(0)->default(0)->required(),
@@ -83,8 +83,8 @@ class VehicleResource extends PracticeResource
                 ->color(static fn (Vehicle $record): ?string => $record->registrationExpired() ? 'danger' : ($record->registrationNeedsAttention() ? 'warning' : null))
                 ->icon(static fn (Vehicle $record): ?Heroicon => $record->registrationNeedsAttention() ? Heroicon::OutlinedExclamationTriangle : null)
                 ->tooltip(static fn (Vehicle $record): ?string => $record->registrationExpired()
-                    ? __('practice.vehicle.registration_expired')
-                    : ($record->registrationNeedsAttention() ? __('practice.vehicle.registration_warning') : null)),
+                    ? (string) __('practice.vehicle.registration_expired')
+                    : ($record->registrationNeedsAttention() ? (string) __('practice.vehicle.registration_warning') : null)),
             TextColumn::make('next_service_date')->label(__('practice.fields.next_service_date'))->date('d.m.Y.')->placeholder('-'),
         ]);
     }
