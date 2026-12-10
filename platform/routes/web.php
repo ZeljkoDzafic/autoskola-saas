@@ -35,8 +35,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (\App\Domain\Directory\SchoolDirectory $directory) {
+    $all = $directory->search();
+
+    return view('welcome', [
+        'topSchools' => $all->take(3), 'cities' => $directory->cities(),
+        'categories' => $all->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all(),
+    ]);
 })->name('home');
 
 Route::post('/jezik', function (Request $request) {
