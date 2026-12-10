@@ -3,10 +3,10 @@
 .operations-grid dd { font-size: 1.2rem; font-weight: 700; }
 .operations-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1rem; }
 .operations-form label { display: grid; gap: .3rem; }
-.operations-form input:not([type=hidden]), .operations-form textarea, .operations-form select { min-height: 2.5rem; padding: .45rem .65rem; border: 1px solid #a1a1aa; border-radius: .6rem; }
+.operations-form input:not([type=hidden]), .operations-form textarea, .operations-form select { min-height: 2.5rem; padding: .45rem .65rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); }
 .operations-full { flex: 1 0 100%; }
 .operations-table { overflow: auto; }
 .operations-table table { width: 100%; text-align: start; }
 .operations-table th, .operations-table td { padding: .65rem; text-align: start; white-space: nowrap; }
-.operations-messages li { border-top: 1px solid #a1a1aa; padding-block: .6rem; }
+.operations-messages li { border-top: 1px solid var(--line-strong); padding-block: .6rem; }
 .operations-messages button, .operations-table button { text-decoration: underline; }
