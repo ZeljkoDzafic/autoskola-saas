@@ -8,6 +8,12 @@ return [
     'staff_mfa_required' => (bool) env('STAFF_MFA_REQUIRED', false),
 
     /*
+     * Politika za vlasnika skole (rola `owner`): TOTP je obavezan. Bez njega vlasnik smije samo na profil (gdje ga ukljucuje) i odjavu.
+     * Podrazumijevano iskljuceno; ukljuciti u produkciji nakon pilota.
+     */
+    'owner_totp_required' => (bool) env('OWNER_TOTP_REQUIRED', false),
+
+    /*
      * Demo podaci (DemoSeeder) su dozvoljeni lokalno i na staging/demo instanci sa DEMO_SEED_ENABLED=true.
      * Nikad ne ukljucivati na produkciji sa stvarnim autoskolama; seeder dodatno odbija bazu sa tudjim organizacijama.
      */

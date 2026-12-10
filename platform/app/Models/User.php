@@ -6,6 +6,10 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use App\Support\Audit\AuditEvent;
+use App\Support\Audit\AuditLogger;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -35,11 +39,13 @@ use Laravel\Sanctum\HasApiTokens;
  * @property bool $mfa_required
  * @property bool $has_email_authentication
  * @property bool $is_platform_admin
+ * @property string|null $app_authentication_secret
+ * @property list<string>|null $app_authentication_recovery_codes
  * @property CarbonImmutable $created_at
  * @property-read Collection<int, OrganizationMembership> $organizationMemberships
  * @property-read Instructor|null $instructor
  */
-class User extends Model implements AuthenticatableContract, AuthorizableContract, FilamentUser, HasEmailAuthentication, HasName
+class User extends Model implements AuthenticatableContract, AuthorizableContract, FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication, HasName
 {
     use Authenticatable;
     use Authorizable;
@@ -71,6 +77,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             'mfa_required' => 'boolean',
             'has_email_authentication' => 'boolean',
             'is_platform_admin' => 'boolean',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
             'created_at' => 'immutable_datetime',
         ];
     }
@@ -123,6 +131,56 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
         return (bool) config('security.staff_mfa_required')
             && ($this->is_platform_admin || $this->hasActiveOrganizationMembership());
+    }
+
+    /** TOTP (B3). Tajna i recovery kodovi nikad ne idu u audit ni log; audit nosi samo cinjenicu promjene. */
+    public function hasAppAuthentication(): bool
+    {
+        return is_string($this->app_authentication_secret) && $this->app_authentication_secret !== '';
+    }
+
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[\SensitiveParameter] ?string $secret): void
+    {
+        $had = $this->hasAppAuthentication();
+        $this->forceFill(['app_authentication_secret' => $secret])->save();
+        if ($had !== $this->hasAppAuthentication()) {
+            $this->auditSecondFactor($secret === null ? 'user.totp_disabled' : 'user.totp_enabled');
+        }
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return (string) $this->email;
+    }
+
+    /** @return list<string>|null heshirani recovery kodovi */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /** @param list<string>|null $codes */
+    public function saveAppAuthenticationRecoveryCodes(#[\SensitiveParameter] ?array $codes): void
+    {
+        $before = $this->app_authentication_recovery_codes;
+        $this->forceFill(['app_authentication_recovery_codes' => $codes])->save();
+        if ($codes !== null && is_array($before) && count($codes) < count($before)) {
+            $this->auditSecondFactor('user.totp_recovery_code_used');
+        } elseif ($codes !== null && $before !== $codes && $this->hasAppAuthentication()) {
+            $this->auditSecondFactor('user.totp_recovery_codes_issued');
+        }
+    }
+
+    private function auditSecondFactor(string $action): void
+    {
+        $logger = app(AuditLogger::class);
+        $logger->record(new AuditEvent(action: $action, resourceType: 'user', resourceId: (string) $this->id, actorUserId: auth()->id() !== null ? (string) auth()->id() : (string) $this->id));
+        $logger->flush();
     }
 
     public function hasEmailAuthentication(): bool

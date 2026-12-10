@@ -35,7 +35,9 @@ use App\Filament\Practice\Resources\VehicleFuelRecords\VehicleFuelRecordResource
 use App\Filament\Practice\Resources\Vehicles\VehicleResource;
 use App\Filament\Practice\Resources\VehicleServiceRecords\VehicleServiceRecordResource;
 use App\Filament\Shared\Pages\Profile;
+use App\Http\Middleware\RequireOwnerTotp;
 use App\Support\Authorization\StaffMfa;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -55,7 +57,11 @@ class PracticePanelProvider extends PanelProvider
             ->login()
             // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
             ->multiFactorAuthentication(
-                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                [
+                    EmailAuthentication::make()->codeExpiryMinutes(10),
+                    // TOTP (B3): QR kod, recovery kodovi, ugradjeno ogranicenje pokusaja.
+                    AppAuthentication::make()->recoverable()->brandName(config()->string('app.name')),
+                ],
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
@@ -65,7 +71,7 @@ class PracticePanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->authMiddleware([Authenticate::class, 'tenant:staff'], isPersistent: true)
+            ->authMiddleware([Authenticate::class, 'tenant:staff', RequireOwnerTotp::class], isPersistent: true)
             ->resources([
                 LocationResource::class,
                 InstructorResource::class,
