@@ -39,4 +39,29 @@ return [
         ],
     ],
     'admin' => 'Administracija platforme',
+    'chips' => ['Termini vožnje', 'Ispiti', 'Probni testovi', 'Napredak'],
+    'for_schools' => [
+        'title' => 'Za autoškole',
+        'body' => 'Upis, instruktori, vozila i raspored termina u jednom radnom prostoru.',
+        'points' => [
+            'Raspored termina vožnje bez preklapanja',
+            'Ispiti i teorijska nastava po kategorijama',
+            'Fakture, uplate i izveštaji na jednom mestu',
+        ],
+    ],
+    'for_learners' => [
+        'title' => 'Za kandidate',
+        'body' => 'Portal na telefonu: termini, ispiti i napredak obuke uvek pri ruci.',
+        'points' => [
+            'Zahtev za termin vožnje i kalendar sa podsetnikom',
+            'Probni testovi sa pregledom rezultata',
+            'Pregled preostalih minuta obuke i obaveštenja',
+        ],
+    ],
+    'steps' => [
+        'enroll' => ['title' => 'Upis', 'body' => 'Kandidat se upisuje u kategoriju i dobija pristup portalu.'],
+        'drive' => ['title' => 'Termini vožnje', 'body' => 'Instruktor, vozilo i termin usklađuju se bez preklapanja.'],
+        'exam' => ['title' => 'Ispit', 'body' => 'Probni testovi i praćenje napredka do polaganja.'],
+    ],
+    'cta_title' => 'Pronađite autoškolu u imeniku',
 ];

@@ -39,4 +39,29 @@ return [
         ],
     ],
     'admin' => 'Upravljanje platforme',
+    'chips' => ['Termini vožnje', 'Izpiti', 'Vadbeni testi', 'Napredek'],
+    'for_schools' => [
+        'title' => 'Za avtošole',
+        'body' => 'Vpis, inštruktorji, vozila in razpored terminov v enem delovnem prostoru.',
+        'points' => [
+            'Razpored terminov vožnje brez prekrivanj',
+            'Izpiti in teoretični pouk po kategorijah',
+            'Računi, plačila in poročila na enem mestu',
+        ],
+    ],
+    'for_learners' => [
+        'title' => 'Za kandidate',
+        'body' => 'Portal v telefonu: termini, izpiti in napredek usposabljanja vedno pri roki.',
+        'points' => [
+            'Zahteva za termin vožnje in koledar z opomnikom',
+            'Vadbeni testi s pregledom rezultatov',
+            'Pregled preostalih minut usposabljanja in obvestil',
+        ],
+    ],
+    'steps' => [
+        'enroll' => ['title' => 'Vpis', 'body' => 'Kandidat se vpiše v kategorijo in dobi dostop do portala.'],
+        'drive' => ['title' => 'Termini vožnje', 'body' => 'Inštruktor, vozilo in termin se uskladijo brez prekrivanj.'],
+        'exam' => ['title' => 'Izpit', 'body' => 'Vadbeni testi in spremljanje napredka do opravljanja.'],
+    ],
+    'cta_title' => 'Poiščite avtošolo v imeniku',
 ];
