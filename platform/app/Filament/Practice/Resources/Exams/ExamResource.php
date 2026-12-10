@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Exams;
 
+use App\Filament\Shared\Support\StatusTone;
 use App\Enums\ExamStatus;
 use App\Enums\ExamType;
 use App\Filament\Practice\Resources\Exams\Pages\ListExams;
@@ -69,7 +70,7 @@ class ExamResource extends PracticeResource
     {
         return static::editable($table)->columns([
             TextColumn::make('exam_type')->label(__('practice.fields.exam_type'))->formatStateUsing(fn (BackedEnum $state): string => __('portal.exam_type.'.$state->value)),
-            TextColumn::make('exam_status')->label(__('practice.fields.exam_status'))->formatStateUsing(fn (BackedEnum $state): string => __('portal.status.'.$state->value)),
+            TextColumn::make('exam_status')->label(__('practice.fields.exam_status'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))->formatStateUsing(fn (BackedEnum $state): string => __('portal.status.'.$state->value)),
             TextColumn::make('scheduled_at')->label(__('practice.fields.scheduled_at'))->dateTime('d.m.Y. H:i'),
         ]);
     }

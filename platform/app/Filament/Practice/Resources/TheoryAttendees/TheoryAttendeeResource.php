@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\TheoryAttendees;
 
+use App\Filament\Shared\Support\StatusTone;
 use App\Filament\Practice\Resources\TheoryAttendees\Pages\ListTheoryAttendees;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
@@ -55,7 +56,7 @@ final class TheoryAttendeeResource extends PracticeResource
                 TextColumn::make('theoryClass.title')->label(__('practice.theory.class')),
                 TextColumn::make('student.full_name')->label(__('practice.fields.student_id'))->weight('semibold'),
                 TextColumn::make('attendance_status')->label(__('practice.fields.attendance_status'))
-                    ->badge()
+                    ->badge()->color(fn (mixed $state): string => StatusTone::color($state))
                     ->formatStateUsing(fn (string $state): string => __('practice.attendance.'.$state)),
             ])
             ->filters([

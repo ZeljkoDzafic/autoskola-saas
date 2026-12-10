@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Instructors;
 
+use App\Filament\Shared\Support\StatusTone;
 use App\Enums\InstructorStatus;
 use App\Filament\Practice\Resources\Instructors\Pages\ListInstructors;
 use App\Filament\Practice\Support\PracticeLang;
@@ -63,7 +64,7 @@ class InstructorResource extends PracticeResource
     {
         return static::editable($table)->columns([
             TextColumn::make('display_name')->label(__('practice.fields.display_name'))->weight('semibold')->description(fn (Instructor $record): ?string => $record->email),
-            TextColumn::make('status')->label(__('practice.fields.status'))->badge()->formatStateUsing(fn (string $state): string => __('practice.status.'.$state)),
+            TextColumn::make('status')->label(__('practice.fields.status'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))->formatStateUsing(fn (string $state): string => __('practice.status.'.$state)),
             TextColumn::make('location.name')->label(__('practice.fields.location_id')),
             TextColumn::make('phone')->label(__('practice.fields.phone')),
             TextColumn::make('license_number')->label(__('practice.fields.license_number')),
