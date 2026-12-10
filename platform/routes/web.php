@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Instructor\MyDay;
+use App\Http\Controllers\Payments\MonriCallback;
 use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
 use App\Http\Controllers\Practice\ExportPassRate;
+use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
@@ -79,6 +81,8 @@ Route::middleware(['auth', 'tenant:staff'])->prefix('instruktor')->name('instruc
     Route::post('/predavanje/{class}', [MyDay::class, 'recordTheory'])->whereUuid('class')->middleware('throttle:60,1')->name('theory.record');
 });
 
+Route::post('/placanje/monri/{organization}/callback', MonriCallback::class)->whereUuid('organization')->middleware('throttle:120,1')->name('payments.monri.callback');
+
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');
 
@@ -103,6 +107,9 @@ Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
 
 Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
+
+Route::get('/practice/izvjestaji/troskovi-vozila.csv', ExportVehicleCosts::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.vehicle-costs');
 
 Route::get('/practice/karton-upisa/{enrollment}', PrintEnrollment::class)
     ->whereUuid('enrollment')->middleware(['auth', 'tenant:staff'])->name('practice.enrollments.print');

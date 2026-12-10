@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
+use App\Domain\Fleet\VehicleAlerts;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\Exam;
 use App\Models\Instructor;
 use App\Models\Lesson;
 use App\Models\TheoryClass;
+use App\Models\Vehicle;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Carbon\CarbonImmutable;
@@ -67,12 +69,17 @@ final class DailyOperations extends Page
         $exams = Gate::allows('viewAny', Exam::class) ? $filter(Exam::query(), 'scheduled_at')
             ->with('student')->orderBy('scheduled_at')->paginate(20, pageName: 'exams')->withQueryString() : null;
 
+        $vehicleAlerts = Gate::allows('viewAny', Vehicle::class)
+            ? Vehicle::query()->where('organization_id', $organization)->where('status', '!=', 'retired')->orderBy('license_plate')->get()
+                ->map(fn (Vehicle $v): array => ['vehicle' => $v, 'alerts' => VehicleAlerts::for($v, $day)])->filter(fn (array $row): bool => $row['alerts'] !== [])->values()
+            : collect();
+
         DB::table('access_audit_logs')->insert([
             'actor_user_id' => auth()->id(), 'acting_organization_id' => $organization,
             'action' => 'practice.day_viewed', 'resource_type' => 'schedule',
             'context' => json_encode(['day' => $day->toDateString(), 'instructor_id' => $instructor], JSON_THROW_ON_ERROR),
         ]);
 
-        return compact('day', 'instructor', 'instructors', 'lessons', 'theory', 'exams');
+        return compact('day', 'instructor', 'instructors', 'lessons', 'theory', 'exams', 'vehicleAlerts');
     }
 }

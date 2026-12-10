@@ -51,6 +51,7 @@ class Vehicle extends Model
         'category', 'status', 'has_dual_controls', 'registration_expiry',
         'last_service_date', 'next_service_date', 'service_cost',
         'fuel_capacity', 'current_fuel', 'fuel_cost',
+        'inspection_expiry', 'insurance_expiry', 'odometer_km', 'last_service_km', 'service_interval_km', 'service_interval_days',
     ];
 
     /** Dana prije isteka registracije kada se prikazuje upozorenje. */
@@ -61,6 +62,12 @@ class Vehicle extends Model
         return [
             'has_dual_controls' => 'boolean',
             'registration_expiry' => 'date',
+            'inspection_expiry' => 'date',
+            'insurance_expiry' => 'date',
+            'odometer_km' => 'integer',
+            'last_service_km' => 'integer',
+            'service_interval_km' => 'integer',
+            'service_interval_days' => 'integer',
             'last_service_date' => 'datetime',
             'next_service_date' => 'datetime',
             'service_cost' => 'decimal:2',

@@ -867,3 +867,62 @@ ALTER TABLE lessons
   ADD COLUMN km_start integer CHECK (km_start >= 0),
   ADD COLUMN km_end integer CHECK (km_end >= 0),
   ADD CONSTRAINT lessons_km_order_check CHECK (km_end IS NULL OR km_start IS NULL OR km_end >= km_start);
+
+-- Sekcija 49: Servis i gorivo po vozilu, rokovi (RLS + FORCE RLS na tri nove tabele, vidi migraciju 049)
+ALTER TABLE vehicles
+  ADD COLUMN inspection_expiry date,
+  ADD COLUMN insurance_expiry date,
+  ADD COLUMN odometer_km integer CHECK (odometer_km >= 0),
+  ADD COLUMN last_service_km integer CHECK (last_service_km >= 0),
+  ADD COLUMN service_interval_km integer CHECK (service_interval_km > 0),
+  ADD COLUMN service_interval_days integer CHECK (service_interval_days > 0);
+CREATE TABLE vehicle_service_records (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  vehicle_id uuid NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  serviced_on date NOT NULL,
+  odometer_km integer CHECK (odometer_km >= 0),
+  description text,
+  cost numeric(12,2) NOT NULL DEFAULT 0 CHECK (cost >= 0),
+  currency char(3) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE vehicle_fuel_records (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  vehicle_id uuid NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  filled_on date NOT NULL,
+  liters numeric(8,2) NOT NULL CHECK (liters > 0),
+  cost numeric(12,2) NOT NULL DEFAULT 0 CHECK (cost >= 0),
+  currency char(3) NOT NULL,
+  odometer_km integer CHECK (odometer_km >= 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE vehicle_alert_notifications (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  vehicle_id uuid NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  alert_type varchar(20) NOT NULL,
+  reference varchar(40) NOT NULL,
+  sent_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, vehicle_id, alert_type, reference)
+);
+
+-- Sekcija 50: Online uplata (namjera placanja; RLS + FORCE RLS, vidi migraciju 050)
+CREATE TABLE payment_intents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  invoice_id uuid NOT NULL REFERENCES invoices(id),
+  student_id uuid NOT NULL REFERENCES students(id),
+  installment_position smallint,
+  provider varchar(20) NOT NULL,
+  order_number varchar(40) NOT NULL,
+  amount numeric(12,2) NOT NULL CHECK (amount > 0),
+  currency char(3) NOT NULL,
+  status varchar(12) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed', 'cancelled')),
+  provider_reference varchar(120),
+  payment_id uuid REFERENCES payments(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz,
+  UNIQUE (provider, order_number)
+);
