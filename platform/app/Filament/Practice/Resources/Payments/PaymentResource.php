@@ -13,7 +13,14 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
+use App\Domain\Payments\PaymentRejected;
+use App\Domain\Payments\RefundFailedException;
+use App\Domain\Payments\RefundService;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Tables\Enums\RecordActionsPosition;
+use Illuminate\Support\Facades\Gate;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -73,6 +80,22 @@ final class PaymentResource extends PracticeResource
                     return Payment::create($data + ['organization_id' => $organizationId]);
                 }),
             ])
+            ->recordActions([
+                EditAction::make()->button(),
+                Action::make('refund')->label(__('payonline.refund.action'))->color('gray')->requiresConfirmation()->modalDescription(__('payonline.refund.confirm'))
+                    ->visible(fn (Payment $record): bool => Gate::allows('update', $record) && app(RefundService::class)->canRefund($record))
+                    ->schema([TextInput::make('reason')->label(__('payonline.refund.reason'))->maxLength(200)])
+                    ->action(function (Payment $record, array $data): void {
+                        try {
+                            app(RefundService::class)->refund($record, auth()->user(), $data['reason'] ?? null);
+                            Notification::make()->success()->title(__('payonline.refund.done'))->send();
+                        } catch (RefundFailedException $e) {
+                            Notification::make()->danger()->title(__('payonline.refund.failed.'.$e->reason))->send();
+                        } catch (PaymentRejected $e) {
+                            Notification::make()->danger()->title(__('payonline.refund.rejected.'.$e->reason))->send();
+                        }
+                    }),
+            ], position: RecordActionsPosition::BeforeColumns)
             ->columns([
                 TextColumn::make('invoice.invoice_number')->label(__('practice.fields.invoice_number'))->weight('semibold'),
                 TextColumn::make('invoice.student.full_name')->label(__('practice.fields.student_id')),

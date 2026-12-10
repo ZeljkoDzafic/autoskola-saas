@@ -936,3 +936,5 @@ CREATE TABLE payment_intents (
 -- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.
 
 -- Sekcija 53: Roditeljski pristup (T-22, vidi migraciju 053). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
+
+-- Sekcija 54: Povrat online uplate (T-27, vidi migraciju 054). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.

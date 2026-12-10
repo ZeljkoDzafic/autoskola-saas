@@ -6,8 +6,11 @@ use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Payments\FakeRefundGateway;
 use App\Domain\Payments\MonriGateway;
+use App\Domain\Payments\MonriRefundGateway;
 use App\Domain\Payments\PaymentGateway;
+use App\Domain\Payments\RefundGateway;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\BookingSetting;
@@ -138,6 +141,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
+        $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
+            ? new FakeRefundGateway
+            : new MonriRefundGateway((array) config('payments.monri', [])));
         $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 

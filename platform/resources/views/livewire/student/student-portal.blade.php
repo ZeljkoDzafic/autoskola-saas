@@ -10,6 +10,7 @@
         <a class="signpost signpost-go" href="{{ route('student.tests.index') }}">{{ __('training.tests') }}</a>
         <a class="signpost signpost-go" href="{{ route('student.booking.index') }}">{{ __('selfbooking.title') }}</a>
         <a class="signpost" href="{{ route('student.lesson-requests.index') }}">{{ __('booking.title') }}</a>
+        <a class="signpost" href="{{ route('student.invoices.index') }}">{{ __('payonline.title') }}</a>
         <a class="signpost" href="{{ route('student.announcements') }}">{{ __('operations.messages') }}</a>
         <a class="signpost" href="{{ route('student.assignments.index') }}">{{ __('assignments.title') }}</a>
     </nav>

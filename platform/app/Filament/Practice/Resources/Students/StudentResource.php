@@ -14,6 +14,8 @@ use App\Domain\Guardians\GuardianAccess;
 use App\Domain\Guardians\GuardianAccessRejected;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -67,6 +69,7 @@ class StudentResource extends PracticeResource
             TextColumn::make('first_name')->label(__('practice.fields.first_name')),
             TextColumn::make('last_name')->label(__('practice.fields.last_name')),
         ])->recordActions([
+            EditAction::make()->button(),
             Action::make('guardianAccess')->label(__('guardian.staff.invite'))->color('gray')
                 ->visible(fn (Student $record): bool => GuardianAccess::isMinor($record) && Gate::allows('update', $record))
                 ->modalDescription(__('guardian.staff.legal'))
@@ -95,7 +98,7 @@ class StudentResource extends PracticeResource
                     $access->revokeAll($record, auth()->user());
                     Notification::make()->success()->title(__('guardian.staff.revoked'))->send();
                 }),
-        ]);
+        ], position: RecordActionsPosition::BeforeColumns);
     }
 
     public static function getPages(): array

@@ -17,6 +17,7 @@ use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Student\Announcements;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
+use App\Http\Controllers\Student\Invoices;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
 use App\Http\Controllers\Student\SelfBooking;
@@ -70,6 +71,12 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->na
     Route::post('/lista-cekanja', [SelfBooking::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
     Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
     Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/racuni')->name('student.invoices.')->group(function (): void {
+    Route::get('/', [Invoices::class, 'index'])->name('index');
+    Route::get('/povratak/{result}', [Invoices::class, 'returned'])->whereIn('result', ['uspjeh', 'otkazano'])->name('return');
+    Route::post('/{invoice}/plati', [Invoices::class, 'pay'])->whereUuid('invoice')->middleware('throttle:10,1')->name('pay');
 });
 
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
