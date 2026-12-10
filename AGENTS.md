@@ -37,6 +37,10 @@ Dvije stvari koje se lako previde pri radu iz root-a:
 4. Tenant A ne može čitati ni mijenjati podatke tenanta B (tenant izolacija).
 5. Kod, identifikatori, nazivi klasa/tabela/kolona su na engleskom; dokumentacija je na bosanskom (latinica).
 
+## Specifikacije
+
+Spec-kit struktura je u `.specify/`; trenutni backlog je `.specify/specs/001-competitive-parity/` (`spec.md`, `plan.md`, `tasks.md`). Nova funkcionalnost se prvo upiše tamo.
+
 ## Obavezan checklist za svaku funkcionalnost
 
 Svaka funkcionalnost mora imati svih šest, prije nego se piše kod:
