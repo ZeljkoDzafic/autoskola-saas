@@ -13,9 +13,11 @@ use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Location;
 use App\Models\Vehicle;
 use BackedEnum;
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -55,6 +57,17 @@ class VehicleResource extends PracticeResource
             static::choice('category', LicenseCategory::cases())->required()->default('B'),
             static::choice('status', VehicleStatus::cases(), 'practice.status')->required()->default('active'),
             DatePicker::make('registration_expiry')->label(__('practice.fields.registration_expiry'))->required(),
+            DatePicker::make('last_service_date')->label(__('practice.fields.last_service_date')),
+            DatePicker::make('next_service_date')->label(__('practice.fields.next_service_date')),
+            TextInput::make('service_cost')->label(__('practice.fields.service_cost'))->numeric()->minValue(0)->default(0)->required(),
+            TextInput::make('fuel_capacity')->label(__('practice.fields.fuel_capacity'))->numeric()->minValue(0)->default(0)->required()
+                ->rule(static fn (Get $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                    if (is_numeric($get('current_fuel')) && is_numeric($value) && (float) $get('current_fuel') > (float) $value) {
+                        $fail(trans('practice.vehicle.fuel_over_capacity'));
+                    }
+                }),
+            TextInput::make('current_fuel')->label(__('practice.fields.current_fuel'))->numeric()->minValue(0)->default(0)->required(),
+            TextInput::make('fuel_cost')->label(__('practice.fields.fuel_cost'))->numeric()->minValue(0)->default(0)->required(),
             Toggle::make('has_dual_controls')->label(__('practice.fields.has_dual_controls'))->default(true),
         ]);
     }
@@ -66,6 +79,13 @@ class VehicleResource extends PracticeResource
             TextColumn::make('make')->label(__('practice.fields.make')),
             TextColumn::make('model')->label(__('practice.fields.model')),
             TextColumn::make('category')->label(__('practice.fields.category')),
+            TextColumn::make('registration_expiry')->label(__('practice.fields.registration_expiry'))->date('d.m.Y.')
+                ->color(static fn (Vehicle $record): ?string => $record->registrationExpired() ? 'danger' : ($record->registrationNeedsAttention() ? 'warning' : null))
+                ->icon(static fn (Vehicle $record): ?Heroicon => $record->registrationNeedsAttention() ? Heroicon::OutlinedExclamationTriangle : null)
+                ->tooltip(static fn (Vehicle $record): ?string => $record->registrationExpired()
+                    ? (string) __('practice.vehicle.registration_expired')
+                    : ($record->registrationNeedsAttention() ? (string) __('practice.vehicle.registration_warning') : null)),
+            TextColumn::make('next_service_date')->label(__('practice.fields.next_service_date'))->date('d.m.Y.')->placeholder('-'),
         ]);
     }
 

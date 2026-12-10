@@ -10,6 +10,17 @@ Pregled javno opisanih funkcija, 8. decembar 2026.
 | Učenje i napredak | Probni testovi, rezultati, evidencija napretka, materijali i saradnja s instruktorima. [Vozač](https://vozac.rs/), [Vozački.online](https://vozacki.online/bs/) | Postoje API i modeli za testove, pitanja i napredak. Potrebni su uređivanje sadržaja i kompletan tok u portalu. |
 | Izvještaji i integracije | Prolaznost, finansijski i instruktorski izvještaji, internetska plaćanja i veza sa sajtom škole. [e-Instruktor](https://www.e-instruktor.com/), [Drive Scout](https://drivescout.com/features/) | Potrebni su izvještaji po periodu, prikladni formati izvoza i integracije ugovorenih pružalaca usluga. |
 
+## Plan i prioriteti (ažurirano 10. 12. 2026)
+
+Detalji su u [specifikaciji 001](../.specify/specs/001-competitive-parity/spec.md), [planu](../.specify/specs/001-competitive-parity/plan.md) i [zadacima](../.specify/specs/001-competitive-parity/tasks.md). Ovo je preporuka za ljudski pregled; podaci o konkurenciji mogu biti zastarjeli.
+
+- **Prepoznate praznine:** online naplata, samozakazivanje po slobodnim terminima (danas zahtjev i odobrenje), službeni obrasci i matična knjiga, SMS/Viber podsjetnici, pogled za instruktora, izvještaj prolaznosti, forma vozila (servis, gorivo, registracija), banka pitanja bez polja izvora/licence.
+- **Mogući diferencijatori:** simulator s licencom uređaja, šest jezika, sigurnosni model (RLS), cjelovit tok polaznika (rate, minute paketa, portal, ICS). Cjenovno sidro konkurencije: 1-49 EUR mjesečno.
+- **P0 (sedmica):** javni tekst bez fiskalizacije, službene matične knjige i samozakazivanja; forma vozila s upozorenjem 30 dana prije isteka registracije.
+- **P1 (30 dana):** samozakazivanje, SMS podsjetnici, instruktorski pogled, izvještaj prolaznosti, servis i gorivo po vozilu, dnevnici i matična knjiga (nakon pravnog odgovora), pilot u 2-3 škole u BiH.
+- **P2 (90 dana):** online naplata, fiskalizacija jedne jurisdikcije, roditeljski pristup, banka pitanja s pravnim osnovom, obrasci za ostale države nakon pravnog pregleda.
+- **Pravno (nepotvrđeno):** BiH pravilnik čl. 29 (matična knjiga), čl. 15-16 (dnevnici), čl. 31/2 (elektronski oblik ima pravnu težinu tek uz odluku nadležnog organa). Za ostale države nema potvrde. Treba advokat.
+
 Redoslijed rada: finansije i raspored, zatim dosje i dokumenti, portal i testovi, izvještaji i integracije. Službeni predlošci i integracije vode se po konkretnom tržištu i nadležnom organu.
 
 ## Uplate i saldo

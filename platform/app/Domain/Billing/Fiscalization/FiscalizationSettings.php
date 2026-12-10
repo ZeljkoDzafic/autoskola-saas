@@ -27,6 +27,18 @@ final readonly class FiscalizationSettings
         private array $raw,
     ) {}
 
+    /** Da li je ijedna jurisdikcija ukljucena; dok nije, UI ne nudi fiskalizaciju. */
+    public static function anyEnabled(): bool
+    {
+        foreach (FiscalJurisdiction::cases() as $jurisdiction) {
+            if (config('fiscalization.jurisdictions.'.$jurisdiction->value.'.enabled') === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @throws FiscalJurisdictionNotConfiguredException
      */

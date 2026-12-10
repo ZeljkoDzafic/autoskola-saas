@@ -43,6 +43,7 @@ x-runtime: &runtime
     SENTRY_LARAVEL_DSN: ${SENTRY_DSN:-}
     SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
     STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-true}
+    DEMO_SEED_ENABLED: ${DEMO_SEED_ENABLED:-false}
   restart: unless-stopped
 
 x-after-migration: &after-migration

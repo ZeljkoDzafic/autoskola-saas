@@ -12,14 +12,20 @@ use Illuminate\Support\Facades\Hash;
 
 final class DemoSeeder extends Seeder
 {
+    public const string DEMO_ORGANIZATION = 'f1200000-0000-4000-8000-000000000001';
+
     public function run(): void
     {
-        if (! app()->isLocal()) {
-            throw new \RuntimeException('Demo data is available only in the local environment.');
+        if (! app()->isLocal() && ! config('security.demo_seed_enabled')) {
+            throw new \RuntimeException('Demo data is available only locally or when DEMO_SEED_ENABLED=true (staging/demo instance).');
+        }
+
+        if (! app()->isLocal() && DB::table('organizations')->where('id', '<>', self::DEMO_ORGANIZATION)->exists()) {
+            throw new \RuntimeException('Refusing to seed demo data: the database contains organizations other than the demo school.');
         }
 
         DB::transaction(function (): void {
-            $organization = 'f1200000-0000-4000-8000-000000000001';
+            $organization = self::DEMO_ORGANIZATION;
             $staff = 'f1200000-0000-4000-8000-000000000003';
             $learner = 'f1200000-0000-4000-8000-000000000004';
             $location = 'f1200000-0000-4000-8000-000000000007';
