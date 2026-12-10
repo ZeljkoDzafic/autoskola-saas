@@ -16,14 +16,17 @@ final class CanonicalHost
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $canonical = (string) config('app.domain');
+        $canonical = config()->string('app.domain');
         $host = strtolower($request->getHost());
-        $legacy = array_map('strtolower', (array) config('app.legacy_hosts', []));
+        $legacy = array_map(static fn (mixed $h): string => strtolower(is_string($h) ? $h : ''), (array) config('app.legacy_hosts', []));
 
         if ($canonical !== '' && $request->isMethodSafe() && ($host === 'www.'.$canonical || in_array($host, $legacy, true))) {
             return redirect()->to('https://'.$canonical.$request->getRequestUri(), 301);
         }
 
-        return $next($request);
+        /** @var Response $response */
+        $response = $next($request);
+
+        return $response;
     }
 }

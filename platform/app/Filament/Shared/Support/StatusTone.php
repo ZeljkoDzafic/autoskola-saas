@@ -15,7 +15,7 @@ final class StatusTone
 {
     public static function color(mixed $state): string
     {
-        $value = $state instanceof BackedEnum ? (string) $state->value : (string) $state;
+        $value = $state instanceof BackedEnum ? (string) $state->value : (is_string($state) ? $state : '');
 
         return match ($value) {
             'completed', 'passed', 'present', 'approved', 'active', 'paid', 'accepted', 'confirmed' => 'success',

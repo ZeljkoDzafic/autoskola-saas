@@ -9,12 +9,12 @@ final class Brand
 {
     public static function name(): string
     {
-        return (string) config('app.name');
+        return config()->string('app.name');
     }
 
     public static function domain(): string
     {
-        return (string) config('app.domain');
+        return config()->string('app.domain');
     }
 
     /** Potpis za e-poštu, npr. "— Vozačka (vozacka.net)". */
