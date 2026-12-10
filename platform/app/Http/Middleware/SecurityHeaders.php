@@ -27,7 +27,10 @@ final class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), payment=(), geolocation=()');
-        $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+        // Stranica preusmjerenja na naplatu (T-27) smije poslati formu samo na tacno jedan eksterni host koji kontroler odredi.
+        $formAction = $request->attributes->get('csp_form_action');
+        $formAction = is_string($formAction) && preg_match('#^https://[A-Za-z0-9.-]+$#', $formAction) === 1 ? ' '.$formAction : '';
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'{$formAction}; object-src 'none'");
 
         if ($request->isSecure() && app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

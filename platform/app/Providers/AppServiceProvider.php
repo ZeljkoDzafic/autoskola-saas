@@ -4,9 +4,13 @@ namespace App\Providers;
 
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Payments\FakeRefundGateway;
 use App\Domain\Payments\MonriGateway;
+use App\Domain\Payments\MonriRefundGateway;
 use App\Domain\Payments\PaymentGateway;
+use App\Domain\Payments\RefundGateway;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\BookingSetting;
@@ -133,12 +137,20 @@ class AppServiceProvider extends ServiceProvider
         PaymentIntent::class,
     ];
 
+    private static function isCancelled(mixed $status): bool
+    {
+        return ($status instanceof \BackedEnum ? $status->value : $status) === 'cancelled';
+    }
+
     public function register(): void
     {
         $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
+        $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
+            ? new FakeRefundGateway
+            : new MonriRefundGateway(config()->array('payments.monri', [])));
         $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 
@@ -170,6 +182,17 @@ class AppServiceProvider extends ServiceProvider
         foreach (self::AUDITED_WRITE_MODELS as $model) {
             $model::observe(ChangeAuditObserver::class);
         }
+
+        // T-26: ogranicenja plana pri dodavanju (fail-closed; vidi EntitlementService).
+        Instructor::creating(fn (Instructor $m) => ($m->status ?? 'active') === 'active' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'instructors') : null);
+        Vehicle::creating(fn (Vehicle $m) => ($m->status ?? 'active') === 'active' ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'vehicles') : null);
+        Enrollment::creating(function (Enrollment $m): void {
+            $plans = app(EntitlementService::class);
+            if (($m->status ?? 'active') === 'active' && ! $plans->studentAlreadyCounted($m->organization_id, $m->student_id)) {
+                $plans->assertCanAdd($m->organization_id, 'students');
+            }
+        });
+        Lesson::creating(fn (Lesson $m) => ! self::isCancelled($m->getAttribute('lesson_status')) ? app(EntitlementService::class)->assertCanAdd($m->organization_id, 'lessons_per_month', $m->starts_at) : null);
 
         Gate::define('viewHorizon', fn (?User $user = null): bool => $user?->is_platform_admin === true);
 

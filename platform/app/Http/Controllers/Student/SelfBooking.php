@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Student;
 
+use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Messaging\ConsentService;
+use App\Domain\Messaging\Linking\LinkCodes;
 use App\Domain\Scheduling\SelfBooking\BookingRejected;
 use App\Domain\Scheduling\SelfBooking\SelfBookingService;
 use App\Domain\Scheduling\SelfBooking\SlotFinder;
@@ -103,6 +105,20 @@ final class SelfBooking
         }
 
         return to_route('student.booking.index', status: 303)->with('status', __('messaging.prefs.saved'));
+    }
+
+    /** Poveznica za vezivanje Telegram/Viber naloga preko bota (T-28); prikazuje se jednom, vrijedi 15 minuta. */
+    public function link(Request $request, ChannelRegistry $channels, LinkCodes $links): RedirectResponse
+    {
+        $data = $request->validate(['channel' => ['required', Rule::in(['telegram', 'viber'])]]);
+        $student = $this->student($request);
+        $channel = is_string($data['channel']) ? $data['channel'] : '';
+        $url = $channels->get($channel)->isUsable() ? $links->deepLink($channel, $links->issue($student, $channel)) : null;
+        if ($url === null) {
+            return back()->withErrors(['address' => __('messaging.prefs.link_unavailable')]);
+        }
+
+        return to_route('student.booking.index', status: 303)->with('link_url', $url)->with('link_channel', $channel);
     }
 
     private function run(callable $work): RedirectResponse

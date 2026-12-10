@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Platform\Resources\Organizations;
 
+use App\Domain\Billing\Plans\PlanCatalog;
 use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
 use App\Filament\Shared\Support\StatusTone;
 use App\Models\Organization;
@@ -18,6 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 
 class OrganizationResource extends Resource
 {
@@ -44,7 +46,7 @@ class OrganizationResource extends Resource
     {
         return $schema->columns(2)->components([
             TextInput::make('city')->label(__('directory.city'))->maxLength(80),
-            TextInput::make('subscription_plan')->label(__('subscription.plan'))->maxLength(100),
+            Select::make('subscription_plan')->label(__('subscription.plan'))->options(fn (): array => collect(app(PlanCatalog::class)->codes())->mapWithKeys(fn (string $c): array => [$c => $c])->all())->in(fn (): array => app(PlanCatalog::class)->codes()),
             Select::make('subscription_status')->label(__('practice.fields.status'))
                 ->options(collect(['unconfigured', 'trial', 'active', 'past_due', 'cancelled'])
                     ->mapWithKeys(fn (string $status): array => [$status => __('subscription.status.'.$status)])->all())
@@ -60,6 +62,16 @@ class OrganizationResource extends Resource
     public static function table(Table $table): Table
     {
         return $table->recordActions([
+            Action::make('verify')->label(fn (Organization $record): string => ($record->verified_at === null ? '' : '✗ ').__('hybrid.verified'))
+                ->requiresConfirmation()->authorize('update')
+                ->action(function (Organization $record): void {
+                    $verified = $record->verified_at === null;
+                    DB::table('organizations')->where('id', $record->id)->update(['verified_at' => $verified ? now() : null]);
+                    DB::table('access_audit_logs')->insert([
+                        'actor_user_id' => auth()->id(), 'acting_organization_id' => $record->id, 'action' => $verified ? 'school.verified' : 'school.unverified',
+                        'resource_type' => 'organization', 'resource_id' => $record->id,
+                    ]);
+                }),
             Action::make('activate')->label(__('onboarding.activate'))->requiresConfirmation()->authorize('update')
                 ->visible(fn (Organization $record): bool => $record->status === 'pending')
                 ->action(fn (Organization $record): bool => $record->update(['status' => 'active'])),

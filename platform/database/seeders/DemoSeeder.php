@@ -39,7 +39,7 @@ final class DemoSeeder extends Seeder
 
             $created = DB::table('organizations')->insertOrIgnore([
                 'id' => $organization, 'legal_name' => 'Vozačka Demo', 'public_name' => 'Vozačka Demo',
-                'country_code' => 'BA', 'status' => 'active',
+                'country_code' => 'BA', 'status' => 'active', 'subscription_plan' => 'business', 'subscription_status' => 'active',
             ]);
 
             DB::table('users')->insertOrIgnore([

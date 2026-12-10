@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Security;
 
+use App\Models\Location;
+use App\Models\Organization;
+use App\Models\Student;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\ProbesRls;
 use Tests\DatabaseTestCase;
 
 /**
- * Svaka tabela s organization_id mora imati RLS i politiku. Tabele nastale poslije migracije 045 moraju imati i FORCE RLS.
- * Legacy tabele ispod su bez FORCE (preporuka za zaseban pregled: promjena utice na vlasnicke konekcije i seedere).
+ * Svaka tabela s organization_id mora imati RLS i politiku. Sve moraju imati i FORCE RLS (T-29, bez liste izuzetaka).
  */
 final class TenantTablesRlsTest extends DatabaseTestCase
 {
-    private const array LEGACY_WITHOUT_FORCE = [
-        'instructors', 'locations', 'students', 'enrollments', 'vehicles', 'exams', 'payments', 'simulators', 'simulator_bookings',
-        'question_banks', 'questions', 'theory_classes', 'theory_class_attendees', 'question_options', 'test_attempts',
-        'test_answers', 'lesson_requests', 'student_progress', 'invoices', 'lessons',
-    ];
+    use ProbesRls;
 
     /** Tabele bez RLS po dizajnu (clanstva se citaju prije tenant konteksta; audit je append-only i ima trigger). */
     private const array NO_RLS_BY_DESIGN = ['organization_memberships'];
@@ -38,11 +37,34 @@ final class TenantTablesRlsTest extends DatabaseTestCase
             }
             if (! $row->rls || (int) $row->policies < 1) {
                 $problems[] = $row->name.': missing RLS or policy';
-            } elseif (! $row->forced && ! in_array($row->name, self::LEGACY_WITHOUT_FORCE, true)) {
+            } elseif (! $row->forced) {
                 $problems[] = $row->name.': missing FORCE ROW LEVEL SECURITY';
             }
         }
 
         $this->assertSame([], $problems);
+    }
+
+    public function test_legacy_tables_are_fail_closed_and_isolated_under_a_restricted_role(): void
+    {
+        $a = Organization::factory()->create();
+        $b = Organization::factory()->create();
+        foreach ([$a, $b] as $org) {
+            $this->selectOrganization($org->id);
+            Location::create(['organization_id' => $org->id, 'name' => 'Centar']);
+            Student::factory()->create(['organization_id' => $org->id]);
+        }
+
+        [$none, $own] = $this->asRestrictedRole(function () use ($a): array {
+            DB::statement("SELECT set_config('autoskola.organization_id', '', true)");
+            $none = [DB::table('students')->count(), DB::table('locations')->count()];
+            DB::statement('SELECT set_config(?, ?, true)', ['autoskola.organization_id', $a->id]);
+            $own = [DB::table('students')->pluck('organization_id')->all(), DB::table('locations')->pluck('organization_id')->all()];
+
+            return [$none, $own];
+        });
+
+        $this->assertSame([0, 0], $none);
+        $this->assertSame([[$a->id], [$a->id]], $own);
     }
 }

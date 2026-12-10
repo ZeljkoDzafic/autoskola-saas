@@ -25,6 +25,7 @@ return [
         'notified' => 'A slot in your window was freed - book it now.',
     ],
     'errors' => [
+        'plan' => 'Self-booking is not included in the school\'s plan.',
         'disabled' => 'Self-booking is not enabled.',
         'enrollment' => 'Enrollment not found or not active.',
         'limit' => 'You reached the limit of active booked lessons.',

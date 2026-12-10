@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /** robots.txt i sitemap.xml za javni dio (kanonski domen iz APP_URL). */
 final class SeoController extends Controller
@@ -22,6 +24,13 @@ final class SeoController extends Controller
     {
         $base = rtrim(config()->string('app.url'), '/');
         $urls = [$base.'/', $base.'/skole', $base.'/student/prijava'];
+        // Imenik: stranica po gradu i profil svake aktivne skole.
+        foreach (app(SchoolDirectory::class)->cities() as $city) {
+            $urls[] = $base.'/autoskole/'.Str::slug($city);
+        }
+        foreach (app(SchoolDirectory::class)->search() as $school) {
+            $urls[] = $base.'/skole/'.$school->id;
+        }
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach ($urls as $url) {
             $xml .= '<url><loc>'.e($url).'</loc></url>';

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $country_code
  * @property string|null $subdivision_code
  * @property string $status
+ * @property CarbonImmutable|null $verified_at
  * @property CarbonImmutable $created_at
  * @property-read Collection<int, OrganizationMembership> $memberships
  * @property-read Collection<int, Location> $locations
@@ -53,7 +54,7 @@ class Organization extends Model
 
     protected function casts(): array
     {
-        return ['created_at' => 'immutable_datetime', 'subscription_amount' => 'decimal:2', 'subscription_period_ends_on' => 'immutable_date'];
+        return ['created_at' => 'immutable_datetime', 'subscription_amount' => 'decimal:2', 'subscription_period_ends_on' => 'immutable_date', 'verified_at' => 'immutable_datetime'];
     }
 
     /** @return HasMany<OrganizationMembership, $this> */

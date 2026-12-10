@@ -2,13 +2,16 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Practice\Pages\ApiKeys;
 use App\Filament\Practice\Pages\DailyOperations;
 use App\Filament\Practice\Pages\EnrollmentRegister;
 use App\Filament\Practice\Pages\PassRates;
 use App\Filament\Practice\Pages\Registers;
+use App\Filament\Practice\Pages\SchoolProfile;
 use App\Filament\Practice\Pages\SchoolReports;
 use App\Filament\Practice\Pages\SchoolSubscription;
 use App\Filament\Practice\Pages\VehicleCosts;
+use App\Filament\Practice\Pages\VehicleWeekBoard;
 use App\Filament\Practice\Pages\WeeklySchedule;
 use App\Filament\Practice\Resources\BookingSettings\BookingSettingResource;
 use App\Filament\Practice\Resources\Enrollments\EnrollmentResource;
@@ -34,7 +37,9 @@ use App\Filament\Practice\Resources\VehicleFuelRecords\VehicleFuelRecordResource
 use App\Filament\Practice\Resources\Vehicles\VehicleResource;
 use App\Filament\Practice\Resources\VehicleServiceRecords\VehicleServiceRecordResource;
 use App\Filament\Shared\Pages\Profile;
+use App\Http\Middleware\RequireOwnerTotp;
 use App\Support\Authorization\StaffMfa;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -54,17 +59,21 @@ class PracticePanelProvider extends PanelProvider
             ->login()
             // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
             ->multiFactorAuthentication(
-                [EmailAuthentication::make()->codeExpiryMinutes(10)],
+                [
+                    EmailAuthentication::make()->codeExpiryMinutes(10),
+                    // TOTP (B3): QR kod, recovery kodovi, ugradjeno ogranicenje pokusaja.
+                    AppAuthentication::make()->recoverable()->brandName(config()->string('app.name')),
+                ],
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->authMiddleware([Authenticate::class, 'tenant:staff'], isPersistent: true)
+            ->authMiddleware([Authenticate::class, 'tenant:staff', RequireOwnerTotp::class], isPersistent: true)
             ->resources([
                 LocationResource::class,
                 InstructorResource::class,

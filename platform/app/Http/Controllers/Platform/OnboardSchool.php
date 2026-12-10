@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Platform;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Platform\Operations;
 use App\Http\Middleware\SetUiLocale;
 use App\Models\Organization;
@@ -35,6 +36,7 @@ final class OnboardSchool
                 'legal_name' => $data['legal_name'], 'public_name' => $data['public_name'],
                 'country_code' => $data['country_code'], 'status' => 'pending',
             ]);
+            app(EntitlementService::class)->startTrial($organization->id);
             $id = (string) Str::uuid();
             $secret = bin2hex(random_bytes(32));
             DB::table('school_owner_invites')->insert([

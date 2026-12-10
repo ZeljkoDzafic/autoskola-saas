@@ -944,3 +944,25 @@ CREATE TABLE school_reviews (
 );
 -- RLS: school_reviews_tenant_isolation (organization_id = autoskola.organization_id) + school_reviews_public_read (SELECT, status = 'published').
 -- Funkcija public_school_stats(): po aktivnoj školi kategorije upisa i broj položenih/palih praktičnih ispita u zadnjih 365 dana.
+
+-- Sekcija 52: FORCE ROW LEVEL SECURITY na starim tabelama (T-29) i politike sa NULLIF (vidi migraciju 052).
+-- Tabele: instructors, locations, students, enrollments, vehicles, exams, payments, simulators, simulator_bookings, question_banks,
+-- questions, theory_classes, theory_class_attendees, question_options, test_attempts, test_answers, lesson_requests, student_progress,
+-- invoices, lessons. Politika: organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid
+
+-- Sekcija 53: Izvor banke pitanja (T-23, vidi migraciju 053): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
+-- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.
+
+-- Sekcija 54: Roditeljski pristup (T-22, vidi migraciju 054). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
+
+-- Sekcija 55: Povrat online uplate (T-27, vidi migraciju 055). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.
+
+-- Sekcija 56: Kodovi za vezivanje Telegram/Viber (T-28, vidi migraciju 056). messaging_link_codes: SHA-256, rok 15 min, jednokratni; RLS + FORCE RLS.
+
+-- Sekcija 57: account_requests (B1, globalna identitetska tabela bez RLS; vidi migraciju 057).
+-- Sekcija 58: marketing_consents (B2; RLS + FORCE RLS; opoziv cuva red; vidi migraciju 058).
+
+-- Sekcija 59: users.app_authentication_secret / app_authentication_recovery_codes (B3, TOTP; vidi migraciju 059).
+-- Sekcija 60: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 060).
+
+-- Sekcija 61: Javni profil skole (vidi migraciju 061): organizations.description, contact_phone, contact_email, opening_hours, verified_at (globalna tabela, bez RLS).

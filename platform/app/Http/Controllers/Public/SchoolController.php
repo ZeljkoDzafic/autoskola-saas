@@ -6,6 +6,7 @@ use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * Javni imenik auto-škola — bez auth/tenant middleware-a. Samo aktivne škole, rangirane po ocjenama polaznika
@@ -37,6 +38,21 @@ final class SchoolController extends Controller
         return response()->json([
             'data' => $schools,
             'meta' => ['count' => $schools->count(), 'sort' => $sort],
+        ]);
+    }
+
+    /** Stranica imenika po gradu (/autoskole/{grad}): kanonski URL za SEO; nepoznat grad je 404. */
+    public function city(Request $request, SchoolDirectory $directory, string $city): Response
+    {
+        $name = collect($directory->cities())->first(fn (string $c): bool => Str::slug($c) === $city);
+        abort_if($name === null, 404);
+        $category = $request->string('category')->trim()->toString();
+        $sort = in_array($request->string('sort')->toString(), SchoolDirectory::SORTS, true) ? $request->string('sort')->toString() : 'rating';
+        $categories = $directory->search()->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all();
+
+        return response()->view('public.schools', [
+            'schools' => $directory->search($name, $category, $sort), 'cities' => $directory->cities(), 'categories' => $categories,
+            'filters' => ['city' => $name, 'category' => $category, 'sort' => $sort],
         ]);
     }
 

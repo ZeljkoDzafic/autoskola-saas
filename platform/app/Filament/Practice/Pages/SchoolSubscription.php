@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\Organization;
 use App\Models\User;
@@ -37,12 +38,12 @@ final class SchoolSubscription extends Page
 
     public static function getNavigationLabel(): string
     {
-        return __('subscription.title');
+        return __('plans.title');
     }
 
     public function getTitle(): string
     {
-        return __('subscription.title');
+        return __('plans.title');
     }
 
     protected function getViewData(): array
@@ -54,6 +55,8 @@ final class SchoolSubscription extends Page
             'action' => 'subscription.viewed', 'resource_type' => 'organization', 'resource_id' => $organization->id,
         ]);
 
-        return ['organization' => $organization];
+        $plans = app(EntitlementService::class);
+
+        return ['organization' => $organization, 'state' => $plans->state($organization->id), 'usage' => $plans->overview($organization->id), 'selfServe' => (bool) config('plans.self_serve_billing')];
     }
 }

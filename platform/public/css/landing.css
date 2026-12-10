@@ -237,3 +237,15 @@ h3 { font-size: 1.4rem; letter-spacing: -.025em; }
 .rating-input legend { margin-bottom: .4rem; font-weight: 600; }
 .rating-input label { display: inline-flex; align-items: center; gap: .3rem; }
 .directory-filters .button { margin: 0; align-self: flex-end; }
+
+/* Hibrid: uski display font traži veće veličine i bez negativnog razmaka slova */
+h1, h2, h3 { letter-spacing: 0; line-height: 1; }
+h1 { font-size: clamp(3rem, 6vw, 4.6rem); }
+h2 { font-size: clamp(2.4rem, 5vw, 4rem); }
+h3 { font-size: 1.7rem; letter-spacing: .005em; }
+.portal-content h1 { font-size: clamp(2.6rem, 6vw, 4rem); }
+.portal-content h2 { font-size: 1.7rem; letter-spacing: .005em; }
+.learner-login h1 { font-size: clamp(2.2rem, 5vw, 3rem); }
+.cta-card h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+.directory-teaser select { min-height: 2.75rem; padding: .6rem .75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
+.directory-teaser label { display: grid; gap: .3rem; font-weight: 600; }

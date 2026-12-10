@@ -32,3 +32,24 @@ Pravac: energično i jasno, "položi iz prve". Ovo je preporuka za pregled vlasn
 - Ćirilični display font za makedonski.
 - Dispečerska tabla za sedmični raspored po vozilima (sada samo dnevna po instruktorima).
 - Vlasnik treba pregledati ikonu i boje prije produkcije; Lighthouse/axe nisu pokrenuti.
+
+## Hibrid: najbolje od oba dizajna (odluka vlasnika, grana `close-code-tasks`)
+Osnova je svijetli amber dizajn iz prve verzije (main). Iz redizajna su vraćeni elementi u svijetlom jeziku; tokeni su u `public/css/brand.css` (svijetla i tamna paleta), fontovi u `public/css/fonts.css`.
+
+| Element | Odakle |
+|---|---|
+| Svijetle površine, amber akcent, zaobljene kartice i dugmad, SEO/OG, javni imenik sa ocjenama, foto auta u hero-u, volan wordmark (`x-brand-logo`) | prvi dizajn (main) |
+| Statusi kao znak + tekst (`x-sign`) | main (restilizovano), oblik krug/trougao/osmougao zadržan |
+| Brzinomjer minuta (`x-gauge`), traka puta (`x-road-progress`), zastavica cilja u portalu | redizajn |
+| Putokaz-navigacija (`.signpost`, ključne radnje u amber `signpost-go`) u portalu | redizajn |
+| Isprekidana linija puta (`.road-line`) kao razdjelnik sekcija | redizajn |
+| Dispečerske trake (dnevna po instruktorima, sedmična po vozilima), vremenska traka dana u `/instruktor` sa crvenom linijom "sada" | redizajn, u svijetlom stilu (`.dispatch*`, `.timeline*`) |
+| Naslovi Barlow Condensed 700/800 + tijelo Public Sans (latin-ext za š, đ, č, ć, ž), self-host OFL | redizajn |
+| Ćirilica za makedonski naslove: Fira Sans Extra Condensed 700/800 (OFL) kroz `unicode-range` na porodici Barlow | redizajn (ova grana) |
+| Tamna tema kao ravnopravna: asfalt `#1a1c20` + signalna žuta `#ffc400`; prati OS (`prefers-color-scheme`), klasu `.dark` ili `data-theme="dark"`; `data-theme="light"` forsira svijetlu | redizajn paleta u main strukturi tokena |
+| Jedna tamna "asfaltna" sekcija na naslovnoj ("Položi iz prve." sa tablom termina) unutar svijetle stranice | redizajn |
+
+Wordmark: zadržan je volan iz maina (jedan, bez miješanja). Novi ekrani (roditeljski pregled, računi, privatnost, plan, API pristup, retention, profil škole) koriste postojeće klase (`feature-card`, `portal-grid`, `button`, `x-sign`, `practice-register-table`).
+
+## Provjera
+Headless Chrome (1280 px svijetlo i tamno za naslovnu, imenik, profil škole, portal, /instruktor; 360 px pokušaj) sačuvano u `scratchpad/shots-vhybrid`. Ograničenja: 360 px snimci iz headless Chromea mogu imati širinu veću od 360 (naslovna je izgledala odsječeno zdesno, treba provjeriti na stvarnom uređaju); Practice stranice (Pregled dana, sedmica po vozilima) snimljene su kao statični HTML pa je sadržaj panela ostao prazan, dakle NISU vizuelno provjerene; Lighthouse/axe nisu pokrenuti.

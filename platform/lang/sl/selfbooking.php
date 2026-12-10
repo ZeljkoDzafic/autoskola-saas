@@ -25,6 +25,7 @@ return [
         'notified' => 'Sprostil se je termin v tvojem oknu - rezerviraj ga.',
     ],
     'errors' => [
+        'plan' => 'Samorezervacija ni vključena v načrt šole.',
         'disabled' => 'Samostojna rezervacija ni vklopljena.',
         'enrollment' => 'Vpis ni najden ali ni aktiven.',
         'limit' => 'Dosegel si omejitev aktivnih terminov.',

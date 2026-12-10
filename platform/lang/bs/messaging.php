@@ -18,6 +18,16 @@ return [
         'active' => 'Aktivno',
         'inactive' => 'Nije aktivno',
         'saved' => 'Postavka je sačuvana.',
+        'link' => 'Poveži preko bota',
+        'link_ready' => 'Poveznica za :channel je spremna (važi 15 minuta):',
+        'link_open' => 'Otvori',
+        'link_unavailable' => 'Povezivanje preko bota trenutno nije dostupno.',
+    ],
+    'bot' => [
+        'linked' => 'Povezano. Podsjetnici će stizati ovdje. Pošaljite /stop za odjavu.',
+        'invalid' => 'Kod nije važeći ili je istekao. Zatražite novu poveznicu u portalu.',
+        'stopped' => 'Odjavljeni ste. Više nećete primati poruke.',
+        'how_to' => 'Za povezivanje otvorite poveznicu iz portala škole.',
     ],
     'channels' => [
         'sms' => 'SMS',

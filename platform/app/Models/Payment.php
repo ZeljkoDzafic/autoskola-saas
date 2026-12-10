@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $organization_id
  * @property string $invoice_id
- * @property string $payment_status
+ * @property PaymentStatus $payment_status
  * @property float $amount
  * @property CarbonImmutable $paid_on
  * @property string|null $reference

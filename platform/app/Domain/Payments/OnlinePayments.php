@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Payments;
 
 use App\Domain\Billing\Installments\InstallmentPlanService;
+use App\Domain\Billing\Plans\EntitlementService;
 use App\Enums\PaymentStatus;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -26,6 +27,7 @@ final class OnlinePayments
         if (! $this->gateway->isUsable()) {
             throw new PaymentsDisabled('Online payments are disabled.');
         }
+        app(EntitlementService::class)->assertFeature($student->organization_id, 'online_payments');
         if ($invoice->student_id !== $student->id || $invoice->organization_id !== $student->organization_id || $invoice->currency === null
             || ! in_array($invoice->invoice_status->value, ['issued', 'overdue'], true)) {
             throw new PaymentRejected('invoice');

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Support;
 
+use App\Domain\Billing\Plans\PlanLimitExceeded;
 use App\Models\Enrollment;
 use App\Support\Tenancy\TenantContext;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Support\Exceptions\Halt;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +34,18 @@ abstract class PracticeResource extends Resource
                     $data['organization_id'] = app(TenantContext::class)->id();
 
                     return $data;
+                })->using(function (array $data, string $model): Model {
+                    try {
+                        /** @var Model $created */
+                        $created = $model::create($data);
+
+                        return $created;
+                    } catch (PlanLimitExceeded $e) {
+                        // T-26: ogranicenje plana je poslovna poruka, ne greska servera.
+                        Notification::make()->danger()->title($e->getMessage())->send();
+
+                        throw new Halt;
+                    }
                 }),
             ])
             ->recordActions([EditAction::make()->button()], position: RecordActionsPosition::BeforeColumns);

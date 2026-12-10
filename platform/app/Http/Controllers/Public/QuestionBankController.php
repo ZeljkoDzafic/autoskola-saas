@@ -17,7 +17,7 @@ final class QuestionBankController extends Controller
         $banks = QuestionBank::query()->where('organization_id', app(TenantContext::class)->id())->where('is_active', true)
             ->orderBy('category')
             ->orderBy('name')
-            ->get(['id', 'name', 'category', 'description']);
+            ->get(['id', 'name', 'category', 'description', 'source_type', 'source_name', 'license_name', 'source_version']);
 
         return response()->json(['data' => $banks]);
     }

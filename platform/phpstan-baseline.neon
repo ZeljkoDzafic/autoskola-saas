@@ -2347,6 +2347,24 @@ parameters:
 			path: app/Models/PaymentIntent.php
 
 		-
+			message: '#^Method App\\Models\\GuardianLink\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GuardianLink\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\GuardianLink\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/GuardianLink.php
+
+		-
+			message: '#^Method App\\Models\\MarketingConsent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\MarketingConsent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\MarketingConsent\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/MarketingConsent.php
+
+		-
+			message: '#^Method App\\Models\\PaymentRefund\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\PaymentRefund\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\PaymentRefund\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/PaymentRefund.php
+
+		-
 			message: '#^Method App\\Models\\Question\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Question\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Question\)\>\.$#'
 			identifier: return.type
 			count: 1

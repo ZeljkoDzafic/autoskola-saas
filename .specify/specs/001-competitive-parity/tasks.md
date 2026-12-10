@@ -22,11 +22,23 @@ Zahtjevi: [spec.md](spec.md). Plan: [plan.md](plan.md). Vlasnik: **K** = kod (AI
 | T-17 | P1 | Pilot u 2-3 škole u BiH | — | Č | Škole rade tok od upisa do ispita | [ ] |
 | T-20 | P2 | Online naplata uz povrat (Monri, Z7) | 10 | K + T | Dupli callback = jedna uplata | [~] gateway, namjera plaćanja, potpisani idempotentan callback, fake test (`MonriTest`), isključeno bez kredencijala. OTVORENO: portalska stranica "Plati online" (forma preusmjerenja), povrat (refund), provjera potpisa prema Monri sandboxu, merchant ugovor (Z7); ~4 d |
 | T-21 | P2 | Fiskalizacija jedne jurisdikcije (Z5) | 15+ | K + T | Ovjera kod servisera | [ ] |
-| T-22 | P2 | Roditeljski pristup | 5 | K | Roditelj vidi napredak maloljetnika | [ ] OTVORENO (nije započeto): read-only pregled napretka i termina uz pristanak, tokeni s istekom, audit; pravno nepotvrđeno (maloljetnici); ~5 d |
-| T-23 | P2 | Banka pitanja: izvor i pravni osnov | 8 | K + T | Polje izvora/licence obavezno | [ ] OTVORENO (nije započeto): polja izvor/licenca/verzija na `question_banks`, UI oznaka izvora, CSV uvoz s validacijom, bez tvrdnje "službena pitanja"; ~4 d koda + pravni osnov (T) |
+| T-22 | P2 | Roditeljski pristup | 5 | K | Roditelj vidi napredak maloljetnika | [~] kod gotov: `guardian_links` (RLS), pristanak, token s istekom (SHA-256), read-only `/roditelj/{token}`, opoziv, prestanak punoljetstvom, audit, `GuardianAccessTest`. OTVORENO: pravni osnov i granica punoljetstva po državi (Z4) |
+| T-23 | P2 | Banka pitanja: izvor i pravni osnov | 8 | K + T | Polje izvora/licence obavezno | [~] kod gotov: polja izvora/licence/verzije (migr. 053), oznaka u portalu, CSV uvoz sve-ili-ništa (`QuestionBankSourceTest`). OTVORENO: pravni osnov za sadržaj pitanja (T) |
 | T-24 | P2 | Obrasci HR/Srbija/SI/MK nakon pravnog pregleda | — | T + K | Pregled po državi | [ ] |
 | T-25 | P2 | Odluka o regionalnim integracijama (npr. Tuzla) | — | Č | Zapisana odluka | [ ] |
-| T-26 | P2 | SaaS planovi, trial i limiti (`EntitlementService`, fail-closed, po uzoru na termini-saas) | 4 | K | Škola bez plana ne dobija plaćene module; trial istječe | [ ] OTVORENO (nije započeto); zavisi od odluke o cijenama (vlasnik) |
-| T-27 | P2 | Portal: stranica za online uplatu računa i rata (Monri forma), pregled računa polaznika | 3 | K | Polaznik plaća fakturu/ratu, dupli callback = jedna uplata | [ ] OTVORENO (nastavak T-20) |
-| T-28 | P2 | Obavijest o oslobođenom terminu i podsjetnici: opt-in stranica u portalu za SMS/Viber/Telegram je dodana na stranicu zakazivanja; webhook za Telegram `/start` i Viber subscriber ID | 2 | K + T | Polaznik se sam prijavljuje preko bota | [ ] OTVORENO (zavisi od Z3) |
-| T-29 | P1 | FORCE ROW LEVEL SECURITY na starim tabelama (instructors, students, lessons, ...) | 1 | K | `TenantTablesRlsTest` bez liste izuzetaka | [ ] OTVORENO (preporuka za zaseban pregled: utiče na vlasničke konekcije i seedere) |
+| T-26 | P2 | SaaS planovi, trial i limiti (`EntitlementService`, fail-closed, po uzoru na termini-saas) | 4 | K | Škola bez plana ne dobija plaćene module; trial istječe | [~] kod gotov: `config/plans.php`, `EntitlementService` (fail-closed na Free), trial 30 dana, limiti, stranica Plan i potrošnja, admin izbor plana, `plans:expire-trials` (`EntitlementTest`). OTVORENO: cijene i pragovi (vlasnik), automatska naplata pretplate (iza `PLANS_SELF_SERVE_BILLING`, nije implementirana) |
+| T-27 | P2 | Portal: stranica za online uplatu računa i rata (Monri forma), pregled računa polaznika | 3 | K | Polaznik plaća fakturu/ratu, dupli callback = jedna uplata | [~] kod gotov: portal `/student/racuni` (pregled, rate, "Plati online"), povrat cijele uplate preko `RefundGateway` (fake + Monri koji baca `not_confirmed`), `payment_refunds` (RLS), ispravljen CSRF izuzetak za callback (`PayOnlineAndRefundTest`). OTVORENO: Monri dokumentacija povrata i sandbox potvrda potpisa (Z7) |
+| T-28 | P2 | Obavijest o oslobođenom terminu i podsjetnici: opt-in stranica u portalu za SMS/Viber/Telegram je dodana na stranicu zakazivanja; webhook za Telegram `/start` i Viber subscriber ID | 2 | K + T | Polaznik se sam prijavljuje preko bota | [~] kod gotov: Telegram `/start` vezivanje i `/stop`, Viber webhook (HMAC potpis, `conversation_started`, STOP), jednokratni kodovi 15 min, iza zastavica (`BotLinkingWebhookTest`). OTVORENO: bot token, Viber nalog i potvrda prema živim servisima (Z3) |
+| T-29 | P1 | FORCE ROW LEVEL SECURITY na starim tabelama (instructors, students, lessons, ...) | 1 | K | `TenantTablesRlsTest` bez liste izuzetaka | [x] migracija 051: FORCE RLS na 20 starih tabela, politike s NULLIF, `TenantTablesRlsTest` bez liste izuzetaka + test pod ograničenom ulogom. Preporuka: provjeriti deploy/seed pod nesuperuser ulogom |
+
+## Dodatno zatvoreno u grani `close-code-tasks` (kod)
+
+| ID | Opis | Status |
+|---|---|---|
+| D-01 | Sedmična dispečerska tabla po vozilima (`/practice/sedmica-vozila`) | [x] `VehicleWeekBoardTest` |
+| D-02 | Ćirilični display font za makedonski | [-] Ne radi se: vlasnik je vratio prvi dizajn bez self-host fontova (PR #9); makedonski koristi sistemski font |
+| B1 | Brisanje i izvoz naloga polaznika (grace period, anonimizacija, javna veza) | [~] kod gotov (`AccountPrivacyTest`); rokovi i obaveza čuvanja nepotvrđeni (Z4) |
+| B2 | Marketinški pristanak; poruke o ispitu samo uz pristanak | [~] kod gotov; tekst pristanka i osnov nepotvrđeni |
+| B3 | TOTP za osoblje, recovery kodovi, politika za vlasnika | [x] kod (`StaffTotpTest`); politika iza `OWNER_TOTP_REQUIRED` |
+| B4 | API ključevi po školi + javna API dokumentacija iz OpenAPI | [x] kod (`ApiKeyTest`) |
+| B5 | Retention pregled i admin stranica (bez brisanja) | [~] kod gotov (`RetentionReportTest`); rokovi su placeholderi (Z4) |

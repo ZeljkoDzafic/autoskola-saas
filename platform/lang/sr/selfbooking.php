@@ -25,6 +25,7 @@ return [
         'notified' => 'Oslobodio se termin u tvom prozoru - zakaži ga odmah.',
     ],
     'errors' => [
+        'plan' => 'Samozakazivanje nije uključeno u plan škole.',
         'disabled' => 'Samozakazivanje nije uključeno.',
         'enrollment' => 'Upis nije pronađen ili nije aktivan.',
         'limit' => 'Dostigao si ograničenje broja aktivnih zakazanih termina.',
