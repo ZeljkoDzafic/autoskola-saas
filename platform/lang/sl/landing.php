@@ -66,4 +66,6 @@ return [
     'cta_title' => 'Poiščite avtošolo v imeniku',
     'board_title' => 'Tabla terminov',
     'road_title' => 'Pot do vozniškega izpita',
+    'steps_eyebrow' => 'Kako poteka usposabljanje',
+    'board_body' => 'Inštruktorji, vozila in kandidati na eni tabli. Prekrivanja niso mogoča, status vsakega termina pa je viden na prvi pogled.',
 ];

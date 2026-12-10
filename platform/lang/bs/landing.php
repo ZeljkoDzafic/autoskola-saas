@@ -66,4 +66,6 @@ return [
     'cta_title' => 'Pronađite autoškolu u imeniku',
     'board_title' => 'Tabla termina',
     'road_title' => 'Put do vozačke dozvole',
+    'steps_eyebrow' => 'Kako izgleda obuka',
+    'board_body' => 'Instruktori, vozila i kandidati na jednoj tabli. Preklapanja se ne mogu desiti, a status svakog termina vidi se na prvi pogled.',
 ];
