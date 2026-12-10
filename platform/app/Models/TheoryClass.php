@@ -40,7 +40,7 @@ final class TheoryClass extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'instructor_id', 'location_id', 'title', 'category', 'starts_at', 'ends_at', 'capacity',
+        'organization_id', 'instructor_id', 'location_id', 'title', 'category', 'starts_at', 'ends_at', 'capacity', 'group_label',
     ];
 
     protected function casts(): array

@@ -830,3 +830,40 @@ CREATE TABLE message_log (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX message_log_dedupe ON message_log (organization_id, dedupe_key) WHERE status = 'sent' AND dedupe_key IS NOT NULL;
+
+-- Sekcija 48: Evidencije po BiH Pravilniku (interno, ne sluzbeni obrazac; RLS + FORCE RLS, vidi migraciju 048)
+CREATE TABLE enrollment_register_entries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  enrollment_id uuid NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE CASCADE,
+  register_number integer NOT NULL CHECK (register_number > 0),
+  father_name varchar(100),
+  birth_place varchar(120),
+  residence_address varchar(200),
+  medical_certificate_number varchar(60),
+  medical_certificate_issuer varchar(160),
+  theory_certificate_date date,
+  theory_certificate_number varchar(60),
+  first_aid_certificate_date date,
+  first_aid_certificate_number varchar(60),
+  driving_certificate_date date,
+  driving_certificate_number varchar(60),
+  remark text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, register_number)
+);
+CREATE TABLE register_settings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL UNIQUE REFERENCES organizations(id),
+  electronic_decision_status varchar(10) NOT NULL DEFAULT 'pending' CHECK (electronic_decision_status IN ('pending', 'approved')),
+  decision_reference varchar(200),
+  decided_on date,
+  class_hour_minutes smallint NOT NULL DEFAULT 45 CHECK (class_hour_minutes BETWEEN 10 AND 120),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE theory_classes ADD COLUMN group_label varchar(60);
+ALTER TABLE lessons
+  ADD COLUMN training_unit varchar(200),
+  ADD COLUMN km_start integer CHECK (km_start >= 0),
+  ADD COLUMN km_end integer CHECK (km_end >= 0),
+  ADD CONSTRAINT lessons_km_order_check CHECK (km_end IS NULL OR km_start IS NULL OR km_end >= km_start);

@@ -9,6 +9,7 @@ use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\BookingSetting;
 use App\Models\Enrollment;
+use App\Models\EnrollmentRegisterEntry;
 use App\Models\Exam;
 use App\Models\Instructor;
 use App\Models\InstructorAvailability;
@@ -26,6 +27,7 @@ use App\Models\PriceItem;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\QuestionOption;
+use App\Models\RegisterSetting;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
@@ -41,6 +43,7 @@ use App\Models\Vehicle;
 use App\Policies\AccessAuditLogPolicy;
 use App\Policies\BookingSettingPolicy;
 use App\Policies\EnrollmentPolicy;
+use App\Policies\EnrollmentRegisterEntryPolicy;
 use App\Policies\ExamPolicy;
 use App\Policies\InstructorAvailabilityPolicy;
 use App\Policies\InstructorPolicy;
@@ -54,6 +57,7 @@ use App\Policies\PaymentPolicy;
 use App\Policies\PriceItemPolicy;
 use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
+use App\Policies\RegisterSettingPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
 use App\Policies\StudentPolicy;
@@ -113,6 +117,8 @@ class AppServiceProvider extends ServiceProvider
         BookingSetting::class,
         InstructorAvailability::class,
         LessonWaitlistEntry::class,
+        EnrollmentRegisterEntry::class,
+        RegisterSetting::class,
     ];
 
     public function register(): void
@@ -182,6 +188,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(StudentProgress::class, StudentProgressPolicy::class);
         Gate::policy(BookingSetting::class, BookingSettingPolicy::class);
         Gate::policy(InstructorAvailability::class, InstructorAvailabilityPolicy::class);
+        Gate::policy(EnrollmentRegisterEntry::class, EnrollmentRegisterEntryPolicy::class);
+        Gate::policy(RegisterSetting::class, RegisterSettingPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)

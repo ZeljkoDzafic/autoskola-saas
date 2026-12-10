@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Practice\Pages\DailyOperations;
 use App\Filament\Practice\Pages\EnrollmentRegister;
+use App\Filament\Practice\Pages\Registers;
 use App\Filament\Practice\Pages\SchoolReports;
 use App\Filament\Practice\Pages\SchoolSubscription;
 use App\Filament\Practice\Pages\WeeklySchedule;
@@ -21,6 +22,8 @@ use App\Filament\Practice\Resources\PriceItems\PriceItemResource;
 use App\Filament\Practice\Resources\QuestionBanks\QuestionBankResource;
 use App\Filament\Practice\Resources\QuestionOptions\QuestionOptionResource;
 use App\Filament\Practice\Resources\Questions\QuestionResource;
+use App\Filament\Practice\Resources\RegisterEntries\RegisterEntryResource;
+use App\Filament\Practice\Resources\RegisterSettings\RegisterSettingResource;
 use App\Filament\Practice\Resources\Students\StudentResource;
 use App\Filament\Practice\Resources\TheoryAttendees\TheoryAttendeeResource;
 use App\Filament\Practice\Resources\TheoryClasses\TheoryClassResource;
@@ -51,7 +54,7 @@ class PracticePanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,
@@ -67,6 +70,8 @@ class PracticePanelProvider extends PanelProvider
                 LessonResource::class,
                 LessonRequestResource::class,
                 BookingSettingResource::class,
+                RegisterEntryResource::class,
+                RegisterSettingResource::class,
                 InstructorAvailabilityResource::class,
                 TheoryClassResource::class,
                 TrainingAssignmentResource::class,

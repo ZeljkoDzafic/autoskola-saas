@@ -20,6 +20,7 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -61,6 +62,9 @@ class LessonResource extends PracticeResource
             DateTimePicker::make('starts_at')->label(__('practice.fields.starts_at'))->required()->seconds(false),
             DateTimePicker::make('ends_at')->label(__('practice.fields.ends_at'))->required()->seconds(false)->after('starts_at'),
             static::choice('attendance_status', ['pending', 'present', 'absent', 'excused'], 'practice.attendance')->required()->default('pending'),
+            TextInput::make('training_unit')->label(__('registers.lesson.training_unit'))->maxLength(200)->columnSpanFull(),
+            TextInput::make('km_start')->label(__('registers.lesson.km_start'))->integer()->minValue(0),
+            TextInput::make('km_end')->label(__('registers.lesson.km_end'))->integer()->minValue(0)->gte('km_start'),
             Textarea::make('notes')->label(__('practice.fields.notes'))->maxLength(4000)->columnSpanFull(),
         ]);
     }

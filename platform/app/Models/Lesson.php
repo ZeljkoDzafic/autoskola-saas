@@ -43,6 +43,7 @@ class Lesson extends Model
         'organization_id', 'enrollment_id', 'instructor_id', 'vehicle_id',
         'lesson_status', 'starts_at', 'ends_at', 'notes',
         'attendance_status', 'booked_via', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'training_unit', 'km_start', 'km_end',
     ];
 
     protected static function booted(): void
