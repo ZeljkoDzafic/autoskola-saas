@@ -927,22 +927,40 @@ CREATE TABLE payment_intents (
   UNIQUE (provider, order_number)
 );
 
--- Sekcija 51: FORCE ROW LEVEL SECURITY na starim tabelama (T-29) i politike sa NULLIF (vidi migraciju 051).
+-- Sekcija 51: Javni imenik sa rangiranjem (grad škole, ocjene polaznika, zbirna statistika; vidi migraciju 051)
+ALTER TABLE organizations ADD COLUMN city varchar(80);
+
+CREATE TABLE school_reviews (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id),
+  user_id uuid NOT NULL REFERENCES users(id),
+  rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  body text CHECK (body IS NULL OR char_length(body) <= 1000),
+  status varchar(10) NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'hidden')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id)
+);
+-- RLS: school_reviews_tenant_isolation (organization_id = autoskola.organization_id) + school_reviews_public_read (SELECT, status = 'published').
+-- Funkcija public_school_stats(): po aktivnoj školi kategorije upisa i broj položenih/palih praktičnih ispita u zadnjih 365 dana.
+
+-- Sekcija 52: FORCE ROW LEVEL SECURITY na starim tabelama (T-29) i politike sa NULLIF (vidi migraciju 052).
 -- Tabele: instructors, locations, students, enrollments, vehicles, exams, payments, simulators, simulator_bookings, question_banks,
 -- questions, theory_classes, theory_class_attendees, question_options, test_attempts, test_answers, lesson_requests, student_progress,
 -- invoices, lessons. Politika: organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid
 
--- Sekcija 52: Izvor banke pitanja (T-23, vidi migraciju 052): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
+-- Sekcija 53: Izvor banke pitanja (T-23, vidi migraciju 053): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
 -- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.
 
--- Sekcija 53: Roditeljski pristup (T-22, vidi migraciju 053). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
+-- Sekcija 54: Roditeljski pristup (T-22, vidi migraciju 054). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
 
--- Sekcija 54: Povrat online uplate (T-27, vidi migraciju 054). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.
+-- Sekcija 55: Povrat online uplate (T-27, vidi migraciju 055). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.
 
--- Sekcija 55: Kodovi za vezivanje Telegram/Viber (T-28, vidi migraciju 055). messaging_link_codes: SHA-256, rok 15 min, jednokratni; RLS + FORCE RLS.
+-- Sekcija 56: Kodovi za vezivanje Telegram/Viber (T-28, vidi migraciju 056). messaging_link_codes: SHA-256, rok 15 min, jednokratni; RLS + FORCE RLS.
 
--- Sekcija 56: account_requests (B1, globalna identitetska tabela bez RLS; vidi migraciju 056).
--- Sekcija 57: marketing_consents (B2; RLS + FORCE RLS; opoziv cuva red; vidi migraciju 057).
+-- Sekcija 57: account_requests (B1, globalna identitetska tabela bez RLS; vidi migraciju 057).
+-- Sekcija 58: marketing_consents (B2; RLS + FORCE RLS; opoziv cuva red; vidi migraciju 058).
 
--- Sekcija 58: users.app_authentication_secret / app_authentication_recovery_codes (B3, TOTP; vidi migraciju 058).
--- Sekcija 59: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 059).
+-- Sekcija 59: users.app_authentication_secret / app_authentication_recovery_codes (B3, TOTP; vidi migraciju 059).
+-- Sekcija 60: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 060).

@@ -3,15 +3,20 @@
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
 ## Zatvaranje kodnih zadataka (grana `feature/close-code-tasks`, nespojeno)
-- T-29: FORCE RLS na 20 starih tabela, politike sa NULLIF (prazna sesijska varijabla daje 0 redova, ne grešku); migracije 051-059.
+- T-29: FORCE RLS na 20 starih tabela, politike sa NULLIF (prazna sesijska varijabla daje 0 redova, ne grešku); migracije 052-060.
 - T-23: izvor, licenca i verzija banke pitanja, oznaka u portalu, CSV uvoz sve-ili-ništa; bez tvrdnje "službena pitanja".
 - T-22: roditeljski pristup maloljetnom polazniku (read-only, token s istekom, pristanak, opoziv, audit); pravno nepotvrđeno.
 - T-26: planovi, trial 30 dana, limiti i funkcije po planu, fail-closed na Free, stranica Plan i potrošnja, `plans:expire-trials`.
 - T-27: portal "Računi i plaćanje", povrat cijele online uplate preko `RefundGateway` (Monri adapter baca `not_confirmed` dok API nije potvrđen); popravljen CSRF izuzetak za Monri callback i CSP `form-action` samo na stranici preusmjerenja.
 - T-28: Telegram `/start` vezivanje i `/stop`, Viber webhook (potpis, opt-in, STOP) iza zastavica.
-- Sedmična tabla po vozilima; ćirilični naslovi za makedonski (Fira Sans Extra Condensed, OFL).
+- Sedmična tabla po vozilima u svijetlom (amber) dizajnu. Makedonski ostaje na sistemskom fontu (ćirilični font nije dodan jer je main odlučio bez self-host fontova).
 - Iz dental-saas: brisanje i izvoz naloga, marketinški pristanak, TOTP, API ključevi + OpenAPI dokumentacija, retention pregled; vidi [PORT-FROM-DENTAL.md](PORT-FROM-DENTAL.md) i [CLOSE-CODE-TASKS.md](CLOSE-CODE-TASKS.md).
 - Poruke o ispitu idu samo uz marketinški pristanak (`PRIVACY_EXAM_MESSAGES_REQUIRE_CONSENT`, podrazumijevano uključeno).
+
+## Vozačka: prvi dizajn vraćen + imenik sa rangiranjem (grana `feature/prvi-dizajn-direktorijum`)
+- Vraćen prvi (svijetli, amber) dizajn javnih stranica, portala i panela uz naziv Vozačka; tamni "putokaz" stil i fontovi uklonjeni, PWA/OG slike ponovo iscrtane u prvom stilu.
+- Javni imenik `/skole` sa rangiranjem: ocjene polaznika (samo polaznici sa odrađenim časom ili ispitom, jedna ocjena po polazniku), Bayesov prosjek za poredak, prolaznost praktičnog ispita (zadnjih 12 mjeseci, od 5 ispita), filteri grad/kategorija, profil škole `/skole/{id}`; JSON `/public/schools` vraća iste brojke.
+- Migracija 051: `organizations.city`, `school_reviews` (RLS + javno čitanje objavljenih), funkcija `public_school_stats()`; moderacija ocjena u platform panelu.
 
 ## Vozačka: preimenovanje i redizajn (grana `feature/vozacka-brand-design`, nespojeno)
 - Proizvod se zove Vozačka (vozacka.net): naslovi, meta/OG, PWA, ICS, e-mail potpis, PDF podnožje, config i demo podaci; pregled u [RENAME-VOZACKA.md](RENAME-VOZACKA.md).

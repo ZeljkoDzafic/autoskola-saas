@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Student;
 
+use App\Domain\Directory\SchoolReviewEligibility;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Lesson;
 use App\Models\Student;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class StudentPortal extends Component
@@ -29,8 +31,13 @@ class StudentPortal extends Component
             ->where('lesson_status', 'scheduled')->where('starts_at', '>=', now())
             ->where('starts_at', '<=', now()->addHours(24))->orderBy('starts_at')->first();
 
+        $review = $student ? DB::table('school_reviews')->where('organization_id', $organizationId)
+            ->where('student_id', $student->id)->first(['rating', 'body']) : null;
+
         return view('livewire.student.student-portal', [
             'student' => $student,
+            'review' => $review,
+            'canReview' => $student !== null && $organizationId !== null && app(SchoolReviewEligibility::class)->canReview($organizationId, $student->id),
             'reminder' => $reminder,
             'packages' => $student ? Enrollment::query()->where('organization_id', $organizationId)
                 ->where('student_id', $student->id)->whereNotNull('training_minutes')

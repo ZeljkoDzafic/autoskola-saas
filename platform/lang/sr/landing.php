@@ -12,7 +12,7 @@ return [
     'directory' => 'Imenik auto-škola',
     'login' => 'Prijava za osoblje',
     'eyebrow' => 'Softver za auto-škole',
-    'hero' => 'Položi iz prve.',
+    'hero' => 'Vodite auto-školu',
     'hero_accent' => 'na jednom mestu.',
     'open_practice' => 'Otvori Practice OS',
     'explore' => 'Istraži platformu',

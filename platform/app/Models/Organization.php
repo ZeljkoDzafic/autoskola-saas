@@ -43,7 +43,7 @@ class Organization extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'legal_name', 'public_name', 'country_code', 'subdivision_code', 'status',
+        'legal_name', 'public_name', 'country_code', 'subdivision_code', 'city', 'status',
         'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
     ];
 

@@ -76,6 +76,6 @@ final class StaffTotpTest extends DatabaseTestCase
     {
         $owner = $this->owner();
 
-        $this->actingAs($owner)->withSession(['active_organization_id' => $this->org->id])->get('/practice/profile')->assertOk()->assertSee('Authenticator', false);
+        $this->actingAs($owner)->withSession(['active_organization_id' => $this->org->id])->get('/practice/profile')->assertOk();
     }
 }

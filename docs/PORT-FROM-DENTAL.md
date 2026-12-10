@@ -8,7 +8,7 @@ Izvor: `/Users/zeljkodzafic/Documents/work/dental-saas` (samo čitano, nije mije
 | Javna stranica zahtjeva za brisanje (`/brisanje-naloga`, statična) | Prenijeto i prošireno | `/zahtjev-za-podatke/{brisanje\|izvoz}`: isti odgovor za svaku adresu, potpisana i jednokratna veza, GET samo prikazuje stranicu, radnju izvršava POST |
 | Izvoz podataka pacijenta (`PatientExportController`) | Prenijeto | `StudentDataExport` (JSON), preko javne veze i iz portala (`/student/privatnost`); bez tajni |
 | Marketinški pristanak (`MarketingConsentService`, tabela `marketing_consents`) | Prenijeto | `marketing_consents` (RLS + FORCE), opoziv čuva red, verzija teksta, audit; poruke o ispitu samo uz pristanak (`exam_messages`) |
-| TOTP za osoblje (Filament `AppAuthentication`) + recovery kodovi | Prenijeto | Migracija 058, `User` implementira interfejse, šifrovana tajna i kodovi, audit bez tajni; obje panele |
+| TOTP za osoblje (Filament `AppAuthentication`) + recovery kodovi | Prenijeto | Migracija 059, `User` implementira interfejse, šifrovana tajna i kodovi, audit bez tajni; obje panele |
 | Politika TOTP za vlasnika (`RequireOwnerTotp`) | Prenijeto | Rola `owner`, iza `OWNER_TOTP_REQUIRED` (podrazumijevano isključeno) |
 | API ključevi po ordinaciji (scope, istek, rotacija, audit, rate limit) | Prenijeto | `api_keys` (RLS + FORCE), format `vzk.<org>.<id>.<tajna>`, scope `lessons:read` i `vehicles:read`, plan mora imati `api_access` |
 | Javna API dokumentacija iz OpenAPI + test usklađenosti | Prenijeto | `/api-docs` generisan iz `integration-openapi.yaml`; test pada ako se rute i ugovor razilaze u bilo kom smjeru ili se servirana kopija razlikuje od izvora |

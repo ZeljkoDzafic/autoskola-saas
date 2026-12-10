@@ -23,6 +23,7 @@ use App\Http\Controllers\Student\Invoices;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\Privacy;
 use App\Http\Controllers\Student\RequestLessons;
+use App\Http\Controllers\Student\SchoolReview as StudentSchoolReview;
 use App\Http\Controllers\Student\SelfBooking;
 use App\Http\Controllers\Webhooks\TelegramWebhook;
 use App\Http\Controllers\Webhooks\ViberWebhook;
@@ -100,6 +101,9 @@ Route::prefix('zahtjev-za-podatke')->name('privacy.')->group(function (): void {
     Route::get('/potvrda/{accountRequest}/{secret}', [AccountRequestController::class, 'confirmPage'])->whereUuid('accountRequest')->middleware(['signed', 'throttle:20,1'])->name('confirm');
     Route::post('/potvrda/{accountRequest}/{secret}', [AccountRequestController::class, 'confirm'])->whereUuid('accountRequest')->middleware(['signed', 'throttle:10,1'])->name('confirm.execute');
 });
+
+Route::post('/student/ocjena', [StudentSchoolReview::class, 'store'])
+    ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.review.store');
 
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
     ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.calendar.issue');
@@ -186,6 +190,9 @@ Route::middleware('auth')->group(function (): void {
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)
     ->name('schools.directory');
+
+Route::get('/skole/{organization}', [SchoolController::class, 'show'])
+    ->whereUuid('organization')->name('schools.show');
 
 Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');
 Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->name('public.api-docs.contract');

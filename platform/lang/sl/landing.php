@@ -12,7 +12,7 @@ return [
     'directory' => 'Imenik avtošol',
     'login' => 'Prijava za osebje',
     'eyebrow' => 'Programska oprema za avtošole',
-    'hero' => 'Opravi v prvem poskusu.',
+    'hero' => 'Vodite avtošolo',
     'hero_accent' => 'na enem mestu.',
     'open_practice' => 'Odpri Practice OS',
     'explore' => 'Razišči platformo',

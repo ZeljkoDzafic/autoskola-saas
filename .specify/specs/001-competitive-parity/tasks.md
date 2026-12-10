@@ -23,7 +23,7 @@ Zahtjevi: [spec.md](spec.md). Plan: [plan.md](plan.md). Vlasnik: **K** = kod (AI
 | T-20 | P2 | Online naplata uz povrat (Monri, Z7) | 10 | K + T | Dupli callback = jedna uplata | [~] gateway, namjera plaćanja, potpisani idempotentan callback, fake test (`MonriTest`), isključeno bez kredencijala. OTVORENO: portalska stranica "Plati online" (forma preusmjerenja), povrat (refund), provjera potpisa prema Monri sandboxu, merchant ugovor (Z7); ~4 d |
 | T-21 | P2 | Fiskalizacija jedne jurisdikcije (Z5) | 15+ | K + T | Ovjera kod servisera | [ ] |
 | T-22 | P2 | Roditeljski pristup | 5 | K | Roditelj vidi napredak maloljetnika | [~] kod gotov: `guardian_links` (RLS), pristanak, token s istekom (SHA-256), read-only `/roditelj/{token}`, opoziv, prestanak punoljetstvom, audit, `GuardianAccessTest`. OTVORENO: pravni osnov i granica punoljetstva po državi (Z4) |
-| T-23 | P2 | Banka pitanja: izvor i pravni osnov | 8 | K + T | Polje izvora/licence obavezno | [~] kod gotov: polja izvora/licence/verzije (migr. 052), oznaka u portalu, CSV uvoz sve-ili-ništa (`QuestionBankSourceTest`). OTVORENO: pravni osnov za sadržaj pitanja (T) |
+| T-23 | P2 | Banka pitanja: izvor i pravni osnov | 8 | K + T | Polje izvora/licence obavezno | [~] kod gotov: polja izvora/licence/verzije (migr. 053), oznaka u portalu, CSV uvoz sve-ili-ništa (`QuestionBankSourceTest`). OTVORENO: pravni osnov za sadržaj pitanja (T) |
 | T-24 | P2 | Obrasci HR/Srbija/SI/MK nakon pravnog pregleda | — | T + K | Pregled po državi | [ ] |
 | T-25 | P2 | Odluka o regionalnim integracijama (npr. Tuzla) | — | Č | Zapisana odluka | [ ] |
 | T-26 | P2 | SaaS planovi, trial i limiti (`EntitlementService`, fail-closed, po uzoru na termini-saas) | 4 | K | Škola bez plana ne dobija plaćene module; trial istječe | [~] kod gotov: `config/plans.php`, `EntitlementService` (fail-closed na Free), trial 30 dana, limiti, stranica Plan i potrošnja, admin izbor plana, `plans:expire-trials` (`EntitlementTest`). OTVORENO: cijene i pragovi (vlasnik), automatska naplata pretplate (iza `PLANS_SELF_SERVE_BILLING`, nije implementirana) |
@@ -36,7 +36,7 @@ Zahtjevi: [spec.md](spec.md). Plan: [plan.md](plan.md). Vlasnik: **K** = kod (AI
 | ID | Opis | Status |
 |---|---|---|
 | D-01 | Sedmična dispečerska tabla po vozilima (`/practice/sedmica-vozila`) | [x] `VehicleWeekBoardTest` |
-| D-02 | Ćirilični naslovi za makedonski (Fira Sans Extra Condensed, OFL, self-host) | [x] `FontsTest`; tijelo teksta ostaje sistemski sans |
+| D-02 | Ćirilični display font za makedonski | [-] Ne radi se: vlasnik je vratio prvi dizajn bez self-host fontova (PR #9); makedonski koristi sistemski font |
 | B1 | Brisanje i izvoz naloga polaznika (grace period, anonimizacija, javna veza) | [~] kod gotov (`AccountPrivacyTest`); rokovi i obaveza čuvanja nepotvrđeni (Z4) |
 | B2 | Marketinški pristanak; poruke o ispitu samo uz pristanak | [~] kod gotov; tekst pristanka i osnov nepotvrđeni |
 | B3 | TOTP za osoblje, recovery kodovi, politika za vlasnika | [x] kod (`StaffTotpTest`); politika iza `OWNER_TOTP_REQUIRED` |
