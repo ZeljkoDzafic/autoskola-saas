@@ -41,15 +41,17 @@ x-runtime: &runtime
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@autoskola.example.com}
     SENTRY_LARAVEL_DSN: ${SENTRY_DSN:-}
     SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.0}
-    STAFF_MFA_REQUIRED: "true"
+    STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-true}
   restart: unless-stopped
 
 x-after-migration: &after-migration
-  migrate:
+  autoskola-migrate:
     condition: service_completed_successfully
 
+# Imena servisa imaju prefiks `autoskola-`: na Coolify serveru sve aplikacije dijele mrezu
+# `coolify`, pa bi genericko ime (`app`, `worker`) moglo odgovoriti iz druge aplikacije.
 services:
-  migrate:
+  autoskola-migrate:
     <<: *runtime
     environment:
       <<: *app-env
@@ -58,7 +60,7 @@ services:
     command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
     restart: "no"
 
-  app:
+  autoskola-app:
     <<: *runtime
     depends_on: *after-migration
     expose: ["80"]
@@ -69,7 +71,7 @@ services:
       retries: 5
       start_period: 20s
 
-  worker:
+  autoskola-worker:
     <<: *runtime
     depends_on: *after-migration
     command: ["php", "artisan", "horizon"]
@@ -80,7 +82,7 @@ services:
       timeout: 5s
       retries: 3
 
-  scheduler:
+  autoskola-scheduler:
     <<: *runtime
     depends_on: *after-migration
     command: ["php", "artisan", "schedule:work"]
