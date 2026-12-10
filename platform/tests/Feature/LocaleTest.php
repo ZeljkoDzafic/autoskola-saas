@@ -37,10 +37,12 @@ final class LocaleTest extends DatabaseTestCase
         }
     }
 
-    public function test_accept_language_picks_best_supported_language(): void
+    public function test_browser_language_never_changes_the_default(): void
     {
-        $this->get('/', ['Accept-Language' => 'de,hr;q=0.8'])->assertSee('<html lang="hr">', false);
-        $this->get('/', ['Accept-Language' => 'mk-MK'])->assertSee('<html lang="mk">', false);
+        // Odluka vlasnika proizvoda 2026-12-10: svi servisi po defaultu na srpskom.
+        foreach (['de,hr;q=0.8', 'mk-MK', 'en-US,en;q=0.9', 'bs'] as $header) {
+            $this->get('/', ['Accept-Language' => $header])->assertSee('<html lang="sr">', false);
+        }
     }
 
     public function test_choosing_serbian_persists_in_session_and_cookie(): void
