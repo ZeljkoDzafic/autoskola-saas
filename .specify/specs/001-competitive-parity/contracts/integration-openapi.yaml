@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: Vozačka integracioni API
+  version: 1.0.0
+  description: Read-only API škole za partnere (kalendari, BI). Ključ po školi, dozvole (scope), istek, rotacija i ograničenje broja zahtjeva. Dostupno u planovima sa funkcijom api_access.
+servers:
+  - url: https://vozacka.net
+tags:
+  - name: integration
+    description: Autentikacija API ključem škole (Authorization Bearer vzk.ORGANIZATION.KEY.SECRET ili zaglavlje X-Api-Key)
+paths:
+  /integration/lessons:
+    get:
+      tags: [integration]
+      summary: Termini vožnje u periodu (bez imena polaznika). Dozvola lessons:read
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Lista termina (najviše 500)
+        '401':
+          description: Nevažeći, istekao ili opozvan ključ (isti odgovor za sve slučajeve)
+        '403':
+          description: Ključ nema dozvolu ili plan škole ne uključuje API
+        '429':
+          description: Prekoračeno ograničenje zahtjeva po ključu
+  /integration/vehicles:
+    get:
+      tags: [integration]
+      summary: Vozila škole. Dozvola vehicles:read
+      responses:
+        '200':
+          description: Lista vozila
+        '401':
+          description: Nevažeći, istekao ili opozvan ključ
+        '403':
+          description: Ključ nema dozvolu ili plan škole ne uključuje API
+        '429':
+          description: Prekoračeno ograničenje zahtjeva po ključu

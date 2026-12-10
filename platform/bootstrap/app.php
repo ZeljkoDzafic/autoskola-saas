@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuditRequest;
+use App\Http\Middleware\AuthenticateApiKey;
 use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\RequireTenant;
 use App\Http\Middleware\ResolveTenant;
@@ -39,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => ResolveTenant::class,
             'tenant.required' => RequireTenant::class,
+            'api.key' => AuthenticateApiKey::class,
             'cache.control' => SetCacheControlHeader::class,
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,

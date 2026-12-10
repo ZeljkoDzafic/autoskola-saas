@@ -943,3 +943,6 @@ CREATE TABLE payment_intents (
 
 -- Sekcija 56: account_requests (B1, globalna identitetska tabela bez RLS; vidi migraciju 056).
 -- Sekcija 57: marketing_consents (B2; RLS + FORCE RLS; opoziv cuva red; vidi migraciju 057).
+
+-- Sekcija 58: users.app_authentication_secret / app_authentication_recovery_codes (B3, TOTP; vidi migraciju 058).
+-- Sekcija 59: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 059).

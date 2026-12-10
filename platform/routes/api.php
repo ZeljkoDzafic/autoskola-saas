@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Integration\ApiKeyService;
+use App\Http\Controllers\Api\IntegrationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Public\ExamController;
 use App\Http\Controllers\Public\ProgressController;
@@ -59,6 +61,12 @@ Route::middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->group(
 
     // Progres.
     Route::get('/public/student/progress', [ProgressController::class, 'show'])->name('public.student.progress');
+});
+
+// Integracioni API skole (B4): autentikacija API kljucem skole, ne Sanctum tokenom ni sesijom. Ugovor: contracts/integration-openapi.yaml.
+Route::middleware('throttle:public')->prefix('integration')->name('integration.')->group(function (): void {
+    Route::get('/lessons', [IntegrationController::class, 'lessons'])->middleware('api.key:'.ApiKeyService::SCOPE_LESSONS)->name('lessons');
+    Route::get('/vehicles', [IntegrationController::class, 'vehicles'])->middleware('api.key:'.ApiKeyService::SCOPE_VEHICLES)->name('vehicles');
 });
 
 // Health check.

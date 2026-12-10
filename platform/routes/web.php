@@ -12,6 +12,7 @@ use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\AccountRequestController;
+use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
@@ -185,6 +186,9 @@ Route::middleware('auth')->group(function (): void {
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)
     ->name('schools.directory');
+
+Route::get('/api-docs', [ApiDocsController::class, 'index'])->name('public.api-docs');
+Route::get('/api-docs/openapi.yaml', [ApiDocsController::class, 'contract'])->name('public.api-docs.contract');
 
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
