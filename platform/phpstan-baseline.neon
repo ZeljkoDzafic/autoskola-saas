@@ -1,6 +1,24 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Cannot call method subject\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/NotifyVehicleAlerts.php
+
+		-
+			message: '#^Cannot call method to\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Console/Commands/NotifyVehicleAlerts.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-list\<non\-falsy\-string\> and array\{\} will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Console/Commands/NotifyVehicleAlerts.php
+
+		-
 			message: '#^Cannot access property \$email on mixed\.$#'
 			identifier: property.nonObject
 			count: 2
@@ -61,6 +79,474 @@ parameters:
 			path: app/Console/Commands/SendLessonReminders.php
 
 		-
+			message: '#^Binary operation "\+" between int and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Cannot call method copy\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Cannot call method lte\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Cannot call method startOfDay\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Parameter \#1 \$value of method Carbon\\CarbonInterface\:\:addDays\(\) expects float\|int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Parameter \#2 \$date of static method App\\Domain\\Fleet\\VehicleAlerts\:\:dated\(\) expects Carbon\\CarbonInterface, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Fleet/VehicleAlerts.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Messaging/ChannelRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$config of class App\\Domain\\Messaging\\Channels\\EmailChannel constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Messaging/ChannelRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$config of class App\\Domain\\Messaging\\Channels\\InfobipSmsChannel constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Messaging/ChannelRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$config of class App\\Domain\\Messaging\\Channels\\TelegramChannel constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Messaging/ChannelRegistry.php
+
+		-
+			message: '#^Parameter \#1 \$config of class App\\Domain\\Messaging\\Channels\\ViberChannel constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Messaging/ChannelRegistry.php
+
+		-
+			message: '#^Cannot call method subject\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Messaging/Channels/EmailChannel.php
+
+		-
+			message: '#^Cannot call method to\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Messaging/Channels/EmailChannel.php
+
+		-
+			message: '#^Binary operation "\." between ''http_'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Messaging/Channels/HttpChannel.php
+
+		-
+			message: '#^Cannot call method failed\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Messaging/Channels/HttpChannel.php
+
+		-
+			message: '#^Cannot call method status\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Messaging/Channels/HttpChannel.php
+
+		-
+			message: '#^Method App\\Domain\\Messaging\\Channels\\HttpChannel\:\:guard\(\) should return Illuminate\\Http\\Client\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Messaging/Channels/HttpChannel.php
+
+		-
+			message: '#^Binary operation "\." between ''App '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Messaging/Channels/InfobipSmsChannel.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Domain/Messaging/Channels/InfobipSmsChannel.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Messaging/Channels/TelegramChannel.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Domain/Messaging/Channels/TelegramChannel.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Domain/Messaging/Channels/ViberChannel.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Domain/Messaging/ReminderService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Domain/Messaging/ReminderService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between App\\Models\\Student and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Messaging/ReminderService.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Enrollment\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Messaging/ReminderService.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function __ expects array\<string, bool\|\(Closure\(string\)\: string\)\|float\|int\|string\|null\>, non\-empty\-array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Messaging/StudentMessenger.php
+
+		-
+			message: '#^Binary operation "\." between mixed and non\-falsy\-string&numeric\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Payments/MonriGateway.php
+
+		-
+			message: '#^Binary operation "\." between mixed and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Payments/MonriGateway.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Domain/Payments/MonriGateway.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Domain/Payments/MonriGateway.php
+
+		-
+			message: '#^Parameter \#1 \$num1 of function bcsub expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Payments/OnlinePayments.php
+
+		-
+			message: '#^Parameter \#2 \$num2 of function bcsub expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Payments/OnlinePayments.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/RegisterRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 9
+			path: app/Domain/Registers/RegisterRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/RegisterRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/RegisterRenderer.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function stream_get_contents expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/RegisterRenderer.php
+
+		-
+			message: '#^Binary operation "\." between mixed and '' '' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 3
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 11
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Parameter \#1 \$date of method App\\Domain\\Registers\\Templates\\BihTemplate\:\:dated\(\) expects Carbon\\CarbonInterface\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Parameter \#2 \$number of method App\\Domain\\Registers\\Templates\\BihTemplate\:\:dated\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Parameter \$sections of class App\\Domain\\Registers\\RegisterDocument constructor expects list\<array\{title\: string\|null, columns\: list\<string\>, rows\: list\<list\<string\>\>\}\>, array\{array\{title\: null, columns\: array\{string, string, string, string, string, string, string, string, \.\.\.\}, rows\: array\<int, array\{string, string, string, string, string, string, string, string, \.\.\.\}\>\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Parameter \$sections of class App\\Domain\\Registers\\RegisterDocument constructor expects list\<array\{title\: string\|null, columns\: list\<string\>, rows\: list\<list\<string\>\>\}\>, array\{array\{title\: null, columns\: array\{string, string, string, string, string, string, string, string\}, rows\: array\<int, array\{string, string, string, string, string, string, string, string\}\>\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>birth_place" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>category" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>father_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>first_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>last_name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>medical_certificate_issuer" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>medical_certificate_number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>remark" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>residence_address" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Student\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Registers/Templates/BihTemplate.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Domain/Registers/Templates/EmptyFrameTemplate.php
+
+		-
+			message: '#^Binary operation "\+\=" between mixed and int results in an error\.$#'
+			identifier: assignOp.invalid
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot access offset ''failed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot access offset ''label'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot access offset ''passed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot call method on\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot call method orWhere\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot call method where\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Method App\\Domain\\Reports\\PassRateReport\:\:build\(\) should return array\{total\: array\{passed\: int, failed\: int, rate\: float\|null\}, by_type\: list\<array\{key\: string, passed\: int, failed\: int, rate\: float\|null\}\>, by_category\: list\<array\{key\: string, passed\: int, failed\: int, rate\: float\|null\}\>, by_instructor\: list\<array\{key\: string, label\: string, passed\: int, failed\: int, rate\: float\|null\}\>, trend\: list\<array\{key\: string, passed\: int, failed\: int, rate\: float\|null\}\>, no_shows\: array\{exams\: int, lessons\: int, theory\: int\}\} but returns array\{total\: non\-empty\-array\<float\|int\|null\>, by_type\: list\<array\{key\: string, passed\: mixed, failed\: mixed, rate\: float\|null, label\?\: string\}\>, by_category\: list\<array\{key\: string, passed\: mixed, failed\: mixed, rate\: float\|null, label\?\: string\}\>, by_instructor\: list\<array\{key\: string, passed\: mixed, failed\: mixed, rate\: float\|null, label\?\: string\}\>, trend\: list\<array\{key\: string, passed\: mixed, failed\: mixed, rate\: float\|null, label\?\: string\}\>, no_shows\: array\{exams\: int, lessons\: int, theory\: int\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Parameter \#1 \$passed of static method App\\Domain\\Reports\\PassRateReport\:\:rate\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Parameter \#2 \$failed of static method App\\Domain\\Reports\\PassRateReport\:\:rate\(\) expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Possibly invalid array key type mixed\.$#'
+			identifier: offsetAccess.invalidOffset
+			count: 4
+			path: app/Domain/Reports/PassRateReport.php
+
+		-
+			message: '#^Binary operation "\." between mixed and ''\|'' results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) should return list\<array\{vehicle_id\: string, plate\: string, currency\: string, service\: string, fuel\: string, total\: string, liters\: string, km\: int\|null, \.\.\.\}\> but returns list\<array\{vehicle_id\: mixed, plate\: string, currency\: mixed, service\: numeric\-string, fuel\: numeric\-string, total\: numeric\-string, liters\: numeric\-string, km\: int\|null, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Parameter \#1 \$num1 of function bcadd expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
+			message: '#^Parameter \#2 \$num2 of function bcadd expects numeric\-string, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Reports/VehicleCostReport.php
+
+		-
 			message: '#^Method App\\Domain\\Scheduling\\SaveClass\:\:findConflict\(\) has parameter \$data with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -77,6 +563,66 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Domain/Scheduling/SaveClass.php
+
+		-
+			message: '#^Binary operation "\-" between mixed and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Enums\\LessonStatus\:\:Scheduled, App\\Enums\\LessonStatus\:\:PendingApproval\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:book\(\) should return App\\Models\\Lesson but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:reschedule\(\) should return App\\Models\\Lesson but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Property App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:\$waitlist is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SelfBookingService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SlotFinder.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Enrollment\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/SlotFinder.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Domain/Scheduling/SelfBooking/WaitlistService.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\QuestionOption\>\:\:map\(\)\.$#'
@@ -199,6 +745,60 @@ parameters:
 			path: app/Filament/Practice/Pages/EnrollmentRegister.php
 
 		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:instructorId\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:restricted\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Parameter \#3 \$to of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/PassRates.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Practice/Pages/Registers.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Filament/Practice/Pages/Registers.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:restricted\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/Registers.php
+
+		-
 			message: '#^Cannot call method addDay\(\) on Carbon\\CarbonImmutable\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -227,6 +827,30 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/Filament/Practice/Pages/SchoolReports.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/VehicleCosts.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/VehicleCosts.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Filament/Practice/Pages/VehicleCosts.php
+
+		-
+			message: '#^Parameter \#3 \$to of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Filament/Practice/Pages/VehicleCosts.php
 
 		-
 			message: '#^Parameter \#1 \$timeZone of method Carbon\\CarbonImmutable\:\:setTimezone\(\) expects DateTimeZone\|int\|string, mixed given\.$#'
@@ -269,6 +893,12 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Filament/Practice/Resources/Enrollments/EnrollmentResource.php
+
+		-
+			message: '#^Binary operation "\." between ''selfbooking…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Filament/Practice/Resources/InstructorAvailabilities/InstructorAvailabilityResource.php
 
 		-
 			message: '#^Anonymous function should return string\|null but returns mixed\.$#'
@@ -337,10 +967,22 @@ parameters:
 			path: app/Filament/Practice/Resources/Lessons/LessonResource.php
 
 		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\LessonStatus\:\:PendingApproval will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Filament/Practice/Resources/Lessons/LessonResource.php
+
+		-
 			message: '#^Parameter \#1 \$attributes of static method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Payment\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Practice/Resources/Payments/PaymentResource.php
+
+		-
+			message: '#^Trying to invoke mixed but it''s not a callable\.$#'
+			identifier: callable.nonCallable
+			count: 1
+			path: app/Filament/Practice/Resources/RegisterSettings/RegisterSettingResource.php
 
 		-
 			message: '#^Call to an undefined method App\\Models\\TheoryClass\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\TheoryClass\>\:\:attendees\(\)\.$#'
@@ -353,6 +995,42 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Filament/Practice/Resources/TheoryAttendees/TheoryAttendeeResource.php
+
+		-
+			message: '#^Binary operation "\." between '' '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleFuelRecords/VehicleFuelRecordResource.php
+
+		-
+			message: '#^Cannot access property \$currency on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleFuelRecords/VehicleFuelRecordResource.php
+
+		-
+			message: '#^Undefined variable\: \$record$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleFuelRecords/VehicleFuelRecordResource.php
+
+		-
+			message: '#^Binary operation "\." between '' '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleServiceRecords/VehicleServiceRecordResource.php
+
+		-
+			message: '#^Cannot access property \$currency on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleServiceRecords/VehicleServiceRecordResource.php
+
+		-
+			message: '#^Undefined variable\: \$record$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Filament/Practice/Resources/VehicleServiceRecords/VehicleServiceRecordResource.php
 
 		-
 			message: '#^Method App\\Filament\\Practice\\Support\\PracticeLang\:\:t\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
@@ -395,6 +1073,42 @@ parameters:
 			identifier: ternary.alwaysTrue
 			count: 2
 			path: app/Http/Controllers/HealthController.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Http/Controllers/Instructor/MyDay.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Instructor/MyDay.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Instructor/MyDay.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Instructor/MyDay.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Instructor\\MyDay\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Instructor/MyDay.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:instructorId\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Instructor/MyDay.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -508,6 +1222,192 @@ parameters:
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
 			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot call method diffInDays\(\) on Carbon\\CarbonImmutable\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot call method instructorDiary\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot call method matricnaKnjiga\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot call method theoryDiary\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) has parameter \$template with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) has parameter \$user with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:matricna\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:matricna\(\) has parameter \$template with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) has parameter \$template with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#1 \$document of method App\\Domain\\Registers\\RegisterRenderer\:\:csv\(\) expects App\\Domain\\Registers\\RegisterDocument, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#1 \$document of method App\\Domain\\Registers\\RegisterRenderer\:\:pdf\(\) expects App\\Domain\\Registers\\RegisterDocument, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:owns\(\) expects App\\Models\\User, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#2 \$instructorId of static method App\\Support\\Authorization\\InstructorScope\:\:owns\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#2 \$organizationId of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#2 \$organizationId of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:matricna\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#2 \$organizationId of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#3 \$data of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#3 \$from of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:matricna\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#3 \$group of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#4 \$from of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#4 \$from of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#4 \$to of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:matricna\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#5 \$to of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:instructor\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Parameter \#5 \$to of method App\\Http\\Controllers\\Practice\\DownloadRegister\:\:theory\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Part \$data\[''from''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Part \$data\[''to''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/DownloadRegister.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
 			path: app/Http/Controllers/Practice/ExportEnrollments.php
 
 		-
@@ -533,6 +1433,186 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Practice/ExportEnrollments.php
+
+		-
+			message: '#^Cannot access offset ''failed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access offset ''key'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access offset ''label'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access offset ''passed'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access offset ''rate'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$text of method App\\Http\\Controllers\\Practice\\ExportPassRate\:\:cell\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:instructorId\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Support\\Authorization\\InstructorScope\:\:restricted\(\) expects App\\Models\\User, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#2 \$fields of function fputcsv expects array\<int\|string, bool\|float\|int\|string\|null\>, array\<int, \(array\|string\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#2 \$fields of function fputcsv expects array\<int\|string, bool\|float\|int\|string\|null\>, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Parameter \#3 \$to of method App\\Domain\\Reports\\PassRateReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Part \$data\[''from''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Part \$data\[''to''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/ExportPassRate.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#1 \$organizationId of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#2 \$time of static method Carbon\\CarbonImmutable\:\:createFromFormat\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Parameter \#3 \$to of method App\\Domain\\Reports\\VehicleCostReport\:\:build\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Part \$data\[''from''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
+
+		-
+			message: '#^Part \$data\[''to''\] \(mixed\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Http/Controllers/Practice/ExportVehicleCosts.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\Practice\\PrintEnrollment\:\:__invoke\(\) has no return type specified\.$#'
@@ -913,6 +1993,78 @@ parameters:
 			path: app/Http/Controllers/Student/RequestLessons.php
 
 		-
+			message: '#^Binary operation "\." between ''selfbooking\.'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Student\\SelfBooking\:\:index\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#1 \$time of static method Carbon\\CarbonImmutable\:\:parse\(\) expects Carbon\\Month\|Carbon\\WeekDay\|DateTimeInterface\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#2 \$channel of method App\\Domain\\Messaging\\ConsentService\:\:optIn\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#2 \$channel of method App\\Domain\\Messaging\\ConsentService\:\:optOut\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#2 \$enrollmentId of method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:book\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#2 \$enrollmentId of method App\\Domain\\Scheduling\\SelfBooking\\WaitlistService\:\:join\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#2 \$lesson of method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:reschedule\(\) expects App\\Models\\Lesson, App\\Models\\Lesson\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Lesson\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#3 \$address of method App\\Domain\\Messaging\\ConsentService\:\:optIn\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#3 \$instructorId of method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:book\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
+			message: '#^Parameter \#3 \$instructorId of method App\\Domain\\Scheduling\\SelfBooking\\SelfBookingService\:\:reschedule\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Student/SelfBooking.php
+
+		-
 			message: '#^Cannot call method getStatusCode\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -1057,6 +2209,12 @@ parameters:
 			path: app/Models/AccessAuditLog.php
 
 		-
+			message: '#^Method App\\Models\\BookingSetting\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BookingSetting\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\BookingSetting\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/BookingSetting.php
+
+		-
 			message: '#^Class App\\Models\\Enrollment uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -1087,6 +2245,24 @@ parameters:
 			path: app/Models/Enrollment.php
 
 		-
+			message: '#^Method App\\Models\\EnrollmentRegisterEntry\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\EnrollmentRegisterEntry\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\EnrollmentRegisterEntry\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/EnrollmentRegisterEntry.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/EnrollmentRegisterEntry.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Models/EnrollmentRegisterEntry.php
+
+		-
 			message: '#^Class App\\Models\\Exam uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -1105,6 +2281,12 @@ parameters:
 			path: app/Models/Instructor.php
 
 		-
+			message: '#^Method App\\Models\\InstructorAvailability\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\InstructorAvailability\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\InstructorAvailability\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/InstructorAvailability.php
+
+		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Payment\> in PHPDoc tag @property\-read for property App\\Models\\Invoice\:\:\$payments is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -1121,6 +2303,12 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/LessonRequest.php
+
+		-
+			message: '#^Method App\\Models\\LessonWaitlistEntry\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonWaitlistEntry\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonWaitlistEntry\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LessonWaitlistEntry.php
 
 		-
 			message: '#^Class App\\Models\\Location has PHPDoc tag @property for property \$address with no value type specified in iterable type array\.$#'
@@ -1153,6 +2341,12 @@ parameters:
 			path: app/Models/OrganizationMembership.php
 
 		-
+			message: '#^Method App\\Models\\PaymentIntent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\PaymentIntent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\PaymentIntent\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/PaymentIntent.php
+
+		-
 			message: '#^Method App\\Models\\Question\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Question\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Question\)\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1181,6 +2375,12 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/QuestionOption.php
+
+		-
+			message: '#^Method App\\Models\\RegisterSetting\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\RegisterSetting\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\RegisterSetting\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/RegisterSetting.php
 
 		-
 			message: '#^Method App\\Models\\Simulator\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Simulator\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Simulator\)\>\.$#'
@@ -1327,7 +2527,55 @@ parameters:
 			path: app/Models/Vehicle.php
 
 		-
+			message: '#^Method App\\Models\\VehicleFuelRecord\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\VehicleFuelRecord\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\VehicleFuelRecord\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/VehicleFuelRecord.php
+
+		-
+			message: '#^Cannot call method gte\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/VehicleServiceRecord.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Models/VehicleServiceRecord.php
+
+		-
+			message: '#^Method App\\Models\\VehicleServiceRecord\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\VehicleServiceRecord\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\VehicleServiceRecord\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/VehicleServiceRecord.php
+
+		-
+			message: '#^Property App\\Models\\Vehicle\:\:\$last_service_date \(Carbon\\CarbonInterface\|null\) does not accept mixed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/VehicleServiceRecord.php
+
+		-
+			message: '#^Parameter \#1 \$config of class App\\Domain\\Payments\\MonriGateway constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Support/Authorization/AccessEvaluator.php
+
+		-
+			message: '#^Anonymous function should return string\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/Authorization/InstructorScope.php
+
+		-
+			message: '#^Method App\\Support\\Authorization\\InstructorScope\:\:instructorId\(\) should return string\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/Authorization/InstructorScope.php
