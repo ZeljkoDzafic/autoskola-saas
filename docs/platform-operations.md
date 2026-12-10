@@ -2,13 +2,13 @@
 
 ## Poređenje
 
-| Referenca | Šta je korisno za AutoŠkolu |
+| Referenca | Šta je korisno za Vozačku |
 |---|---|
-| [4driving](https://4driving.net/services) | Operativni pregled resursa, rasporeda, registracija i održavanja. Kod AutoŠkole sljedeće unapređenje su alarmi za isteke i pregled po lokaciji. |
+| [4driving](https://4driving.net/services) | Operativni pregled resursa, rasporeda, registracija i održavanja. Kod Vozačke sljedeće unapređenje su alarmi za isteke i pregled po lokaciji. |
 | [EKRA Drive App](https://www.ekra.it/en/driving-school-management) | Operativne poruke kod rezervacije, promjene i pred čas. Promocije treba odvojiti od servisnih obavijesti. |
 | [Drive Scout](https://drivescout.com/features/) | Zakazivanje, podsjetnici, administracija osoblja i rad s više lokacija. Naredni korak su izvještaji po instruktoru i lokaciji. |
 | [Firebase Release Monitoring](https://firebase.google.com/docs/release/release-monitoring) | Prikaz stabilnosti po verziji nakon što klijent počne slati događaje. Trenutno postoje samo podaci koje šalje licencni API. |
-| [myDRIVESCHOOL](https://mydriveschool.com/wp-content/uploads/2025/08/MDS_USER_GUIDE_2025.pdf) | Vježbe simulatora, administracija i serverski napredak. Prva integracija AutoŠkole je provjera licence prije pokretanja vježbe. |
+| [myDRIVESCHOOL](https://mydriveschool.com/wp-content/uploads/2025/08/MDS_USER_GUIDE_2025.pdf) | Vježbe simulatora, administracija i serverski napredak. Prva integracija Vozačke je provjera licence prije pokretanja vježbe. |
 
 ## Checklist
 
@@ -30,7 +30,7 @@ Prije pokretanja vježbe klijent šalje `POST /simulator/v1/license/verify`, s k
 
 ## Razlike koje vrijedi pretvoriti u zahtjeve
 
-| Oblast | Dokaz iz ponude | Konkretna praznina u AutoŠkoli |
+| Oblast | Dokaz iz ponude | Konkretna praznina u Vozačkoj |
 |---|---|---|
 | Radni dan škole | [e-Instruktor](https://www.e-instruktor.com/) na istom ekranu prikazuje predstojeće časove, ispite i stanje naplate, uz brze akcije. | Practice ima raspored i izvještaje. Sljedeća cjelina je dnevni pregled za voditelja škole s filtrima lokacije i instruktora, uz brze akcije. |
 | Obračun praktičnih sati | [4driving](https://4driving.net/hr/cesta-pitanja) prikazuje preostale sate paketa i obračunava trajanje potvrđene vožnje. | Nedostaju paketi minuta, pravilo kada se troše i saldo na kartonu upisa. Storno ili promjena trajanja treba ostaviti trag. |

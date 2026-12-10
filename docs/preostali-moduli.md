@@ -1,4 +1,4 @@
-# Dodatni moduli AutoŠkole
+# Dodatni moduli Vozačke
 
 | Funkcionalnost | Scenario i autorizacija | Model podataka i audit | Acceptance i plan migracije |
 |---|---|---|---|

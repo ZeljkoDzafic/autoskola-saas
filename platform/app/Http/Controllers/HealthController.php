@@ -14,7 +14,7 @@ final class HealthController extends Controller
         return response()->json([
             'status' => $db ? 'ok' : 'error',
             'database' => $db ? 'connected' : 'disconnected',
-            'service' => 'autoskola-saas',
+            'service' => 'vozacka',
         ]);
     }
 }
