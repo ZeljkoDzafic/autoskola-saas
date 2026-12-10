@@ -6,6 +6,7 @@ use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
+use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
@@ -99,6 +100,9 @@ Route::get('/practice/izvoz-upisa', ExportEnrollments::class)
 Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
     ->where(['type' => 'matricna|teorija|instruktor', 'format' => 'pdf|csv'])
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.registers.download');
+
+Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
 
 Route::get('/practice/karton-upisa/{enrollment}', PrintEnrollment::class)
     ->whereUuid('enrollment')->middleware(['auth', 'tenant:staff'])->name('practice.enrollments.print');
