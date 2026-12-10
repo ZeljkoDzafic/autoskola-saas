@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,11 @@ class Enrollment extends Model
     protected $fillable = [
         'organization_id', 'student_id', 'category', 'status', 'enrolled_on', 'training_minutes',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new InstructorVisibilityScope('enrollment'));
+    }
 
     protected function casts(): array
     {

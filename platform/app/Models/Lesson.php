@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\LessonStatus;
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -48,6 +49,8 @@ class Lesson extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new InstructorVisibilityScope('column'));
+
         static::saving(function (Lesson $lesson): void {
             if ($lesson->exists && $lesson->isDirty('enrollment_id')) {
                 $lesson->attendance_status = 'pending';

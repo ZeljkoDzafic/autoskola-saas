@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title ?? config('app.name') }} | Autoškola</title>
-    @include('partials.brand-head')
+    @include('partials.brand-head', ['manifest' => $manifest ?? null])
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>

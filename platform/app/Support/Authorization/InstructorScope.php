@@ -22,10 +22,10 @@ final class InstructorScope
             return false;
         }
 
-        return OrganizationMembership::query()->where('organization_id', $orgId)->where('user_id', $user->id)
+        return (bool) app(InstructorScopeCache::class)->remember('restricted:'.$user->id.':'.$orgId, fn (): bool => OrganizationMembership::query()->where('organization_id', $orgId)->where('user_id', $user->id)
             ->where('role', Role::Instructor->value)->exists()
             && ! OrganizationMembership::query()->where('organization_id', $orgId)->where('user_id', $user->id)
-                ->whereIn('role', [Role::SchoolAdmin->value, Role::PlatformAdmin->value, Role::Receptionist->value])->exists();
+                ->whereIn('role', [Role::SchoolAdmin->value, Role::PlatformAdmin->value, Role::Receptionist->value])->exists());
     }
 
     /** Id instruktora vezanog za korisnika u aktivnoj organizaciji (ili null). */
@@ -33,7 +33,8 @@ final class InstructorScope
     {
         $orgId = app(TenantContext::class)->id();
 
-        return Instructor::query()->where('organization_id', $orgId)->where('user_id', $user->id)->value('id');
+        return app(InstructorScopeCache::class)->remember('id:'.$user->id.':'.$orgId, fn (): ?string => Instructor::withoutGlobalScopes()
+            ->where('organization_id', $orgId)->where('user_id', $user->id)->value('id'));
     }
 
     /** Je li korisnik smije raditi s terminima tog instruktora. */

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Instructor\MyDay;
 use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
@@ -70,6 +71,12 @@ Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
     ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.calendar.issue');
 Route::get('/kalendar/{token}.ics', [CalendarFeed::class, 'show'])
     ->where('token', '[A-Za-z0-9.\-]+')->middleware('throttle:30,1')->name('student.calendar.feed');
+
+Route::middleware(['auth', 'tenant:staff'])->prefix('instruktor')->name('instructor.')->group(function (): void {
+    Route::get('/', [MyDay::class, 'index'])->name('day');
+    Route::post('/termin/{lesson}', [MyDay::class, 'recordLesson'])->whereUuid('lesson')->middleware('throttle:60,1')->name('lesson.record');
+    Route::post('/predavanje/{class}', [MyDay::class, 'recordTheory'])->whereUuid('class')->middleware('throttle:60,1')->name('theory.record');
+});
 
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');

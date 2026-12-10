@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,11 @@ final class InstructorAvailability extends Model
 
     /** @var list<string> */
     protected $fillable = ['organization_id', 'instructor_id', 'weekday', 'starts_time', 'ends_time'];
+
+    protected static function booted(): void
+    {
+        self::addGlobalScope(new InstructorVisibilityScope('column'));
+    }
 
     /** @return BelongsTo<Instructor, $this> */
     public function instructor(): BelongsTo
