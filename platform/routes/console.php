@@ -9,4 +9,6 @@ Schedule::command('reminders:send')->everyTenMinutes()->withoutOverlapping(10);
 
 Schedule::command('plans:expire-trials')->dailyAt('02:30')->withoutOverlapping(30);
 
+Schedule::command('accounts:process-erasures')->dailyAt('03:10')->withoutOverlapping(30);
+
 Schedule::command('vehicles:notify-alerts')->dailyAt('07:00')->withoutOverlapping(30);

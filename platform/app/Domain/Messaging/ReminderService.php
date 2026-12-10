@@ -6,6 +6,7 @@ namespace App\Domain\Messaging;
 
 use App\Models\Exam;
 use App\Models\Lesson;
+use App\Models\MarketingConsent;
 use App\Models\Student;
 use App\Models\TheoryClassAttendee;
 use Carbon\CarbonImmutable;
@@ -39,7 +40,7 @@ final class ReminderService
             ->where('scheduled_at', '>', $now)->where('scheduled_at', '<=', $until)->limit(500)->get();
         foreach ($exams as $exam) {
             $student = Student::query()->where('organization_id', $organizationId)->find($exam->student_id);
-            $sent += (int) ($student !== null && $this->messenger->send($student, 'exam_'.$exam->exam_type->value, ['time' => $format($exam->scheduled_at)], 'exam:'.$exam->id.':'.$exam->scheduled_at->timestamp));
+            $sent += (int) ($student !== null && $this->messenger->send($student, 'exam_'.$exam->exam_type->value, ['time' => $format($exam->scheduled_at)], 'exam:'.$exam->id.':'.$exam->scheduled_at->timestamp, true, MarketingConsent::PURPOSE_EXAM_MESSAGES));
         }
 
         $attendees = TheoryClassAttendee::query()->where('organization_id', $organizationId)

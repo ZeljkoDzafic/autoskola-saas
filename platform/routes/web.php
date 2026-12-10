@@ -11,6 +11,7 @@ use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
+use App\Http\Controllers\Public\AccountRequestController;
 use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Webhooks\ViberWebhook;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\Invoices;
+use App\Http\Controllers\Student\Privacy;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
 use App\Http\Controllers\Student\SelfBooking;
@@ -80,6 +82,22 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/racuni')->name('s
     Route::get('/', [Invoices::class, 'index'])->name('index');
     Route::get('/povratak/{result}', [Invoices::class, 'returned'])->whereIn('result', ['uspjeh', 'otkazano'])->name('return');
     Route::post('/{invoice}/plati', [Invoices::class, 'pay'])->whereUuid('invoice')->middleware('throttle:10,1')->name('pay');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/privatnost')->name('student.privacy.')->group(function (): void {
+    Route::get('/', [Privacy::class, 'index'])->name('index');
+    Route::post('/izvoz', [Privacy::class, 'export'])->middleware('throttle:5,1')->name('export');
+    Route::post('/brisanje', [Privacy::class, 'erase'])->middleware('throttle:5,1')->name('erase');
+    Route::post('/brisanje/opozovi', [Privacy::class, 'cancel'])->middleware('throttle:10,1')->name('cancel');
+    Route::post('/pristanak', [Privacy::class, 'consent'])->middleware('throttle:20,1')->name('consent');
+});
+
+// Javni zahtjevi za brisanje/izvoz naloga (B1): isti odgovor za svaku adresu; veza je potpisana i jednokratna; radnju izvrsava tek POST.
+Route::prefix('zahtjev-za-podatke')->name('privacy.')->group(function (): void {
+    Route::get('/{kind}', [AccountRequestController::class, 'form'])->whereIn('kind', ['brisanje', 'izvoz'])->name('request');
+    Route::post('/{kind}', [AccountRequestController::class, 'submit'])->whereIn('kind', ['brisanje', 'izvoz'])->middleware('throttle:5,1')->name('request.submit');
+    Route::get('/potvrda/{accountRequest}/{secret}', [AccountRequestController::class, 'confirmPage'])->whereUuid('accountRequest')->middleware(['signed', 'throttle:20,1'])->name('confirm');
+    Route::post('/potvrda/{accountRequest}/{secret}', [AccountRequestController::class, 'confirm'])->whereUuid('accountRequest')->middleware(['signed', 'throttle:10,1'])->name('confirm.execute');
 });
 
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])

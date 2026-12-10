@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Messaging;
 
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Privacy\MarketingConsentService;
 use App\Http\Middleware\SetUiLocale;
 use App\Models\Organization;
 use App\Models\Student;
@@ -20,9 +21,13 @@ final class StudentMessenger
     public function __construct(private readonly ChannelRegistry $channels, private readonly EntitlementService $plans) {}
 
     /** @param array<string, string> $params @return bool poruka je poslana barem jednim kanalom */
-    public function send(Student $student, string $template, array $params = [], ?string $dedupeKey = null, bool $includeEmail = true): bool
+    public function send(Student $student, string $template, array $params = [], ?string $dedupeKey = null, bool $includeEmail = true, ?string $consentPurpose = null): bool
     {
         $orgId = $student->organization_id;
+        // B2: poruke koje traze marketinski pristanak (npr. o ispitu) ne idu bez aktivnog pristanka, ni jednim kanalom.
+        if ($consentPurpose !== null && (bool) config('privacy.exam_messages_require_consent') && ! app(MarketingConsentService::class)->isActive($student, $consentPurpose)) {
+            return false;
+        }
         if ($dedupeKey !== null && DB::table('message_log')->where('organization_id', $orgId)->where('dedupe_key', $dedupeKey)->where('status', 'sent')->exists()) {
             return false;
         }

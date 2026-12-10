@@ -940,3 +940,6 @@ CREATE TABLE payment_intents (
 -- Sekcija 54: Povrat online uplate (T-27, vidi migraciju 054). payment_refunds: jedan aktivan (pending/succeeded) po uplati; RLS + FORCE RLS.
 
 -- Sekcija 55: Kodovi za vezivanje Telegram/Viber (T-28, vidi migraciju 055). messaging_link_codes: SHA-256, rok 15 min, jednokratni; RLS + FORCE RLS.
+
+-- Sekcija 56: account_requests (B1, globalna identitetska tabela bez RLS; vidi migraciju 056).
+-- Sekcija 57: marketing_consents (B2; RLS + FORCE RLS; opoziv cuva red; vidi migraciju 057).
