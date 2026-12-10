@@ -1,4 +1,4 @@
-# Quickstart za razvoj — AutoSkola SaaS
+# Quickstart za razvoj — Vozačka
 
 Sve komande se pokreću iz root-a repoa (`./platform` je bind-mountan na `/app` u kontejneru).
 

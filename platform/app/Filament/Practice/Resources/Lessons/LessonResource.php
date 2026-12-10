@@ -10,6 +10,7 @@ use App\Filament\Practice\Resources\Lessons\Pages\ListLessons;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Enrollment;
 use App\Models\Instructor;
 use App\Models\Lesson;
@@ -84,7 +85,7 @@ class LessonResource extends PracticeResource
                 TextColumn::make('attendance_status')->label(__('practice.fields.attendance_status'))->badge()->color(fn (string $state): string => match ($state) {
                     'present' => 'success', 'absent' => 'danger', 'excused' => 'warning', default => 'gray'
                 })->formatStateUsing(fn (string $state): string => __('practice.attendance.'.$state)),
-                TextColumn::make('lesson_status')->label(__('practice.fields.lesson_status'))->formatStateUsing(fn (BackedEnum $state): string => __('portal.status.'.$state->value)),
+                TextColumn::make('lesson_status')->label(__('practice.fields.lesson_status'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))->formatStateUsing(fn (BackedEnum $state): string => __('portal.status.'.$state->value)),
                 TextColumn::make('starts_at')->label(__('practice.fields.starts_at'))->dateTime('d.m.Y. H:i'),
                 TextColumn::make('ends_at')->label(__('practice.fields.ends_at'))->dateTime('d.m.Y. H:i'),
             ]);

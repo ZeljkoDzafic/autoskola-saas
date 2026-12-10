@@ -8,6 +8,7 @@ use App\Domain\Scheduling\SaveClass;
 use App\Filament\Practice\Resources\LessonRequests\Pages\ListLessonRequests;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Enrollment;
 use App\Models\Instructor;
 use App\Models\Lesson;
@@ -48,7 +49,7 @@ final class LessonRequestResource extends PracticeResource
             TextColumn::make('enrollment.category')->label(__('practice.fields.category')),
             TextColumn::make('starts_at')->label(__('practice.fields.starts_at'))->dateTime('d.m.Y. H:i'),
             TextColumn::make('ends_at')->label(__('practice.fields.ends_at'))->dateTime('d.m.Y. H:i'),
-            TextColumn::make('status')->label(__('practice.fields.status'))->badge()
+            TextColumn::make('status')->label(__('practice.fields.status'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))
                 ->formatStateUsing(fn (string $state): string => __('booking.status.'.$state)),
         ])->defaultSort('created_at', 'desc')->recordActions([
             Action::make('approve')->label(__('booking.approve'))->button()

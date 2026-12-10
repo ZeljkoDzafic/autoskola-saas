@@ -4,7 +4,7 @@ Status: prijedlog (2026-12-10). Izvor: `PLAN-KONKURENCIJA-2026-12.md` (analiza `
 
 ## Problem
 
-AutoŠkola ima cjelovit tok polaznika (upis, rate, minute paketa, portal, ICS kalendar, probni testovi, simulator s licencom uređaja, šest jezika, RLS izolacija), ali konkurenti (e-Instruktor, Vozač.rs, Autoškola.hr, 4driving, E-Autoškola, Vozački PRO) nude stvari koje nama fale za prodaju prvim školama: online naplatu, samozakazivanje, službene obrasce, podsjetnike, instruktorski pogled i izvještaj prolaznosti. Dodatno, javni tekst ne smije obećavati ono što proizvod ne radi.
+Vozačka ima cjelovit tok polaznika (upis, rate, minute paketa, portal, ICS kalendar, probni testovi, simulator s licencom uređaja, šest jezika, RLS izolacija), ali konkurenti (e-Instruktor, Vozač.rs, Autoškola.hr, 4driving, E-Autoškola, Vozački PRO) nude stvari koje nama fale za prodaju prvim školama: online naplatu, samozakazivanje, službene obrasce, podsjetnike, instruktorski pogled i izvještaj prolaznosti. Dodatno, javni tekst ne smije obećavati ono što proizvod ne radi.
 
 ## Korisnici
 

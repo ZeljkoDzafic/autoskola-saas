@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Platform\Resources\Organizations;
 
 use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Organization;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -70,7 +71,7 @@ class OrganizationResource extends Resource
             TextColumn::make('public_name')->label(__('practice.fields.public_name')),
             TextColumn::make('country_code')->label(__('practice.fields.country_code')),
             TextColumn::make('status')->label(__('practice.fields.status')),
-            TextColumn::make('subscription_status')->label(__('subscription.title'))->badge()
+            TextColumn::make('subscription_status')->label(__('subscription.title'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))
                 ->formatStateUsing(fn (string $state): string => __('subscription.status.'.$state)),
         ]);
     }

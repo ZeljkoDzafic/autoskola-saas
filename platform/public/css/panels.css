@@ -1,47 +1,105 @@
-/* Zajednički Apple-style sloj za Filament panele (practice i platform). Tokeni su u brand.css. */
+/* Zajednički sloj za Filament panele (practice i platform): isti font i oblik kao javni dio. Tokeni su u brand.css. */
 html, .fi-body { font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .fi-body { background: var(--paper); color: var(--ink); }
 
-/* Translucentni sticky header i sidebar */
-.fi-topbar { background-color: color-mix(in srgb, var(--paper) 72%, transparent) !important; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-color: var(--line) !important; box-shadow: none !important; }
-.fi-topbar nav, .fi-topbar > div { background: transparent !important; box-shadow: none !important; }
-.fi-sidebar, .fi-sidebar-header { background-color: var(--surface) !important; border-color: var(--line) !important; }
+/* Zaglavlje: tanka isprekidana linija puta ispod trake */
+.fi-topbar { background-color: var(--paper) !important; border-color: var(--line) !important; box-shadow: none !important; }
+.fi-topbar > nav, .fi-topbar > div { background: transparent !important; box-shadow: none !important; }
+.fi-topbar { position: relative; }
+.fi-topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--road-dash); background-size: 34px 3px; pointer-events: none; }
+
+/* Bočna navigacija: asfalt, aktivna stavka je putokaz u signalnoj žutoj */
+.fi-sidebar, .fi-sidebar-header { background-color: var(--asphalt) !important; border-color: transparent !important; color: #e6e7ea; --ring: transparent; }
+.dark .fi-sidebar, .dark .fi-sidebar-header { background-color: #0c0d0f !important; }
+.fi-sidebar-header { box-shadow: none !important; }
+.fi-sidebar .brand-logo, .fi-sidebar-header .brand-logo { color: #fff; }
+.fi-sidebar-group-label, .fi-sidebar-group-btn { color: #aeb2ba !important; font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: .02em; }
+.fi-sidebar-item-btn { border-radius: 4px 0 0 4px; color: #e6e7ea; transition: background-color var(--t) var(--ease); }
+.fi-sidebar-item-btn:hover { background: var(--asphalt-2); }
+.fi-sidebar-item-btn .fi-sidebar-item-label, .fi-sidebar-item-btn .fi-icon { color: inherit !important; }
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn, .fi-sidebar-item-btn[aria-current="page"], .fi-sidebar-item.fi-active .fi-sidebar-item-btn { background: var(--amber) !important; color: var(--asphalt) !important; clip-path: polygon(0 0, calc(100% - .9rem) 0, 100% 50%, calc(100% - .9rem) 100%, 0 100%); font-weight: 700; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-label, .fi-sidebar-item.fi-active .fi-icon { color: var(--asphalt) !important; }
+.fi-sidebar :focus-visible { outline-color: #ffc400; }
 
 /* Tipografija i hijerarhija */
-.fi-header-heading { font-size: clamp(1.9rem, 3.8vw, 2.75rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.08; }
-.fi-header-subheading { color: var(--ink-2); font-size: 1.02rem; }
+.fi-header-heading { font-family: var(--font-display); font-size: clamp(2.4rem, 4.6vw, 3.6rem); font-weight: 800; line-height: .95; letter-spacing: 0; color: var(--ink); }
+.fi-header-subheading { color: var(--ink-2); font-size: 1rem; }
+.fi-section-header-heading, .fi-wi-stats-overview-stat-value, .fi-ta-header-heading { font-family: var(--font-display); font-weight: 800; letter-spacing: .005em; }
+.fi-section-header-heading { font-size: 1.5rem; line-height: 1.05; }
+.fi-wi-stats-overview-stat-value { font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-main { padding-block: 1.5rem 4rem; }
 
-/* Povrsine: zaobljenja 16-20px, hairline obrub, meka sjena */
-.fi-ta-ctn, .fi-section, .fi-modal-window, .fi-wi-stats-overview-stat, .fi-dropdown-panel { border-radius: var(--radius-lg) !important; border: 1px solid var(--line); box-shadow: var(--shadow-sm) !important; --tw-ring-shadow: 0 0 #0000; --tw-ring-color: transparent; }
-.fi-modal-window { box-shadow: var(--shadow) !important; }
-.fi-ta-cell, .fi-ta-header-cell { padding-block: .9rem; }
+/* Površine: oštriji uglovi i jasan obrub umjesto sjene */
+.fi-ta-ctn, .fi-section, .fi-modal-window, .fi-wi-stats-overview-stat, .fi-dropdown-panel { border-radius: var(--radius) !important; border: 1px solid var(--line-strong); box-shadow: none !important; --tw-ring-shadow: 0 0 #0000; --tw-ring-color: transparent; }
+.fi-modal-window, .fi-dropdown-panel { box-shadow: var(--shadow) !important; }
+.fi-ta-table thead, .fi-ta-header-cell { background: var(--surface-2) !important; }
+.fi-ta-header-cell { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.fi-ta-cell, .fi-ta-header-cell { padding-block: .8rem; }
 .fi-ta-row { transition: background-color var(--t) var(--ease); }
+.fi-ta-row:hover { background: var(--amber-soft); }
+.fi-ta-cell, .fi-ta-row { border-color: var(--line) !important; font-variant-numeric: tabular-nums; }
 .fi-ta-empty-state { padding-block: 3rem; }
 
 /* Kontrole */
-.fi-btn, .fi-input-wrp, .fi-select-input, .fi-badge { transition: background-color var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease), color var(--t) var(--ease); }
-.fi-btn { border-radius: 12px; font-weight: 600; }
-.fi-input-wrp { border-radius: 12px; }
-.fi-ta-actions .fi-btn { border-radius: 9999px; }
-.fi-sidebar-item-btn { border-radius: 12px; transition: background-color var(--t) var(--ease); }
+.fi-btn, .fi-input-wrp, .fi-select-input { transition: background-color var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease), color var(--t) var(--ease); }
+.fi-btn { border-radius: var(--radius-sm); font-weight: 700; }
+.fi-btn.fi-color-primary:not(.fi-outlined), .fi-btn.fi-color.fi-color-primary { background-color: var(--amber) !important; color: var(--asphalt) !important; }
+.fi-btn.fi-color-primary:hover { background-color: var(--amber-hover) !important; }
+.fi-input-wrp { border-radius: var(--radius-sm); }
+.fi-ta-actions .fi-btn { border-radius: var(--radius-sm); }
+
+/* Značke statusa kao saobraćajni znakovi: oblik + simbol + tekst */
+.fi-badge { position: relative; padding-inline-start: .45rem; gap: .35rem; border-radius: 4px; font-weight: 700; }
+.fi-badge::before { content: ""; flex: none; width: 1.15em; height: 1.15em; background-color: currentColor; -webkit-mask: var(--sign-mask) center / contain no-repeat; mask: var(--sign-mask) center / contain no-repeat; }
+.fi-badge { --sign-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='none' stroke='black' stroke-width='3'/%3E%3Cpath d='M7 12h10' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fi-badge.fi-color-success { --sign-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11'/%3E%3Cpath d='M6.8 12.4 10.4 16 17.4 8.4' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fi-badge.fi-color-info, .fi-badge.fi-color-primary { --sign-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11'/%3E%3Cpath d='M6.5 12h10.5M13 7.8 17.2 12 13 16.2' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fi-badge.fi-color-warning { --sign-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.2 22.8 21H1.2Z'/%3E%3Cpath d='M12 9.2v5.2M12 17.4v.1' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fi-badge.fi-color-danger { --sign-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 1.2h8L22.8 8v8L16 22.8H8L1.2 16V8Z'/%3E%3Cpath d='M8.4 8.4l7.2 7.2M15.6 8.4l-7.2 7.2' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
 /* Jasna fokus stanja */
-.fi-body :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.fi-input-wrp:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent); }
+.fi-body :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fi-input-wrp:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent); }
 
 /* Logo u panelu */
 .fi-logo { display: inline-flex; align-items: center; }
 .fi-logo .brand-logo { color: var(--ink); }
 .fi-simple-layout .fi-logo { margin-inline: auto; }
-.fi-simple-main { border-radius: var(--radius-lg) !important; border: 1px solid var(--line); box-shadow: var(--shadow) !important; }
+.fi-simple-main { border-radius: var(--radius) !important; border: 1px solid var(--line-strong); box-shadow: none !important; border-top: 6px solid var(--amber); }
 .fi-simple-layout { background: var(--paper); }
 
-/* Prazna stanja i ucitavanje */
+/* Prazna stanja i učitavanje */
 .fi-empty-state { padding-block: 3rem; }
 .fi-loading-indicator { color: var(--amber-text); }
 
+/* Dispečerska tabla: instruktori u trakama, termini kao blokovi na vremenskoj osi */
+.dispatch { border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.dispatch-scroll { overflow-x: auto; }
+.dispatch-grid { --label: 11rem; min-width: 46rem; }
+.dispatch-row { display: grid; grid-template-columns: var(--label) 1fr; border-top: 1px solid var(--line); }
+.dispatch-row:first-child { border-top: 0; }
+.dispatch-axis { background: var(--surface-2); }
+.dispatch-scale { position: relative; height: 2rem; }
+.dispatch-scale span { position: absolute; top: .45rem; transform: translateX(-50%); color: var(--ink-2); font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dispatch-scale span:first-child { transform: none; }
+.dispatch-who { display: grid; align-content: center; gap: .1rem; padding: .6rem .9rem; border-right: 1px solid var(--line); min-width: 0; }
+.dispatch-who strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+.dispatch-who span { color: var(--ink-2); font-size: .8rem; }
+.dispatch-track { position: relative; min-height: 4.4rem; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--hour-w) - 1px), var(--line) calc(var(--hour-w) - 1px) var(--hour-w)); }
+.dispatch-track::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--road-dash); background-size: 34px 3px; opacity: .35; pointer-events: none; }
+.dispatch-block { position: absolute; top: .4rem; bottom: .4rem; z-index: 1; display: grid; align-content: center; gap: .1rem; min-width: 2.6rem; padding: .2rem .5rem; overflow: hidden; border: 2px solid var(--sign-blue); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .78rem; line-height: 1.2; text-decoration: none; }
+.dispatch-block:hover { background: var(--amber-soft); }
+.dispatch-block strong { font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dispatch-block span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dispatch-block .sign { gap: 0; }
+.dispatch-block .sign-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dispatch-block.is-completed, .dispatch-block.is-passed { border-color: var(--sign-green); }
+.dispatch-block.is-pending_approval, .dispatch-block.is-theory { border-color: var(--amber); background: var(--amber-soft); }
+.dispatch-block.is-cancelled, .dispatch-block.is-no_show, .dispatch-block.is-failed { border-color: var(--sign-red); background: repeating-linear-gradient(135deg, var(--surface) 0 6px, color-mix(in srgb, var(--sign-red) 14%, var(--surface)) 6px 8px); }
+.dispatch-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: .7rem .9rem; border-top: 2px dashed var(--line-strong); list-style: none; }
+.dispatch-empty { padding: 1.2rem; color: var(--ink-2); }
+
 @media (max-width: 420px) {
-    .fi-header-heading { font-size: 1.75rem; }
+    .fi-header-heading { font-size: 2.2rem; }
     .fi-main { padding-inline: 1rem; }
 }

@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('onboarding.choose_school')">
-    <main class="shell portal-content">
+    <main class="shell portal-content" id="main">
         <h1>{{ __('onboarding.choose_school') }}</h1>
         <div class="portal-grid">
             @foreach ($schools as $school)

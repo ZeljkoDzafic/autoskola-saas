@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('booking.title')">
-    <main class="shell portal-content">
+    <main class="shell portal-content" id="main">
         <header class="portal-header"><a href="{{ route('student.portal') }}">{{ __('landing.portal') }}</a></header>
         <h1>{{ __('booking.title') }}</h1>
         @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
@@ -25,7 +25,7 @@
             <section class="feature-card">
                 <h2>{{ __('booking.history') }}</h2>
                 @forelse ($requests as $request)
-                    <p>{{ $request->starts_at->format('d.m.Y. H:i') }} · {{ __('booking.status.'.$request->status) }}</p>
+                    <p class="slot-row"><time datetime="{{ $request->starts_at->toIso8601String() }}">{{ $request->starts_at->format('d.m.Y. H:i') }}</time><x-sign :status="$request->status">{{ __('booking.status.'.$request->status) }}</x-sign></p>
                 @empty
                     <p class="portal-empty">{{ __('portal.empty') }}</p>
                 @endforelse

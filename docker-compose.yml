@@ -2,7 +2,7 @@
 # opisuje cijeli deployment — zato svaki build context i bind mount pokazuje na `./platform`.
 # Sve komande iz AGENTS.md ("docker compose exec app ...") rade nepromijenjeno iz root-a repoa.
 x-app-image: &app-image
-  image: autoskola-saas-local
+  image: vozacka-local
   pull_policy: never
   volumes: ["./platform:/app"]
   depends_on: [postgres, redis]

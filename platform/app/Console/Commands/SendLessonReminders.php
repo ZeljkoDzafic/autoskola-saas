@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Http\Middleware\SetUiLocale;
 use App\Models\Lesson;
 use App\Models\Organization;
+use App\Support\Brand;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Command;
@@ -52,7 +53,7 @@ final class SendLessonReminders extends Command
                         $locale = in_array($user->locale, SetUiLocale::SUPPORTED, true) ? $user->locale : SetUiLocale::DEFAULT;
                         $time = $lesson->starts_at->setTimezone(config('app.timezone'))->format('d.m.Y. H:i T');
                         Mail::raw(
-                            __('booking.mail_body', ['school' => $organization->public_name, 'time' => $time], $locale),
+                            __('booking.mail_body', ['school' => $organization->public_name, 'time' => $time], $locale).Brand::signature(),
                             static fn ($message) => $message->to($user->email)->subject(__('booking.reminder', locale: $locale)),
                         );
 

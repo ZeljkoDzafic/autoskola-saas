@@ -1,17 +1,19 @@
 {
   "id": "/student",
-  "name": "Autoškola portal polaznika",
-  "short_name": "Autoškola",
+  "name": "Vozačka portal polaznika",
+  "short_name": "Vozačka",
   "description": "Termini vožnje, ispiti, probni testovi i napredak obuke.",
   "lang": "sr",
   "start_url": "/student",
   "scope": "/student",
   "display": "standalone",
-  "background_color": "#fafaf9",
-  "theme_color": "#1c1917",
+  "background_color": "#f4f4f1",
+  "theme_color": "#1a1c20",
   "icons": [
-    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
     { "name": "Probni testovi", "url": "/student/testovi" },

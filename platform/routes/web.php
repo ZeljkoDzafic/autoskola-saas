@@ -12,6 +12,7 @@ use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
+use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Student\Announcements;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
@@ -148,6 +149,9 @@ Route::middleware('auth')->group(function (): void {
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)
     ->name('schools.directory');
+
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 // Health.
 Route::get('/up', [HealthController::class, 'check'])->name('up');

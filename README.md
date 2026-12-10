@@ -1,6 +1,6 @@
-# AutoSkola SaaS
+# Vozačka
 
-Regionalna, multi-tenant platforma za upravljanje autoskom. Radni naziv projekta je **AutoSkola**.
+Regionalna, multi-tenant platforma za upravljanje autoškolom. Proizvod se zove **Vozačka** (vozacka.net); ime repozitorija i interni identifikatori ostaju `autoskola-saas`.
 
 Platforma spaja:
 - evidenciju polaznika, instruktora, vozila i kategorija vozačke dozvole;
@@ -44,7 +44,7 @@ sh scripts/local-up.sh
 
 Skripta priprema `platform/.env`, instalira zavisnosti iz `composer.lock`, generiše ključ ako nedostaje i izvršava migracije. Ponovni start koristi postojeći ključ i podatke iz PostgreSQL volumena. Ako su portovi PostgreSQL-a ili Redisa zauzeti, podesi `HOST_POSTGRES_PORT` i `HOST_REDIS_PORT` u root `.env` prema [.env.example](.env.example). Servisi međusobno i dalje koriste portove 5432 i 6379.
 
-- [AutoŠkola](http://localhost:8092/)
+- [Vozačka](http://localhost:8092/)
 - [Prijava polaznika](http://localhost:8092/student/prijava)
 - [Platform panel](http://localhost:8092/platform/login) i [Practice panel](http://localhost:8092/practice/login)
 - [Mailpit](http://localhost:8027/)
@@ -71,11 +71,11 @@ docker compose exec app php artisan db:seed --class=DemoSeeder --no-interaction
 
 | Uloga | E-mail | Prijava |
 |---|---|---|
-| Administrator platforme | `admin@autoskola.test` | [Platform panel](http://localhost:8092/platform/login) |
-| Osoblje autoškole | `osoblje@autoskola.test` | [Practice OS](http://localhost:8092/practice/login) |
-| Polaznik | `polaznik@autoskola.test` | [Portal polaznika](http://localhost:8092/student/prijava) |
+| Administrator platforme | `admin@vozacka.test` | [Platform panel](http://localhost:8092/platform/login) |
+| Osoblje autoškole | `osoblje@vozacka.test` | [Practice OS](http://localhost:8092/practice/login) |
+| Polaznik | `polaznik@vozacka.test` | [Portal polaznika](http://localhost:8092/student/prijava) |
 
-Sva tri računa koriste lozinku `AutoSkola-Demo-2026!`. Seeder radi samo u Laravel okruženju `local`. Za promjenu uloge odjavi se na početnoj ili otvori zaseban privatni prozor. Izbor jezika je uz prijavu na početnoj stranici. Podrazumijevani jezik je srpski (latinica, `sr`; `APP_LOCALE=sr`), a podržani su još `bs`, `hr`, `sl`, `mk` i `en`. Ćirilični srpski (`sr-Cyrl`) nije podržan: takve oznake (npr. iz `Accept-Language`) se mapiraju na latinicu.
+Sva tri računa koriste lozinku `Vozacka-Demo-2026!`. Seeder radi samo u Laravel okruženju `local`. Za promjenu uloge odjavi se na početnoj ili otvori zaseban privatni prozor. Izbor jezika je uz prijavu na početnoj stranici. Podrazumijevani jezik je srpski (latinica, `sr`; `APP_LOCALE=sr`), a podržani su još `bs`, `hr`, `sl`, `mk` i `en`. Ćirilični srpski (`sr-Cyrl`) nije podržan: takve oznake (npr. iz `Accept-Language`) se mapiraju na latinicu.
 
 
 
@@ -118,4 +118,4 @@ docker compose exec app php artisan test
 
 ## Status
 
-Projekt je u fazi početne implementacije. Backend je modularni monolit sa multi-tenant izolacijom, Filament panelima za upravljanje autoskom i javnim API-jem za polaganje testova.
+Projekt je u fazi početne implementacije. Backend je modularni monolit sa multi-tenant izolacijom, Filament panelima za upravljanje autoškolom i javnim API-jem za polaganje testova.

@@ -15,6 +15,7 @@
         td.empty { height: 16px; }
         .meta td { border: 0; padding: 1px 4px; }
         .meta td:first-child { width: 28%; font-weight: bold; }
+        .foot { position: fixed; bottom: -10mm; left: 0; right: 0; text-align: right; font-size: 7pt; color: #555; }
         .note { font-size: 7.5pt; color: #444; margin-top: 8px; }
     </style>
 </head>
@@ -40,5 +41,6 @@
         </table>
     @endforeach
     @foreach ($document->notes as $note) <p class="note">{{ $note }}</p> @endforeach
+    <div class="foot">{{ config('app.name') }} · {{ config('app.domain') }}</div>
 </body>
 </html>

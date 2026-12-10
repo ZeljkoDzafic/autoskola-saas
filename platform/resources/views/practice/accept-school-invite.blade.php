@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('onboarding.invite')">
-    <main class="shell portal-content">
+    <main class="shell portal-content" id="main">
         <h1>{{ $organization->public_name }}</h1>
         <p>{{ __('onboarding.invite') }} · {{ $record->email }}</p>
         @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif

@@ -1,6 +1,6 @@
-<div class="shell portal-content">
+<main class="shell portal-content" id="main">
     <header class="portal-header">
-        <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="Vozačka"><x-brand-logo /></a>
     </header>
     <form class="feature-card learner-login" wire:submit.prevent="login">
         <h1>{{ __('landing.features.students.link') }}</h1>
@@ -12,4 +12,4 @@
         @error('password') <p role="alert">{{ $message }}</p> @enderror
         <button class="button button-accent button-lg" type="submit" wire:loading.attr="disabled" wire:target="login">{{ __('portal.sign_in') }}</button>
     </form>
-</div>
+</main>

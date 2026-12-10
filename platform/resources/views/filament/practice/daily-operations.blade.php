@@ -14,6 +14,44 @@
     </form>
     @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
 
+    @php
+        $startH = 7; $endH = 21; $span = $endH - $startH;
+        $mins = fn ($t) => (int) $t->format('G') * 60 + (int) $t->format('i');
+        $lanes = $boardLessons->groupBy(fn ($l) => $l->instructor?->display_name ?? '—');
+    @endphp
+    <section class="dispatch" aria-label="{{ __('landing.board_title') }}">
+        <div class="dispatch-scroll">
+            <div class="dispatch-grid" style="--hour-w: {{ round(100 / $span, 4) }}%">
+                <div class="dispatch-row dispatch-axis">
+                    <div class="dispatch-who"><strong>{{ __('landing.board_title') }}</strong></div>
+                    <div class="dispatch-scale" aria-hidden="true">
+                        @foreach (range($startH, $endH - 1, 2) as $h)<span style="left: {{ ($h - $startH) / $span * 100 }}%">{{ sprintf('%02d:00', $h) }}</span>@endforeach
+                    </div>
+                </div>
+                @forelse ($lanes as $name => $items)
+                    <div class="dispatch-row">
+                        <div class="dispatch-who"><strong>{{ $name }}</strong><span>{{ $items->pluck('vehicle.license_plate')->filter()->unique()->implode(', ') }}</span></div>
+                        <div class="dispatch-track">
+                            @foreach ($items as $l)
+                                @php($from = max($startH * 60, $mins($l->starts_at))) @php($to = min($endH * 60, max($from + 60, $mins($l->ends_at))))
+                                <a class="dispatch-block is-{{ $l->lesson_status->value }}" href="{{ route('filament.practice.resources.lessons.index') }}" style="left: {{ ($from - $startH * 60) / ($span * 60) * 100 }}%; width: {{ ($to - $from) / ($span * 60) * 100 }}%" title="{{ $l->enrollment?->student?->full_name }} · {{ __('portal.status.'.$l->lesson_status->value) }}">
+                                    <strong>{{ $l->starts_at->format('H:i') }}</strong>
+                                    <span>{{ $l->enrollment?->student?->full_name }}</span>
+                                    <x-sign :status="$l->lesson_status->value">{{ __('portal.status.'.$l->lesson_status->value) }}</x-sign>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @empty
+                    <p class="dispatch-empty">{{ __('portal.empty') }}</p>
+                @endforelse
+            </div>
+        </div>
+        <ul class="dispatch-legend">
+            @foreach (['scheduled', 'completed', 'pending_approval', 'cancelled'] as $st)<li><x-sign :status="$st">{{ __('portal.status.'.$st) }}</x-sign></li>@endforeach
+        </ul>
+    </section>
+
     @foreach ([
         [__('landing.driving'), $lessons, 'filament.practice.resources.lessons.index'],
         [__('landing.theory'), $theory, 'filament.practice.resources.theory-classes.index'],

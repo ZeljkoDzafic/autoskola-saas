@@ -1,6 +1,6 @@
 # Deploy i release gate
 
-Ovaj dokument opisuje produkcijski deploy AutoŠkole (Coolify, `docker-compose.prod.yml`) i provjere koje se rade prije puštanja stvarnih podataka. Sve ocjene su preporuke za ljudski pregled, ne konačan sigurnosni ili pravni zaključak.
+Ovaj dokument opisuje produkcijski deploy Vozačke (vozacka.net) (Coolify, `docker-compose.prod.yml`) i provjere koje se rade prije puštanja stvarnih podataka. Sve ocjene su preporuke za ljudski pregled, ne konačan sigurnosni ili pravni zaključak.
 
 ## Redoslijed izdanja
 
@@ -62,3 +62,14 @@ Scheduler (`routes/console.php`): `reminders:send` svakih 10 minuta (bez omoguć
 - Starije tenant tabele nemaju `FORCE ROW LEVEL SECURITY` (novije imaju). Zaštita se oslanja na to da aplikacijska rola nije vlasnik, što `deploy:check` provjerava.
 - Fiskalni HTTP poziv se izvršava dok je red fakture zaključan; prekid nakon uspješnog poziva a prije commita zahtijeva rekonsilijaciju sa dnevnim izvještajem uređaja.
 - `phpstan-baseline.neon` bilježi zatečene PHPStan nalaze; nove greške obaraju CI.
+
+## Prebacivanje na vozacka.net
+
+Koraci za vlasnika. Ime servisa (`autoskola-*`), repozitorij i baza ostaju isti; mijenja se samo javni domen i ime proizvoda ("Vozačka"). Ovo je preporuka za ljudski pregled, ne zamjena za provjeru kod registra domena i pružaoca e-pošte.
+
+1. **DNS za `vozacka.net`**: `A` (i `AAAA` ako server ima IPv6) zapis za `@` na IP Coolify servera; `CNAME` (ili `A`) za `www` na `vozacka.net`. Smanji TTL dan ranije, a stari zapis za `autoskola.technetis.net` ostavi dok preusmjerenje ne proradi.
+2. **Coolify**: u resursu Docker Compose, servisu `autoskola-app` (port 80) u polje *Domains* upiši `https://vozacka.net,https://www.vozacka.net`. Uključi automatski Let's Encrypt certifikat. Preusmjerenje `www` na `vozacka.net` radi aplikacija (301, middleware `CanonicalHost`).
+3. **Env varijable** (vidi `platform/.env.production.example`): `APP_URL=https://vozacka.net`, `APP_BRAND_DOMAIN=vozacka.net`, `TRUSTED_HOSTS=vozacka.net,www.vozacka.net`, `LEGACY_HOSTS=autoskola.technetis.net` (301 na novi domen), `SESSION_DOMAIN=vozacka.net`, `SANCTUM_STATEFUL_DOMAINS=vozacka.net,www.vozacka.net`, `MAIL_FROM_ADDRESS=noreply@vozacka.net`, `MAIL_FROM_NAME=Vozačka`, `APP_NAME=Vozačka`. Nakon promjene `APP_URL` svi postojeći ICS linkovi (`/kalendar/{token}.ics`) rade na novom domenu, a polaznici se ponovo prijavljuju jer se cookie domena mijenja.
+4. **E-pošta za `vozacka.net`** (kod pružaoca SMTP-a dodaj domen i prepiši zapise koje on izda): `SPF` kao `TXT` na `@` (`v=spf1 include:<pružalac> ~all`), `DKIM` kao `TXT`/`CNAME` na selektoru koji izda pružalac, `DMARC` kao `TXT` na `_dmarc` (npr. `v=DMARC1; p=none; rua=mailto:dmarc@vozacka.net`, pooštri na `quarantine` nakon sedmicu bez grešaka). Zatim provjeri slanje na `noreply@vozacka.net`.
+5. **Provjere nakon prelaska**: `https://vozacka.net/up`, `/robots.txt`, `/sitemap.xml`, prijava osoblja i polaznika, `curl -I https://www.vozacka.net/` i `curl -I https://autoskola.technetis.net/` vraćaju 301 na `https://vozacka.net/`, zatim `php artisan deploy:check`.
+6. **Vanjski servisi**: u Monri/SMS/Viber/Telegram postavkama zamijeni callback URL-ove u obliku `https://vozacka.net/placanje/monri/{organizacija}/callback` i ažuriraj domenu u Sentry projektu.

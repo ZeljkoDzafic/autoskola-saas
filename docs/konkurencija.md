@@ -1,8 +1,8 @@
-# Pregled konkurencije i plan za AutoŠkolu
+# Pregled konkurencije i plan za Vozačku
 
 Pregled javno opisanih funkcija, 8. decembar 2026.
 
-| Oblast | Javno opisane funkcije | AutoŠkola |
+| Oblast | Javno opisane funkcije | Vozačka |
 |---|---|---|
 | Kandidati i dokumenti | Matična knjiga, ugovori, štampane uplatnice, prijave, potvrde, uvjerenja i putni nalozi. [E-Autoškola](https://e-autoskola.ba/) | Dostupni su polaznici, upisi, ispiti i godišnji CSV upisa. Preostaju matična knjiga i predlošci dokumenata. |
 | Finansije | Rate, evidencija plaćanja, prikaz obaveza i periodični izvještaji. [E-Autoškola](https://e-autoskola.ba/), [e-Instruktor](https://www.e-instruktor.com/) | Dostupni su fakture, ručno knjiženje uplata i saldo. Preostaju planovi rata, periodični izvještaji i online naplata. |

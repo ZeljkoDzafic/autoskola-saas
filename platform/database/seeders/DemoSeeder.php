@@ -35,17 +35,17 @@ final class DemoSeeder extends Seeder
             $enrollment = 'f1200000-0000-4000-8000-000000000011';
             $theoryClass = 'f1200000-0000-4000-8000-000000000015';
             $secondStudent = 'f1200000-0000-4000-8000-000000000016';
-            $password = Hash::make('AutoSkola-Demo-2026!');
+            $password = Hash::make('Vozacka-Demo-2026!');
 
             $created = DB::table('organizations')->insertOrIgnore([
-                'id' => $organization, 'legal_name' => 'Autoškola Demo', 'public_name' => 'Autoškola Demo',
+                'id' => $organization, 'legal_name' => 'Vozačka Demo', 'public_name' => 'Vozačka Demo',
                 'country_code' => 'BA', 'status' => 'active',
             ]);
 
             DB::table('users')->insertOrIgnore([
-                ['id' => 'f1200000-0000-4000-8000-000000000002', 'email' => 'admin@autoskola.test', 'password_hash' => $password, 'is_platform_admin' => true],
-                ['id' => $staff, 'email' => 'osoblje@autoskola.test', 'password_hash' => $password, 'is_platform_admin' => false],
-                ['id' => $learner, 'email' => 'polaznik@autoskola.test', 'password_hash' => $password, 'is_platform_admin' => false],
+                ['id' => 'f1200000-0000-4000-8000-000000000002', 'email' => 'admin@vozacka.test', 'password_hash' => $password, 'is_platform_admin' => true],
+                ['id' => $staff, 'email' => 'osoblje@vozacka.test', 'password_hash' => $password, 'is_platform_admin' => false],
+                ['id' => $learner, 'email' => 'polaznik@vozacka.test', 'password_hash' => $password, 'is_platform_admin' => false],
             ]);
 
             app(SetsPostgresTenantVariable::class)->set($organization);
@@ -62,7 +62,7 @@ final class DemoSeeder extends Seeder
                 'locations' => ['id' => $location, 'name' => 'Sarajevo'],
                 'instructors' => [
                     'id' => $instructor, 'location_id' => $location, 'display_name' => 'Amar Demo',
-                    'email' => 'amar@autoskola.test', 'license_number' => 'DEMO-LIC-001',
+                    'email' => 'amar@vozacka.test', 'license_number' => 'DEMO-LIC-001',
                     'license_expires_on' => now()->addYear()->toDateString(),
                 ],
                 'vehicles' => [
@@ -71,7 +71,7 @@ final class DemoSeeder extends Seeder
                 ],
                 'students' => [
                     'id' => $student, 'user_id' => $learner, 'first_name' => 'Lejla', 'last_name' => 'Demo',
-                    'email' => 'polaznik@autoskola.test',
+                    'email' => 'polaznik@vozacka.test',
                 ],
                 'enrollments' => ['id' => $enrollment, 'student_id' => $student, 'category' => 'B', 'training_minutes' => 180],
                 'lessons' => [

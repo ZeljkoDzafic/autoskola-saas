@@ -1,4 +1,4 @@
-# Specifikacija zahtjeva — AutoSkola SaaS (001-core-platform)
+# Specifikacija zahtjeva — Vozačka (001-core-platform)
 
 Regionalna, multi-tenant platforma za upravljanje autoskom sa opcijom polaganja testova (teoretski i praktični ispiti).
 

@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Filament\Practice\Resources\Payments\Pages\ListPayments;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Support\Tenancy\TenantContext;
@@ -77,7 +78,7 @@ final class PaymentResource extends PracticeResource
                 TextColumn::make('invoice.student.full_name')->label(__('practice.fields.student_id')),
                 TextColumn::make('amount')->label(__('practice.fields.amount'))
                     ->formatStateUsing(fn (string $state, Payment $record): string => trim($state.' '.$record->invoice->currency)),
-                TextColumn::make('payment_status')->label(__('practice.fields.status'))->badge()
+                TextColumn::make('payment_status')->label(__('practice.fields.status'))->badge()->color(fn (mixed $state): string => StatusTone::color($state))
                     ->formatStateUsing(fn (PaymentStatus $state): string => __('billing.status.'.$state->value)),
                 TextColumn::make('paid_on')->label(__('billing.payment_date'))->dateTime('d.m.Y. H:i')->sortable(),
                 TextColumn::make('reference')->label(__('billing.reference')),

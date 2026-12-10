@@ -2,6 +2,12 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Vozačka: preimenovanje i redizajn (grana `feature/vozacka-brand-design`, nespojeno)
+- Proizvod se zove Vozačka (vozacka.net): naslovi, meta/OG, PWA, ICS, e-mail potpis, PDF podnožje, config i demo podaci; pregled u [RENAME-VOZACKA.md](RENAME-VOZACKA.md).
+- Konfiguracija za vozacka.net: kanonski host i 301 za www/stare hostove, `TRUSTED_HOSTS`, `robots.txt`, `sitemap.xml`, koraci u [DEPLOYMENT.md](DEPLOYMENT.md).
+- Novi vizuelni identitet (put, znakovi, brzinomjer), wordmark, favicon, PWA i OG slike, Barlow Condensed + Public Sans; vidi [DESIGN-VOZACKA.md](DESIGN-VOZACKA.md).
+- Statusi kao znakovi, traka puta i brzinomjer u portalu, vremenska traka u `/instruktor`, dispečerska tabla u pregledu dana, HTML imenik škola na `/skole`.
+
 ## Paritet s konkurencijom, kod (grana `feature/competitive-parity-code`, nespojeno)
 - Zaštita od dvostruke registracije listenera/observera (test; nema `app/Listeners`, observeri se registruju jednom).
 - Samozakazivanje termina vožnje po slobodnim terminima: raspoloživost instruktora, vozila po kategoriji i registraciji, pravila škole (najava, horizont, rok otkaza/pomjeranja, limit, minute paketa, opciono odobravanje osoblja), lista čekanja, advisory lock + `EXCLUDE USING gist` protiv preklapanja.
