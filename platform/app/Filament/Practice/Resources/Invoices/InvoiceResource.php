@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Invoices;
 
+use App\Domain\Billing\Fiscalization\FiscalizationSettings;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Enums\InvoiceStatus;
@@ -117,7 +118,7 @@ class InvoiceResource extends PracticeResource
                     $invoice->update($data);
                 }),
                 Action::make('fiscalize')->label(__('billing.fiscalize'))->icon(Heroicon::OutlinedReceiptPercent)
-                    ->visible(fn (Invoice $record): bool => $record->invoice_status === InvoiceStatus::Paid && $record->fiscalized_at === null)
+                    ->visible(fn (Invoice $record): bool => FiscalizationSettings::anyEnabled() && $record->invoice_status === InvoiceStatus::Paid && $record->fiscalized_at === null)
                     ->authorize('update')
                     ->requiresConfirmation()->modalDescription(__('billing.fiscalize_confirm'))
                     ->action(static function (Invoice $record): void {

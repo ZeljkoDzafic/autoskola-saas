@@ -73,6 +73,13 @@ CREATE TABLE vehicles (
   status text NOT NULL DEFAULT 'active'
     CHECK (status IN ('active','maintenance','retired')),
   has_dual_controls boolean NOT NULL DEFAULT true,
+  registration_expiry date NOT NULL,
+  last_service_date timestamptz,
+  next_service_date timestamptz,
+  fuel_capacity numeric(10,2) NOT NULL DEFAULT 0,
+  current_fuel numeric(10,2) NOT NULL DEFAULT 0,
+  service_cost numeric(12,2) NOT NULL DEFAULT 0,
+  fuel_cost numeric(12,2) NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
