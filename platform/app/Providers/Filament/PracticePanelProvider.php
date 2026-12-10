@@ -33,19 +33,15 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Assets\Css;
-use Filament\Support\Colors\Color;
 
 class PracticePanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return AutoskolaBrand::apply($panel, 'practice-workspace', 'css/practice.css')
+            ->brandName('Autoškola · Practice OS')
             ->id('practice')
             ->path('practice')
-            ->brandName('AutoŠkola · Practice OS')
-            ->colors(['primary' => Color::Blue])
-            ->assets([Css::make('practice-workspace', asset('css/practice.css'))])
             ->login()
             // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
             ->multiFactorAuthentication(

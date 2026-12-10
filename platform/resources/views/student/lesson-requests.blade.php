@@ -27,7 +27,7 @@
                 @forelse ($requests as $request)
                     <p>{{ $request->starts_at->format('d.m.Y. H:i') }} · {{ __('booking.status.'.$request->status) }}</p>
                 @empty
-                    <p>{{ __('portal.empty') }}</p>
+                    <p class="portal-empty">{{ __('portal.empty') }}</p>
                 @endforelse
             </section>
         </div>

@@ -62,8 +62,10 @@ use App\Policies\VehiclePolicy;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
+use App\Support\Localization\SerbianLatinTranslationLoader;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -106,6 +108,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->singleton(ReadAuditAggregator::class);

@@ -1,0 +1,47 @@
+/* Zajednički Apple-style sloj za Filament panele (practice i platform). Tokeni su u brand.css. */
+html, .fi-body { font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.fi-body { background: var(--paper); color: var(--ink); }
+
+/* Translucentni sticky header i sidebar */
+.fi-topbar { background-color: color-mix(in srgb, var(--paper) 72%, transparent) !important; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-color: var(--line) !important; box-shadow: none !important; }
+.fi-topbar nav, .fi-topbar > div { background: transparent !important; box-shadow: none !important; }
+.fi-sidebar, .fi-sidebar-header { background-color: var(--surface) !important; border-color: var(--line) !important; }
+
+/* Tipografija i hijerarhija */
+.fi-header-heading { font-size: clamp(1.9rem, 3.8vw, 2.75rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.08; }
+.fi-header-subheading { color: var(--ink-2); font-size: 1.02rem; }
+.fi-main { padding-block: 1.5rem 4rem; }
+
+/* Povrsine: zaobljenja 16-20px, hairline obrub, meka sjena */
+.fi-ta-ctn, .fi-section, .fi-modal-window, .fi-wi-stats-overview-stat, .fi-dropdown-panel { border-radius: var(--radius-lg) !important; border: 1px solid var(--line); box-shadow: var(--shadow-sm) !important; --tw-ring-shadow: 0 0 #0000; --tw-ring-color: transparent; }
+.fi-modal-window { box-shadow: var(--shadow) !important; }
+.fi-ta-cell, .fi-ta-header-cell { padding-block: .9rem; }
+.fi-ta-row { transition: background-color var(--t) var(--ease); }
+.fi-ta-empty-state { padding-block: 3rem; }
+
+/* Kontrole */
+.fi-btn, .fi-input-wrp, .fi-select-input, .fi-badge { transition: background-color var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease), color var(--t) var(--ease); }
+.fi-btn { border-radius: 12px; font-weight: 600; }
+.fi-input-wrp { border-radius: 12px; }
+.fi-ta-actions .fi-btn { border-radius: 9999px; }
+.fi-sidebar-item-btn { border-radius: 12px; transition: background-color var(--t) var(--ease); }
+
+/* Jasna fokus stanja */
+.fi-body :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fi-input-wrp:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent); }
+
+/* Logo u panelu */
+.fi-logo { display: inline-flex; align-items: center; }
+.fi-logo .brand-logo { color: var(--ink); }
+.fi-simple-layout .fi-logo { margin-inline: auto; }
+.fi-simple-main { border-radius: var(--radius-lg) !important; border: 1px solid var(--line); box-shadow: var(--shadow) !important; }
+.fi-simple-layout { background: var(--paper); }
+
+/* Prazna stanja i ucitavanje */
+.fi-empty-state { padding-block: 3rem; }
+.fi-loading-indicator { color: var(--amber-text); }
+
+@media (max-width: 420px) {
+    .fi-header-heading { font-size: 1.75rem; }
+    .fi-main { padding-inline: 1rem; }
+}

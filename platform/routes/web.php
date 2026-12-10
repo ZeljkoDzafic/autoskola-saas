@@ -31,7 +31,8 @@ Route::post('/jezik', function (Request $request) {
 
     $request->session()->put('ui_locale', $validated['locale']);
 
-    return to_route('home', status: 303);
+    // Cookie pamti izbor i nakon isteka sesije (godinu dana); middleware ga validira pri svakom zahtjevu.
+    return to_route('home', status: 303)->withCookie(cookie('ui_locale', $validated['locale'], 60 * 24 * 365));
 })->name('locale.update');
 
 // Studentski portal (prijava i pregled sopstvenih ispira/lekcija).

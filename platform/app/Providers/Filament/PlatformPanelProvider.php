@@ -14,16 +14,15 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Assets\Css;
 
 class PlatformPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return AutoskolaBrand::apply($panel, 'platform-operations', 'css/platform-operations.css')
+            ->brandName('Autoškola · Platforma')
             ->id('platform')
             ->path('platform')
-            ->assets([Css::make('platform-operations', asset('css/platform-operations.css'))])
             ->login()
             // Dvostepena prijava osoblja (kod na e-mail); obavezna kad je STAFF_MFA_REQUIRED ukljucen.
             ->multiFactorAuthentication(

@@ -24,7 +24,7 @@
                     @endif
                 </article>
             @empty
-                <p>{{ __('portal.empty') }}</p>
+                <p class="portal-empty">{{ __('portal.empty') }}</p>
             @endforelse
         </div>
     </main>

@@ -18,7 +18,7 @@
                     </form>
                 </article>
             @empty
-                <p>{{ __('training.no_questions') }}</p>
+                <p class="portal-empty">{{ __('training.no_questions') }}</p>
             @endforelse
         </div>
 

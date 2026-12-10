@@ -75,7 +75,7 @@ docker compose exec app php artisan db:seed --class=DemoSeeder --no-interaction
 | Osoblje autoškole | `osoblje@autoskola.test` | [Practice OS](http://localhost:8092/practice/login) |
 | Polaznik | `polaznik@autoskola.test` | [Portal polaznika](http://localhost:8092/student/prijava) |
 
-Sva tri računa koriste lozinku `AutoSkola-Demo-2026!`. Seeder radi samo u Laravel okruženju `local`. Za promjenu uloge odjavi se na početnoj ili otvori zaseban privatni prozor. Izbor jezika je uz prijavu na početnoj stranici.
+Sva tri računa koriste lozinku `AutoSkola-Demo-2026!`. Seeder radi samo u Laravel okruženju `local`. Za promjenu uloge odjavi se na početnoj ili otvori zaseban privatni prozor. Izbor jezika je uz prijavu na početnoj stranici. Podrazumijevani jezik je srpski (latinica, `sr`; `APP_LOCALE=sr`), a podržani su još `bs`, `hr`, `sl`, `mk` i `en`. Ćirilični srpski (`sr-Cyrl`) nije podržan: takve oznake (npr. iz `Accept-Language`) se mapiraju na latinicu.
 
 
 

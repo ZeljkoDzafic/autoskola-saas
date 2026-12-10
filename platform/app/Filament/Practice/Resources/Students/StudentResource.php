@@ -50,7 +50,7 @@ class StudentResource extends PracticeResource
             TextInput::make('email')->label(__('practice.fields.email'))->email()->maxLength(255),
             TextInput::make('phone')->label(__('practice.fields.phone'))->tel()->maxLength(50),
             DatePicker::make('date_of_birth')->label(__('practice.fields.date_of_birth'))->beforeOrEqual('today'),
-            static::choice('locale', SetUiLocale::SUPPORTED)->required()->default('bs'),
+            static::choice('locale', SetUiLocale::SUPPORTED)->required()->default(SetUiLocale::DEFAULT),
         ]);
     }
 

@@ -1,6 +1,6 @@
 <div class="shell portal-content">
     <header class="portal-header">
-        <a class="brand" href="{{ route('home') }}">Auto<span>Škola</span></a>
+        <a class="brand" href="{{ route('home') }}" aria-label="Autoškola"><x-brand-logo /></a>
     </header>
     <form class="feature-card learner-login" wire:submit.prevent="login">
         <h1>{{ __('landing.features.students.link') }}</h1>
@@ -10,6 +10,6 @@
         <label for="learner-password">{{ __('portal.password') }}</label>
         <input id="learner-password" type="password" autocomplete="current-password" wire:model="password" required>
         @error('password') <p role="alert">{{ $message }}</p> @enderror
-        <button class="button button-accent" type="submit">{{ __('portal.sign_in') }}</button>
+        <button class="button button-accent button-lg" type="submit" wire:loading.attr="disabled" wire:target="login">{{ __('portal.sign_in') }}</button>
     </form>
 </div>

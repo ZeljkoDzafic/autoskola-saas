@@ -81,7 +81,7 @@ final class OnboardSchool
                 $owner = User::create([
                     'email' => $record->email,
                     'password_hash' => Hash::make($data['password']),
-                    'locale' => in_array($locale, SetUiLocale::SUPPORTED, true) ? $locale : 'bs',
+                    'locale' => in_array($locale, SetUiLocale::SUPPORTED, true) ? $locale : SetUiLocale::DEFAULT,
                 ]);
             }
 
