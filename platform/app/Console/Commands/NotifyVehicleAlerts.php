@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Fleet\VehicleAlerts;
 use App\Models\Organization;
 use App\Models\Vehicle;
+use App\Support\Brand;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Command;
@@ -69,7 +70,7 @@ final class NotifyVehicleAlerts extends Command
             ->where('organization_memberships.organization_id', $organizationId)->where('organization_memberships.role', 'school_admin')
             ->whereNotNull('users.email')->pluck('users.email')->unique();
         foreach ($emails as $email) {
-            Mail::raw($school."\n\n".implode("\n", $lines)."\n\n— ".config('app.name')." (".config('app.domain').")", static fn ($m) => $m->to($email)->subject((string) __('fleet.mail_subject')));
+            Mail::raw($school."\n\n".implode("\n", $lines).Brand::signature(), static fn ($m) => $m->to($email)->subject((string) __('fleet.mail_subject')));
         }
 
         return $lines === [] ? 0 : count($lines);

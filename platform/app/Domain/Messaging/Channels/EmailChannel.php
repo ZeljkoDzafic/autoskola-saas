@@ -6,6 +6,7 @@ namespace App\Domain\Messaging\Channels;
 
 use App\Domain\Messaging\Exceptions\ChannelNotConfigured;
 use App\Domain\Messaging\MessagingChannel;
+use App\Support\Brand;
 use Illuminate\Support\Facades\Mail;
 
 final class EmailChannel implements MessagingChannel
@@ -28,7 +29,7 @@ final class EmailChannel implements MessagingChannel
         if (! $this->isUsable()) {
             throw ChannelNotConfigured::for('email');
         }
-        Mail::raw($text."\n\n— ".config('app.name')." (".config('app.domain').")", static fn ($message) => $message->to($recipient)->subject(__('messaging.subject')));
+        Mail::raw($text.Brand::signature(), static fn ($message) => $message->to($recipient)->subject(__('messaging.subject')));
 
         return 'email-accepted';
     }
