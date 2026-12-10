@@ -71,4 +71,11 @@ final class StaffTotpTest extends DatabaseTestCase
 
         $this->actingAs($staff)->withSession(['active_organization_id' => $this->org->id])->get('/practice/sedmica-vozila')->assertOk();
     }
+
+    public function test_profile_page_offers_authenticator_app_setup_without_new_dependencies(): void
+    {
+        $owner = $this->owner();
+
+        $this->actingAs($owner)->withSession(['active_organization_id' => $this->org->id])->get('/practice/profile')->assertOk()->assertSee('Authenticator', false);
+    }
 }

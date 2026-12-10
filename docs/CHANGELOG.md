@@ -2,6 +2,17 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Zatvaranje kodnih zadataka (grana `feature/close-code-tasks`, nespojeno)
+- T-29: FORCE RLS na 20 starih tabela, politike sa NULLIF (prazna sesijska varijabla daje 0 redova, ne grešku); migracije 051-059.
+- T-23: izvor, licenca i verzija banke pitanja, oznaka u portalu, CSV uvoz sve-ili-ništa; bez tvrdnje "službena pitanja".
+- T-22: roditeljski pristup maloljetnom polazniku (read-only, token s istekom, pristanak, opoziv, audit); pravno nepotvrđeno.
+- T-26: planovi, trial 30 dana, limiti i funkcije po planu, fail-closed na Free, stranica Plan i potrošnja, `plans:expire-trials`.
+- T-27: portal "Računi i plaćanje", povrat cijele online uplate preko `RefundGateway` (Monri adapter baca `not_confirmed` dok API nije potvrđen); popravljen CSRF izuzetak za Monri callback i CSP `form-action` samo na stranici preusmjerenja.
+- T-28: Telegram `/start` vezivanje i `/stop`, Viber webhook (potpis, opt-in, STOP) iza zastavica.
+- Sedmična tabla po vozilima; ćirilični naslovi za makedonski (Fira Sans Extra Condensed, OFL).
+- Iz dental-saas: brisanje i izvoz naloga, marketinški pristanak, TOTP, API ključevi + OpenAPI dokumentacija, retention pregled; vidi [PORT-FROM-DENTAL.md](PORT-FROM-DENTAL.md) i [CLOSE-CODE-TASKS.md](CLOSE-CODE-TASKS.md).
+- Poruke o ispitu idu samo uz marketinški pristanak (`PRIVACY_EXAM_MESSAGES_REQUIRE_CONSENT`, podrazumijevano uključeno).
+
 ## Vozačka: preimenovanje i redizajn (grana `feature/vozacka-brand-design`, nespojeno)
 - Proizvod se zove Vozačka (vozacka.net): naslovi, meta/OG, PWA, ICS, e-mail potpis, PDF podnožje, config i demo podaci; pregled u [RENAME-VOZACKA.md](RENAME-VOZACKA.md).
 - Konfiguracija za vozacka.net: kanonski host i 301 za www/stare hostove, `TRUSTED_HOSTS`, `robots.txt`, `sitemap.xml`, koraci u [DEPLOYMENT.md](DEPLOYMENT.md).
