@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Instructors;
 
-use App\Filament\Shared\Support\StatusTone;
 use App\Enums\InstructorStatus;
 use App\Filament\Practice\Resources\Instructors\Pages\ListInstructors;
 use App\Filament\Practice\Support\PracticeLang;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Instructor;
 use App\Models\Location;
 use BackedEnum;

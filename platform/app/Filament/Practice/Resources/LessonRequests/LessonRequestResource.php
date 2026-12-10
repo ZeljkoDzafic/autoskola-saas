@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\LessonRequests;
 
-use App\Filament\Shared\Support\StatusTone;
 use App\Domain\Scheduling\SaveClass;
 use App\Filament\Practice\Resources\LessonRequests\Pages\ListLessonRequests;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Enrollment;
 use App\Models\Instructor;
 use App\Models\Lesson;

@@ -16,7 +16,7 @@ final class BrandTest extends DatabaseTestCase
             $this->assertStringContainsString('favicon.svg', (string) $html, $path);
         }
 
-        $this->get('/')->assertSee('Auto<span>škola</span>', false)->assertSee('brand.css', false);
+        $this->get('/')->assertSee('<span class="brand-word">Vozačka</span>', false)->assertSee('brand.css', false);
     }
 
     public function test_brand_assets_exist_and_manifest_is_valid(): void

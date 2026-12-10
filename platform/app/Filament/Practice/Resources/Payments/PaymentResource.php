@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Payments;
 
-use App\Filament\Shared\Support\StatusTone;
 use App\Enums\PaymentStatus;
 use App\Filament\Practice\Resources\Payments\Pages\ListPayments;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
+use App\Filament\Shared\Support\StatusTone;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Support\Tenancy\TenantContext;
