@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\OrganizationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetUiLocale;
 use App\Models\OrganizationMembership;
 use App\Models\Student;
 use App\Models\User;
@@ -42,7 +43,7 @@ final class StudentAuthController extends Controller
                 $user = User::create([
                     'email' => $validated['email'],
                     'password_hash' => Hash::make($validated['password']),
-                    'locale' => $validated['locale'] ?? 'bs',
+                    'locale' => $validated['locale'] ?? SetUiLocale::DEFAULT,
                     'is_platform_admin' => false,
                 ]);
 
@@ -55,7 +56,7 @@ final class StudentAuthController extends Controller
                     'phone' => $validated['phone'] ?? null,
                     'jmbg' => $validated['jmbg'] ?? null,
                     'date_of_birth' => $validated['date_of_birth'] ?? null,
-                    'locale' => $validated['locale'] ?? 'bs',
+                    'locale' => $validated['locale'] ?? SetUiLocale::DEFAULT,
                 ]);
 
                 OrganizationMembership::create([

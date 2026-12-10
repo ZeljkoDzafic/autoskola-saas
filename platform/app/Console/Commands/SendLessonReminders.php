@@ -49,7 +49,7 @@ final class SendLessonReminders extends Command
                             return false;
                         }
 
-                        $locale = in_array($user->locale, SetUiLocale::SUPPORTED, true) ? $user->locale : 'bs';
+                        $locale = in_array($user->locale, SetUiLocale::SUPPORTED, true) ? $user->locale : SetUiLocale::DEFAULT;
                         $time = $lesson->starts_at->setTimezone(config('app.timezone'))->format('d.m.Y. H:i T');
                         Mail::raw(
                             __('booking.mail_body', ['school' => $organization->public_name, 'time' => $time], $locale),
