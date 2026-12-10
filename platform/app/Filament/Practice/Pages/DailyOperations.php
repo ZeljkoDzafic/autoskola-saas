@@ -65,6 +65,8 @@ final class DailyOperations extends Page
 
         $instructors = Instructor::query()->where('organization_id', $organization)->orderBy('display_name')->pluck('display_name', 'id');
         $lessons = $filter(Lesson::query())->with(['enrollment.student', 'instructor', 'vehicle'])->orderBy('starts_at')->paginate(20, pageName: 'driving')->withQueryString();
+        // Dispečerska tabla: isti filter i tenant kontekst kao tabele ispod, ograničeno na 300 termina dana.
+        $boardLessons = $filter(Lesson::query())->with(['enrollment.student', 'instructor', 'vehicle'])->orderBy('starts_at')->limit(300)->get();
         $theory = $filter(TheoryClass::query())->with(['instructor', 'location'])->orderBy('starts_at')->paginate(20, pageName: 'theory')->withQueryString();
         $exams = Gate::allows('viewAny', Exam::class) ? $filter(Exam::query(), 'scheduled_at')
             ->with('student')->orderBy('scheduled_at')->paginate(20, pageName: 'exams')->withQueryString() : null;
@@ -80,6 +82,6 @@ final class DailyOperations extends Page
             'context' => json_encode(['day' => $day->toDateString(), 'instructor_id' => $instructor], JSON_THROW_ON_ERROR),
         ]);
 
-        return compact('day', 'instructor', 'instructors', 'lessons', 'theory', 'exams', 'vehicleAlerts');
+        return compact('day', 'instructor', 'instructors', 'boardLessons', 'lessons', 'theory', 'exams', 'vehicleAlerts');
     }
 }

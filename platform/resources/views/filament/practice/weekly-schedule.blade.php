@@ -17,7 +17,7 @@
                         <strong>{{ $practical ? $event->enrollment?->student?->full_name : $event->title }}</strong>
                         <span>{{ $event->instructor?->display_name }} · {{ $practical ? $event->vehicle?->license_plate : $event->location?->name }}</span>
                         @if ($practical)
-                            <span>{{ __('portal.status.'.$event->lesson_status->value) }}</span>
+                            <x-sign :status="$event->lesson_status->value">{{ __('portal.status.'.$event->lesson_status->value) }}</x-sign>
                         @endif
                     </a>
                 @empty

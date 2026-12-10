@@ -127,6 +127,7 @@ h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: .92; }
     .nav { order: 1; width: 100%; flex-wrap: wrap; gap: .25rem 1.25rem; }
     .board-axis, .board-lane { grid-template-columns: 1fr; }
     .board-axis > span:first-child { display: none; }
+    .board-scale span:nth-child(2), .board-scale span:nth-child(4) { display: none; }
     .board-who { grid-auto-flow: column; justify-content: space-between; align-items: baseline; margin-bottom: .2rem; }
     .cta-row .signpost { min-width: 0; width: 100%; }
 }
@@ -162,15 +163,15 @@ h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: .92; }
 .portal-reminder input { max-width: 100%; }
 .progress { width: 100%; height: 10px; margin-top: .75rem; overflow: hidden; border-radius: 2px; background: var(--surface-2); }
 .progress > span { display: block; height: 100%; background: var(--amber); transition: width 400ms var(--ease); }
-.road-card { width: 100%; align-items: stretch; margin-top: 1.25rem; padding-block: 1.4rem 1.2rem; }
+.road-card { position: relative; width: 100%; align-items: stretch; margin-top: 1.25rem; padding-block: 1.4rem 1.2rem; }
 .road-card h2 { margin-bottom: 1.1rem; }
 .road-card .road-flag { top: 1.35rem; right: 1.1rem; }
 .gauge-card { align-items: center; text-align: center; }
 .gauge-card h2 { align-self: stretch; text-align: start; }
 .gauge-card p { margin-top: .75rem; }
-.portal-lines { width: 100%; display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
-.portal-lines li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .9rem; padding-bottom: .55rem; border-bottom: 1px dashed var(--line-strong); }
-.portal-lines li:last-child { border-bottom: 0; padding-bottom: 0; }
+.feature-card .portal-lines { width: 100%; display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.feature-card .portal-lines li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .9rem; padding-bottom: .55rem; border-bottom: 1px dashed var(--line-strong); }
+.feature-card .portal-lines li:last-child { border-bottom: 0; padding-bottom: 0; }
 .portal-lines span { color: var(--ink-2); font-size: .9rem; }
 .slot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; width: 100%; padding-block: .6rem; border-bottom: 1px dashed var(--line-strong); font-variant-numeric: tabular-nums; }
 .portal-content input[type="text"], .portal-content input[type="email"], .portal-content input[type="password"], .portal-content input[type="number"], .portal-content input[type="datetime-local"], .portal-content select, .portal-content textarea { width: 100%; min-height: 48px; padding: .6rem .85rem; border: 2px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface); font: inherit; transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease); }
