@@ -96,6 +96,17 @@ html, .fi-body { font-family: var(--font); -webkit-font-smoothing: antialiased; 
 .dispatch-block.is-completed, .dispatch-block.is-passed { border-color: var(--sign-green); }
 .dispatch-block.is-pending_approval, .dispatch-block.is-theory { border-color: var(--amber); background: var(--amber-soft); }
 .dispatch-block.is-cancelled, .dispatch-block.is-no_show, .dispatch-block.is-failed { border-color: var(--sign-red); background: repeating-linear-gradient(135deg, var(--surface) 0 6px, color-mix(in srgb, var(--sign-red) 14%, var(--surface)) 6px 8px); }
+.dispatch-week { min-width: 62rem; }
+.dispatch-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.dispatch-axis .dispatch-days > div { padding: .55rem .6rem; color: var(--ink-2); font-size: .8rem; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.dispatch-cell { display: grid; align-content: start; gap: .3rem; min-height: 4.4rem; padding: .35rem; border-left: 1px solid var(--line); }
+.dispatch-chip { display: grid; gap: .05rem; padding: .25rem .4rem; border: 2px solid var(--sign-blue); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .74rem; line-height: 1.2; text-decoration: none; min-width: 0; }
+.dispatch-chip:hover { background: var(--amber-soft); }
+.dispatch-chip strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dispatch-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dispatch-chip.is-completed { border-color: var(--sign-green); }
+.dispatch-chip.is-pending_approval { border-color: var(--amber); background: var(--amber-soft); }
+.dispatch-chip.is-cancelled, .dispatch-chip.is-no_show { border-color: var(--sign-red); background: repeating-linear-gradient(135deg, var(--surface) 0 6px, color-mix(in srgb, var(--sign-red) 14%, var(--surface)) 6px 8px); }
 .dispatch-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0; padding: .7rem .9rem; border-top: 2px dashed var(--line-strong); list-style: none; }
 .dispatch-empty { padding: 1.2rem; color: var(--ink-2); }
 

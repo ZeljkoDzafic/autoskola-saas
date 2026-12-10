@@ -9,6 +9,7 @@ use App\Filament\Practice\Pages\Registers;
 use App\Filament\Practice\Pages\SchoolReports;
 use App\Filament\Practice\Pages\SchoolSubscription;
 use App\Filament\Practice\Pages\VehicleCosts;
+use App\Filament\Practice\Pages\VehicleWeekBoard;
 use App\Filament\Practice\Pages\WeeklySchedule;
 use App\Filament\Practice\Resources\BookingSettings\BookingSettingResource;
 use App\Filament\Practice\Resources\Enrollments\EnrollmentResource;
@@ -58,7 +59,7 @@ class PracticePanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,
