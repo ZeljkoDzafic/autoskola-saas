@@ -33,7 +33,7 @@
                         <div class="dispatch-who"><strong>{{ $name }}</strong><span>{{ $items->pluck('vehicle.license_plate')->filter()->unique()->implode(', ') }}</span></div>
                         <div class="dispatch-track">
                             @foreach ($items as $l)
-                                @php($from = max($startH * 60, $mins($l->starts_at))) @php($to = min($endH * 60, max($from + 30, $mins($l->ends_at))))
+                                @php($from = max($startH * 60, $mins($l->starts_at))) @php($to = min($endH * 60, max($from + 60, $mins($l->ends_at))))
                                 <a class="dispatch-block is-{{ $l->lesson_status->value }}" href="{{ route('filament.practice.resources.lessons.index') }}" style="left: {{ ($from - $startH * 60) / ($span * 60) * 100 }}%; width: {{ ($to - $from) / ($span * 60) * 100 }}%" title="{{ $l->enrollment?->student?->full_name }} · {{ __('portal.status.'.$l->lesson_status->value) }}">
                                     <strong>{{ $l->starts_at->format('H:i') }}</strong>
                                     <span>{{ $l->enrollment?->student?->full_name }}</span>

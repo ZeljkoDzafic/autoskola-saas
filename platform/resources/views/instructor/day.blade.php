@@ -61,7 +61,7 @@
             </div>
             <div class="timeline-road">
                 @foreach ($items as $item)
-                    <div class="timeline-block is-{{ $item['status'] }}" role="listitem" style="top: {{ ($item['from'] / 60 - $startHour) * $hour }}px; height: {{ max(42, ($item['to'] - $item['from']) / 60 * $hour - 3) }}px; left: calc(6px + {{ $item['lane'] }} * (100% - 6px) / {{ $laneCount }}); width: calc((100% - 6px) / {{ $laneCount }} - 4px)">
+                    <div class="timeline-block is-{{ $item['status'] }}" role="listitem" style="top: {{ ($item['from'] / 60 - $startHour) * $hour }}px; height: {{ max(66, ($item['to'] - $item['from']) / 60 * $hour - 3) }}px; left: calc(6px + {{ $item['lane'] }} * (100% - 6px) / {{ $laneCount }}); width: calc((100% - 6px) / {{ $laneCount }} - 4px)">
                         <strong>{{ sprintf('%02d:%02d', intdiv($item['from'], 60), $item['from'] % 60) }}–{{ sprintf('%02d:%02d', intdiv($item['to'], 60) % 24, $item['to'] % 60) }}</strong>
                         <span>{{ $item['title'] }}@if ($item['meta']) · {{ $item['meta'] }}@endif</span>
                         <x-sign :status="$item['sign']">{{ __('portal.status.'.($item['status'] === 'theory' ? 'scheduled' : $item['status'])) }}</x-sign>
