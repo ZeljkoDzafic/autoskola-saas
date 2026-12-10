@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Payments;
 
 use App\Domain\Billing\Installments\InstallmentPlanService;
-use App\Domain\Payments\MonriGateway;
 use App\Domain\Payments\OnlinePayments;
+use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\PaymentRejected;
 use App\Domain\Payments\PaymentsDisabled;
 use App\Models\Invoice;
@@ -72,7 +72,7 @@ final class MonriTest extends DatabaseTestCase
         Payment::create(['organization_id' => $this->org->id, 'invoice_id' => $invoice->id, 'payment_status' => 'paid', 'amount' => '20.00']);
 
         $intent = app(OnlinePayments::class)->start($student, $invoice);
-        $form = app(\App\Domain\Payments\PaymentGateway::class)->checkout($intent, ['name' => 'Amir', 'email' => 'a@example.test', 'locale' => 'bs', 'success_url' => 'https://x/s', 'cancel_url' => 'https://x/c', 'callback_url' => 'https://x/cb']);
+        $form = app(PaymentGateway::class)->checkout($intent, ['name' => 'Amir', 'email' => 'a@example.test', 'locale' => 'bs', 'success_url' => 'https://x/s', 'cancel_url' => 'https://x/c', 'callback_url' => 'https://x/cb']);
 
         $this->assertSame('100.00', $intent->amount);
         $this->assertSame('10000', $form['fields']['amount']);
