@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\LessonStatus;
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -42,11 +43,14 @@ class Lesson extends Model
     protected $fillable = [
         'organization_id', 'enrollment_id', 'instructor_id', 'vehicle_id',
         'lesson_status', 'starts_at', 'ends_at', 'notes',
-        'attendance_status',
+        'attendance_status', 'booked_via', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'training_unit', 'km_start', 'km_end',
     ];
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new InstructorVisibilityScope('column'));
+
         static::saving(function (Lesson $lesson): void {
             if ($lesson->exists && $lesson->isDirty('enrollment_id')) {
                 $lesson->attendance_status = 'pending';
@@ -67,6 +71,7 @@ class Lesson extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'attendance_recorded_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
         ];
     }
 

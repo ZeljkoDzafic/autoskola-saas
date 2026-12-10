@@ -1,0 +1,16 @@
+{
+  "id": "/instruktor",
+  "name": "Autoškola instruktor",
+  "short_name": "Instruktor",
+  "description": "Moj dan, prisustvo i bilješke o vožnji za instruktore.",
+  "lang": "sr",
+  "start_url": "/instruktor",
+  "scope": "/instruktor",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#1c1917",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

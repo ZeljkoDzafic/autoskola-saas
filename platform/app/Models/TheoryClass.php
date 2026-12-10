@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -40,8 +41,13 @@ final class TheoryClass extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'instructor_id', 'location_id', 'title', 'category', 'starts_at', 'ends_at', 'capacity',
+        'organization_id', 'instructor_id', 'location_id', 'title', 'category', 'starts_at', 'ends_at', 'capacity', 'group_label',
     ];
+
+    protected static function booted(): void
+    {
+        self::addGlobalScope(new InstructorVisibilityScope('column'));
+    }
 
     protected function casts(): array
     {

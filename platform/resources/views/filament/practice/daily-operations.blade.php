@@ -43,4 +43,17 @@
             <x-slot name="footer"><a href="{{ route($link) }}">{{ __('readiness.open') }} →</a></x-slot>
         </x-filament::section>
     @endforeach
+
+    @if ($vehicleAlerts->isNotEmpty())
+        <x-filament::section :heading="__('fleet.alerts_heading')">
+            <ul>
+                @foreach ($vehicleAlerts as $row)
+                    @foreach ($row['alerts'] as $alert)
+                        <li><strong>{{ $row['vehicle']->license_plate }}</strong>: {{ __('fleet.alert.'.$alert['type']) }}
+                            - {{ __('fleet.level.'.$alert['level']) }} ({{ $alert['date'] ? \Illuminate\Support\Carbon::parse($alert['date'])->format('d.m.Y.') : $alert['km'].' km' }})</li>
+                    @endforeach
+                @endforeach
+            </ul>
+        </x-filament::section>
+    @endif
 </x-filament-panels::page>

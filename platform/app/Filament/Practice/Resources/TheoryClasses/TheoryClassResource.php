@@ -52,6 +52,7 @@ final class TheoryClassResource extends PracticeResource
             self::tenantSelect('location_id', Location::class, 'name')->required(),
             DateTimePicker::make('starts_at')->label(__('practice.fields.starts_at'))->required()->seconds(false),
             DateTimePicker::make('ends_at')->label(__('practice.fields.ends_at'))->required()->seconds(false)->after('starts_at'),
+            TextInput::make('group_label')->label(__('registers.theory_group'))->maxLength(60),
             TextInput::make('capacity')->label(__('practice.theory.capacity'))->required()->integer()->minValue(1)->default(20),
         ]);
     }

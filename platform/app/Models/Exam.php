@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ExamStatus;
 use App\Enums\ExamType;
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -57,6 +58,8 @@ class Exam extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new InstructorVisibilityScope('column'));
+
         static::saving(function (Exam $exam): void {
             if (! $exam->isDirty('enrollment_id') || $exam->isDirty('student_id')) {
                 return;

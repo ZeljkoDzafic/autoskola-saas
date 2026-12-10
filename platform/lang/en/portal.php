@@ -13,6 +13,7 @@ return [
         'practical' => 'Practical',
     ],
     'status' => [
+        'pending_approval' => 'Pending approval',
         'scheduled' => 'Scheduled',
         'in_progress' => 'In progress',
         'completed' => 'Completed',

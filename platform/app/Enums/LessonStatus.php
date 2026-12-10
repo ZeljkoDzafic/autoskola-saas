@@ -11,4 +11,5 @@ enum LessonStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
     case NoShow = 'no_show';
+    case PendingApproval = 'pending_approval';
 }

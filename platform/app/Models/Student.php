@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Authorization\InstructorVisibilityScope;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -52,6 +53,11 @@ class Student extends Model
         'organization_id', 'user_id', 'first_name', 'last_name', 'email', 'phone', 'jmbg',
         'date_of_birth', 'medical_certificate_path', 'locale',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new InstructorVisibilityScope('student'));
+    }
 
     protected function casts(): array
     {

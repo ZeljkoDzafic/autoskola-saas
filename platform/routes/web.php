@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Instructor\MyDay;
+use App\Http\Controllers\Payments\MonriCallback;
 use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
+use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
+use App\Http\Controllers\Practice\ExportPassRate;
+use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\SchoolController;
@@ -12,6 +17,7 @@ use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\RequestLessons;
+use App\Http\Controllers\Student\SelfBooking;
 use App\Http\Middleware\SetUiLocale;
 use App\Livewire\Student\StudentLogin;
 use App\Livewire\Student\StudentPortal;
@@ -56,10 +62,26 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('
     Route::post('/', [RequestLessons::class, 'store'])->middleware('throttle:10,1')->name('store');
 });
 
+Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->name('student.booking.')->group(function (): void {
+    Route::get('/', [SelfBooking::class, 'index'])->name('index');
+    Route::post('/', [SelfBooking::class, 'store'])->middleware('throttle:20,1')->name('store');
+    Route::post('/lista-cekanja', [SelfBooking::class, 'waitlist'])->middleware('throttle:10,1')->name('waitlist');
+    Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
+    Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
+});
+
 Route::post('/student/kalendar', [CalendarFeed::class, 'issue'])
     ->middleware(['auth', 'tenant:student', 'throttle:10,1'])->name('student.calendar.issue');
 Route::get('/kalendar/{token}.ics', [CalendarFeed::class, 'show'])
     ->where('token', '[A-Za-z0-9.\-]+')->middleware('throttle:30,1')->name('student.calendar.feed');
+
+Route::middleware(['auth', 'tenant:staff'])->prefix('instruktor')->name('instructor.')->group(function (): void {
+    Route::get('/', [MyDay::class, 'index'])->name('day');
+    Route::post('/termin/{lesson}', [MyDay::class, 'recordLesson'])->whereUuid('lesson')->middleware('throttle:60,1')->name('lesson.record');
+    Route::post('/predavanje/{class}', [MyDay::class, 'recordTheory'])->whereUuid('class')->middleware('throttle:60,1')->name('theory.record');
+});
+
+Route::post('/placanje/monri/{organization}/callback', MonriCallback::class)->whereUuid('organization')->middleware('throttle:120,1')->name('payments.monri.callback');
 
 Route::post('/odjava', function (Request $request) {
     $locale = $request->session()->get('ui_locale');
@@ -78,6 +100,16 @@ Route::post('/odjava', function (Request $request) {
 Route::get('/practice/izvoz-upisa', ExportEnrollments::class)
     ->middleware(['auth', 'tenant:staff'])
     ->name('practice.enrollments.export');
+
+Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
+    ->where(['type' => 'matricna|teorija|instruktor', 'format' => 'pdf|csv'])
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.registers.download');
+
+Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
+
+Route::get('/practice/izvjestaji/troskovi-vozila.csv', ExportVehicleCosts::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.vehicle-costs');
 
 Route::get('/practice/karton-upisa/{enrollment}', PrintEnrollment::class)
     ->whereUuid('enrollment')->middleware(['auth', 'tenant:staff'])->name('practice.enrollments.print');

@@ -13,6 +13,7 @@ return [
         'practical' => 'Praktični',
     ],
     'status' => [
+        'pending_approval' => 'Čaka odobritev',
         'scheduled' => 'Načrtovano',
         'in_progress' => 'V teku',
         'completed' => 'Zaključeno',

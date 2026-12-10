@@ -42,6 +42,21 @@ Svih četiri jurisdikcija (`ba-fbih`, `ba-srp`, `rs`, `mk`) imaju `enabled=false
 
 **Ono što nije verifikovano:** nazivi polja, oznake poreskih stopa, zaglavlja i postupak storniranja su integracijski skelet, nisu potvrđeni zvaničnom dokumentacijom poreskih uprava ni stvarnim uređajem. Prije ukljucivanja bilo koje jurisdikcije potrebna je ovjera kod ovlaštenog servisera (za Srbiju sertifikacija ESIR-a) i poresko/pravno mišljenje o stopi i itemizaciji. Brčko distrikt i ostale države nisu podržani i rezultiraju greškom.
 
+## Kanali poruka, online naplata i obavještenja o vozilima (iza zastavica)
+
+Sve je isključeno dok zastavica i ključevi nisu postavljeni (fail-closed). Tajne samo u secrets manageru; ne upisivati u repo.
+
+| Funkcija | Zastavice i ključevi (`platform/config/messaging.php`, `payments.php`, `training.php`) | Napomena |
+|---|---|---|
+| SMS (Infobip) | `MESSAGING_SMS_ENABLED`, `INFOBIP_API_KEY`, `INFOBIP_BASE_URL`, `INFOBIP_SMS_SENDER` | Treći procesor: potreban DPA i registrovan sender ID (Z3) |
+| Viber | `MESSAGING_VIBER_ENABLED`, `VIBER_AUTH_TOKEN`, `VIBER_SENDER_NAME` | Traži odobren Public Account / partnera |
+| Telegram | `MESSAGING_TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN` | `chat_id` nastaje tek kad polaznik pošalje `/start` botu (webhook je otvoren zadatak) |
+| E-mail poruke | `MESSAGING_EMAIL_ENABLED` | Termini vožnje i dalje šalje `lessons:send-reminders` |
+| Online naplata (Monri) | `MONRI_ENABLED`, `MONRI_AUTHENTICITY_TOKEN`, `MONRI_MERCHANT_KEY`, `MONRI_BASE_URL` | Callback: `POST /placanje/monri/{organization}/callback`; potpis je nepotvrđen prema sandboxu |
+| Obavještenja o rokovima vozila | `VEHICLE_ALERTS_ENABLED` | Dnevni e-mail adminima škole; traži pravi mailer |
+
+Scheduler (`routes/console.php`): `reminders:send` svakih 10 minuta (bez omogućenog kanala ne radi ništa), `vehicles:notify-alerts` dnevno u 07:00. Migracija 046 traži ekstenziju `btree_gist` (`CREATE EXTENSION`); ako postojeći podaci imaju preklapanja instruktora ili vozila, migracija pada i podaci se prvo moraju ispraviti.
+
 ## Poznata ograničenja
 
 - Starije tenant tabele nemaju `FORCE ROW LEVEL SECURITY` (novije imaju). Zaštita se oslanja na to da aplikacijska rola nije vlasnik, što `deploy:check` provjerava.

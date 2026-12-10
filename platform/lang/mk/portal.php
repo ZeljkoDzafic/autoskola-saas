@@ -13,6 +13,7 @@ return [
         'practical' => 'Практичен',
     ],
     'status' => [
+        'pending_approval' => 'Чека одобрување',
         'scheduled' => 'Закажано',
         'in_progress' => 'Во тек',
         'completed' => 'Завршено',

@@ -2,6 +2,18 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Paritet s konkurencijom, kod (grana `feature/competitive-parity-code`, nespojeno)
+- Zaštita od dvostruke registracije listenera/observera (test; nema `app/Listeners`, observeri se registruju jednom).
+- Samozakazivanje termina vožnje po slobodnim terminima: raspoloživost instruktora, vozila po kategoriji i registraciji, pravila škole (najava, horizont, rok otkaza/pomjeranja, limit, minute paketa, opciono odobravanje osoblja), lista čekanja, advisory lock + `EXCLUDE USING gist` protiv preklapanja.
+- Poruke: SMS (Infobip), Viber, Telegram iza zastavica, fail-closed bez ključeva, opt-in/opt-out evidencija, dnevnik poruka, podsjetnici na termin vožnje, ispit i predavanje (`reminders:send`).
+- Interne evidencije po BiH Pravilniku (Sl. glasnik BiH 46/12 i izmjene): matična knjiga (čl. 29, polja a-h), dnevnik teorijske nastave (čl. 15, Prilog 6), dnevnik rada instruktora (čl. 16, Prilog 7); PDF A4 i CSV; oznaka NEPOTVRĐENO/INTERNO dok nadležni organ ne odluči o elektronskom vođenju (čl. 31 st. 2); šablon po državi (BiH, ostale prazan okvir). Nisu službeni obrasci; pravno nepotvrđeno.
+- Instruktorski pogled `/instruktor` (moj dan/sedmica, prisustvo, bilješke, km, evidencija održanog termina, PWA manifest); instruktor vidi samo svoje (global scope + policy).
+- Izvještaj prolaznosti (tip ispita, kategorija, instruktor, mjesečni trend, nedolasci) s CSV izvozom.
+- Vozila: evidencija servisa i goriva s troškom, tehnički i osiguranje, servis po datumu i km, upozorenja na dnevnom pregledu i dnevni e-mail (iza zastavice), izvještaj troška po vozilu.
+- Online naplata (Monri) iza zastavice: namjera plaćanja, potpisani idempotentan callback, provjera iznosa i valute; potpis nepotvrđen prema sandboxu.
+- Migracije 046-050 (sve nove tenant tabele imaju RLS + FORCE RLS), `TenantTablesRlsTest`, `dompdf/dompdf`.
+- Otvoreno: vidi T-20, T-22, T-23, T-26 do T-29 u [tasks.md](../.specify/specs/001-competitive-parity/tasks.md).
+
 ## PR #3 — Deploy i demo (spojeno 2026-12-10)
 - Servisi u `docker-compose.prod.yml` imaju prefiks `autoskola-` (zajednička Coolify mreža).
 - `STAFF_MFA_REQUIRED` se čita iz okruženja.

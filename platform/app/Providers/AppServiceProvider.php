@@ -4,24 +4,33 @@ namespace App\Providers;
 
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
+use App\Domain\Messaging\ChannelRegistry;
+use App\Domain\Payments\MonriGateway;
+use App\Domain\Payments\PaymentGateway;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
+use App\Models\BookingSetting;
 use App\Models\Enrollment;
+use App\Models\EnrollmentRegisterEntry;
 use App\Models\Exam;
 use App\Models\Instructor;
+use App\Models\InstructorAvailability;
 use App\Models\Invoice;
 use App\Models\InvoiceInstallment;
 use App\Models\Lesson;
 use App\Models\LessonRequest;
+use App\Models\LessonWaitlistEntry;
 use App\Models\Location;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\Payment;
+use App\Models\PaymentIntent;
 use App\Models\PersonalAccessToken;
 use App\Models\PriceItem;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\QuestionOption;
+use App\Models\RegisterSetting;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
@@ -34,9 +43,14 @@ use App\Models\TrainingAssignment;
 use App\Models\TrainingSubmission;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\VehicleFuelRecord;
+use App\Models\VehicleServiceRecord;
 use App\Policies\AccessAuditLogPolicy;
+use App\Policies\BookingSettingPolicy;
 use App\Policies\EnrollmentPolicy;
+use App\Policies\EnrollmentRegisterEntryPolicy;
 use App\Policies\ExamPolicy;
+use App\Policies\InstructorAvailabilityPolicy;
 use App\Policies\InstructorPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\LessonPolicy;
@@ -48,6 +62,7 @@ use App\Policies\PaymentPolicy;
 use App\Policies\PriceItemPolicy;
 use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
+use App\Policies\RegisterSettingPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
 use App\Policies\StudentPolicy;
@@ -58,7 +73,9 @@ use App\Policies\TheoryClassAttendeePolicy;
 use App\Policies\TheoryClassPolicy;
 use App\Policies\TrainingAssignmentPolicy;
 use App\Policies\UserPolicy;
+use App\Policies\VehicleFuelRecordPolicy;
 use App\Policies\VehiclePolicy;
+use App\Policies\VehicleServiceRecordPolicy;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -104,6 +121,14 @@ class AppServiceProvider extends ServiceProvider
         TestAttempt::class,
         TestAnswer::class,
         StudentProgress::class,
+        BookingSetting::class,
+        InstructorAvailability::class,
+        LessonWaitlistEntry::class,
+        EnrollmentRegisterEntry::class,
+        RegisterSetting::class,
+        VehicleServiceRecord::class,
+        VehicleFuelRecord::class,
+        PaymentIntent::class,
     ];
 
     public function register(): void
@@ -111,6 +136,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
+        $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
+        $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 
         // Fiskalizacija je fail-closed: FiscalizationRouter baca izuzetak za svaku jurisdikciju koja
@@ -170,6 +197,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TestAttempt::class, TestAttemptPolicy::class);
         Gate::policy(TestAnswer::class, TestAnswerPolicy::class);
         Gate::policy(StudentProgress::class, StudentProgressPolicy::class);
+        Gate::policy(BookingSetting::class, BookingSettingPolicy::class);
+        Gate::policy(InstructorAvailability::class, InstructorAvailabilityPolicy::class);
+        Gate::policy(EnrollmentRegisterEntry::class, EnrollmentRegisterEntryPolicy::class);
+        Gate::policy(RegisterSetting::class, RegisterSettingPolicy::class);
+        Gate::policy(VehicleServiceRecord::class, VehicleServiceRecordPolicy::class);
+        Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)
