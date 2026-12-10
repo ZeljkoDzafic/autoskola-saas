@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuditRequest;
+use App\Http\Middleware\CanonicalHost;
 use App\Http\Middleware\RequireTenant;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
@@ -22,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->trustHosts(at: fn (): array => config('app.trusted_hosts'), subdomains: false);
+        $middleware->prepend(CanonicalHost::class);
 
         $middleware->redirectGuestsTo(fn (): string => route('student.login-page'));
 

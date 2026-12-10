@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Response;
+
+/** robots.txt i sitemap.xml za javni dio (kanonski domen iz APP_URL). */
+final class SeoController extends Controller
+{
+    public function robots(): Response
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        $body = "User-agent: *\nAllow: /\nDisallow: /practice\nDisallow: /platform\nDisallow: /student\nDisallow: /instruktor\nDisallow: /kalendar\nDisallow: /api\n\nSitemap: {$base}/sitemap.xml\n";
+
+        return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function sitemap(): Response
+    {
+        $base = rtrim((string) config('app.url'), '/');
+        $urls = [$base.'/', $base.'/skole', $base.'/student/prijava'];
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        foreach ($urls as $url) {
+            $xml .= '<url><loc>'.e($url).'</loc></url>';
+        }
+
+        return response($xml.'</urlset>'."\n", 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+}

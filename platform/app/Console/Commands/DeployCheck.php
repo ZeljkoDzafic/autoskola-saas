@@ -80,6 +80,7 @@ final class DeployCheck extends Command
             ! in_array($this->configString('mail.default'), ['log', 'array'], true),
             'obavijesti i podsjetnici se ne isporucuju',
         );
+        $this->suggest('TRUSTED_HOSTS je postavljen (vozacka.net)', (array) config('app.trusted_hosts') !== []);
         $this->suggest('SENTRY_LARAVEL_DSN je postavljen', $this->configString('sentry.dsn') !== '');
     }
 

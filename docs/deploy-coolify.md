@@ -14,7 +14,7 @@ Na `apps-postgres` napraviti bazu `autoskola` i dvije uloge:
 
 1. Coolify → novi projekat `autoskola` → **Docker Compose** iz GitHub repoa `ZeljkoDzafic/autoskola-saas`, grana `main`,
    fajl `docker-compose.prod.yml`.
-2. Domen (npr. `https://autoskola.technetis.net` ili kupljeni domen) dodijeliti servisu **`autoskola-app`**, port 80.
+2. Domen `https://vozacka.net` (i `https://www.vozacka.net`) dodijeliti servisu **`autoskola-app`**, port 80 (koraci: [Prebacivanje na vozacka.net](DEPLOYMENT.md#prebacivanje-na-vozackanet)). Stari host `autoskola.technetis.net` ostaje samo kao 301 preusmjerenje (`LEGACY_HOSTS`).
 3. Env varijable (vidi `platform/.env.production.example`): `APP_KEY` (`php artisan key:generate --show`), `APP_URL`,
    `DB_HOST=10.100.0.2`, `DB_USERNAME/DB_PASSWORD` (aplikaciona uloga), `DB_MIGRATION_USERNAME/DB_MIGRATION_PASSWORD`,
    `REDIS_HOST`/`REDIS_PASSWORD`, `AWS_*` (bucket), `MAIL_*`, `SENTRY_DSN`.
