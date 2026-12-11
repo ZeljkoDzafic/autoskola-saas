@@ -966,3 +966,27 @@ CREATE TABLE school_reviews (
 -- Sekcija 60: api_keys (B4; SHA-256 tajne, scope, istek, rotacija; RLS + FORCE RLS; vidi migraciju 060).
 
 -- Sekcija 61: Javni profil skole (vidi migraciju 061): organizations.description, contact_phone, contact_email, opening_hours, verified_at (globalna tabela, bez RLS).
+
+-- Sekcija 62: Galerija skole i javne cijene u imeniku (vidi migraciju 062).
+CREATE TABLE school_gallery_images (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  path varchar(255) NOT NULL,
+  mime varchar(40) NOT NULL CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp')),
+  width integer NOT NULL CHECK (width > 0),
+  height integer NOT NULL CHECK (height > 0),
+  bytes integer NOT NULL CHECK (bytes > 0),
+  caption varchar(160),
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, path)
+);
+CREATE INDEX school_gallery_images_order ON school_gallery_images (organization_id, sort_order, created_at);
+ALTER TABLE school_gallery_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE school_gallery_images FORCE ROW LEVEL SECURITY;
+CREATE POLICY school_gallery_images_tenant_isolation ON school_gallery_images
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+CREATE POLICY school_gallery_images_public_read ON school_gallery_images FOR SELECT USING (true);
+ALTER TABLE price_items ADD COLUMN show_public boolean NOT NULL DEFAULT false;
+CREATE POLICY price_items_public_read ON price_items FOR SELECT USING (show_public AND active);

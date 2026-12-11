@@ -12,6 +12,7 @@
             'url' => route('schools.show', $school->id),
             'description' => $school->description, 'telephone' => $school->contact_phone, 'email' => $school->contact_email, 'openingHours' => $school->opening_hours,
             'address' => $school->city ? ['@type' => 'PostalAddress', 'addressLocality' => $school->city, 'addressCountry' => $school->country_code] : null,
+            'image' => count($gallery) > 0 ? route('schools.gallery.image', [$school->id, $gallery[0]->id]) : null,
             'aggregateRating' => $school->rating_count > 0 ? ['@type' => 'AggregateRating', 'ratingValue' => $school->rating_avg, 'reviewCount' => $school->rating_count, 'bestRating' => 5] : null,
         ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
         @if ($school->description)<section class="feature-card"><h2>{{ __('hybrid.about') }}</h2><p>{{ $school->description }}</p></section>@endif
@@ -23,6 +24,30 @@
                     @if ($school->contact_email)<div><dt>{{ __('hybrid.email') }}</dt><dd><a href="mailto:{{ $school->contact_email }}">{{ $school->contact_email }}</a></dd></div>@endif
                     @if ($school->opening_hours)<div><dt>{{ __('hybrid.hours') }}</dt><dd>{{ $school->opening_hours }}</dd></div>@endif
                 </dl>
+            </section>
+        @endif
+        @if (count($gallery) > 0)
+            <section class="feature-card gallery" aria-labelledby="gallery-title">
+                <h2 id="gallery-title">{{ __('gallery.public_title') }}</h2>
+                <ul class="gallery-grid">
+                    @foreach ($gallery as $photo)
+                        <li><figure>
+                            <img src="{{ route('schools.gallery.image', [$school->id, $photo->id]) }}" width="{{ $photo->width }}" height="{{ $photo->height }}" loading="lazy" decoding="async" alt="{{ $photo->caption ?? __('gallery.alt', ['name' => $school->public_name]) }}">
+                            @if ($photo->caption)<figcaption>{{ $photo->caption }}</figcaption>@endif
+                        </figure></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @if ($prices->isNotEmpty())
+            <section class="feature-card prices" aria-labelledby="prices-title">
+                <h2 id="prices-title">{{ __('gallery.prices_title') }}</h2>
+                <ul class="price-list">
+                    @foreach ($prices as $price)
+                        <li><span>{{ $price->name }}@if ($price->category) <small>({{ $price->category }})</small>@endif</span><strong>{{ number_format((float) $price->amount, 2, ',', '.') }} {{ $price->currency }}</strong></li>
+                    @endforeach
+                </ul>
+                <p class="directory-meta">{{ __('gallery.prices_note') }}</p>
             </section>
         @endif
         <p><a class="button button-accent" href="{{ route('student.login-page') }}">{{ __('hybrid.book') }} <span aria-hidden="true">→</span></a></p>

@@ -249,3 +249,12 @@ h3 { font-size: 1.7rem; letter-spacing: .005em; }
 .cta-card h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
 .directory-teaser select { min-height: 2.75rem; padding: .6rem .75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
 .directory-teaser label { display: grid; gap: .3rem; font-weight: 600; }
+
+/* Galerija i cijene u imeniku (min-width 0 i auto-fit da se na 360 px ne pojavi vodoravni scroll) */
+.gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.gallery-grid li, .gallery-grid figure { margin: 0; min-width: 0; }
+.gallery-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; background: var(--paper-2, #eee); }
+.gallery-grid figcaption { font-size: .85rem; color: var(--ink-2); margin-top: .25rem; overflow-wrap: anywhere; }
+.price-list { list-style: none; margin: 0 0 .75rem; padding: 0; }
+.price-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .5rem 0; border-bottom: 1px solid var(--line, rgba(0, 0, 0, .12)); }
+.price-list li > span { min-width: 0; overflow-wrap: anywhere; }

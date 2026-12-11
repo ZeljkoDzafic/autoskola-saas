@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
+use App\Domain\Directory\SchoolGallery;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 use UnitEnum;
 
 /** Javni profil skole za imenik (opis, grad, kontakt, radno vrijeme). Samo vlasnik/administrator; bez licnih podataka polaznika. */
@@ -53,12 +57,56 @@ final class SchoolProfile extends Page
     {
         abort_unless(self::canAccess(), 403);
 
-        return ['school' => DB::table('organizations')->where('id', app(TenantContext::class)->id())->first()];
+        $organizationId = (string) app(TenantContext::class)->id();
+
+        return ['school' => DB::table('organizations')->where('id', $organizationId)->first(), 'gallery' => app(SchoolGallery::class)->forSchool($organizationId)];
+    }
+
+    public function removeImage(string $imageId): void
+    {
+        abort_unless(self::canAccess(), 403);
+        $organizationId = (string) app(TenantContext::class)->id();
+        if (app(SchoolGallery::class)->remove($organizationId, $imageId)) {
+            $this->audit('school.gallery_image_removed', $imageId);
+            Notification::make()->success()->title(__('gallery.removed'))->send();
+        }
+    }
+
+    private function audit(string $action, string $resourceId): void
+    {
+        $organizationId = (string) app(TenantContext::class)->id();
+        DB::table('access_audit_logs')->insert([
+            'actor_user_id' => auth()->id(), 'acting_organization_id' => $organizationId, 'action' => $action,
+            'resource_type' => 'school_gallery_image', 'resource_id' => $resourceId,
+        ]);
     }
 
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('addImage')->label(__('gallery.add'))->icon(Heroicon::OutlinedPhoto)->color('gray')->modalDescription(__('gallery.help', ['max' => SchoolGallery::MAX_IMAGES]))
+                ->schema([
+                    FileUpload::make('photo')->label(__('gallery.file'))->required()->disk('local')->directory('gallery-tmp')->visibility('private')
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(SchoolGallery::MAX_UPLOAD_BYTES / 1024),
+                    TextInput::make('caption')->label(__('gallery.caption'))->maxLength(160),
+                ])
+                ->action(function (array $data): void {
+                    abort_unless(self::canAccess(), 403);
+                    $organizationId = (string) app(TenantContext::class)->id();
+                    $path = is_string($data['photo'] ?? null) ? $data['photo'] : '';
+                    try {
+                        $binary = $path !== '' && str_starts_with($path, 'gallery-tmp/') ? Storage::disk('local')->get($path) : null;
+                        $id = app(SchoolGallery::class)->add($organizationId, (string) $binary, is_string($data['caption'] ?? null) ? $data['caption'] : null);
+                        $this->audit('school.gallery_image_added', $id);
+                        Notification::make()->success()->title(__('gallery.added'))->send();
+                    } catch (InvalidArgumentException $e) {
+                        Notification::make()->danger()->title(__('gallery.'.$e->getMessage(), ['max' => SchoolGallery::MAX_IMAGES]))->send();
+                    } finally {
+                        if ($path !== '' && str_starts_with($path, 'gallery-tmp/')) {
+                            Storage::disk('local')->delete($path);
+                        }
+                    }
+                }),
             Action::make('edit')->modalDescription(__('hybrid.profile.help'))
                 ->fillForm(fn (): array => (array) DB::table('organizations')->where('id', app(TenantContext::class)->id())->first(['city', 'description', 'contact_phone', 'contact_email', 'opening_hours']))
                 ->schema([

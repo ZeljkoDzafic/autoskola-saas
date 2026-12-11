@@ -199,6 +199,8 @@ Route::get('/skole', SchoolController::class)
 
 Route::get('/autoskole/{city}', [SchoolController::class, 'city'])->where('city', '[a-z0-9-]+')->name('schools.city');
 
+Route::get('/skole/{organization}/galerija/{image}', [SchoolController::class, 'image'])
+    ->whereUuid(['organization', 'image'])->middleware('throttle:120,1')->name('schools.gallery.image');
 Route::get('/skole/{organization}', [SchoolController::class, 'show'])
     ->whereUuid('organization')->name('schools.show');
 

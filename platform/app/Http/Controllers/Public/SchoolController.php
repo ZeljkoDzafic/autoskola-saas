@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Directory\SchoolDirectory;
+use App\Domain\Directory\SchoolGallery;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Str;
 
 /**
@@ -56,11 +58,26 @@ final class SchoolController extends Controller
         ]);
     }
 
-    public function show(SchoolDirectory $directory, string $organization): Response
+    public function show(SchoolDirectory $directory, SchoolGallery $gallery, string $organization): Response
     {
         $school = $directory->search()->firstWhere('id', $organization);
         abort_if($school === null, 404);
 
-        return response()->view('public.school', ['school' => $school, 'reviews' => $directory->reviews($organization)]);
+        return response()->view('public.school', [
+            'school' => $school, 'reviews' => $directory->reviews($organization),
+            'gallery' => $gallery->forSchool($organization), 'prices' => $directory->prices($organization),
+        ]);
+    }
+
+    /** Javna slika iz galerije aktivne skole; sadrzaj je ponovo kodiran JPEG, pa je sigurno servirati ga inline. */
+    public function image(SchoolGallery $gallery, string $organization, string $image): HttpResponse
+    {
+        $contents = $gallery->publicContents($organization, $image);
+        abort_if($contents === null, 404);
+
+        return response($contents, 200, [
+            'Content-Type' => 'image/jpeg', 'Content-Disposition' => 'inline',
+            'Cache-Control' => 'public, max-age=3600', 'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

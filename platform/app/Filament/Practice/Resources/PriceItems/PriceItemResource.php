@@ -55,6 +55,7 @@ class PriceItemResource extends PracticeResource
             TextInput::make('amount')->label(__('practice.fields.amount'))->required()->numeric()->minValue(0)->maxValue(9999999999.99)->step('0.01'),
             static::choice('currency', ['BAM', 'EUR', 'RSD', 'MKD'])->required(),
             Toggle::make('active')->label(__('practice.fields.active'))->default(true),
+            Toggle::make('show_public')->label(__('gallery.show_public'))->default(false),
         ]);
     }
 
@@ -68,6 +69,7 @@ class PriceItemResource extends PracticeResource
                 fn (string $state, PriceItem $record): string => trim($state.' '.$record->currency),
             ),
             IconColumn::make('active')->label(__('practice.fields.active'))->boolean(),
+            IconColumn::make('show_public')->label(__('gallery.price_col'))->boolean(),
         ]);
     }
 
