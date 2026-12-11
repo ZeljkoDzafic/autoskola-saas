@@ -40,6 +40,6 @@ final class TheoryClassController extends Controller
             ['attended' => false]
         );
 
-        return response()->json(['data' => $attendee, 'message' => 'Prijavljen na teorijski čas'], 201);
+        return response()->json(['data' => $attendee, 'message' => 'Prijavljen na termin predavanja'], 201);
     }
 }
