@@ -304,3 +304,4 @@ h3 { font-size: 1.7rem; letter-spacing: .005em; }
 .demo-banner { padding: .75rem 1rem; border: 2px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface-2); }
 .demo-gate { display: grid; gap: 1rem; width: 100%; }
 .price-from { color: var(--ink-2); font-size: .9rem; }
+.footer-inner { flex-wrap: wrap; padding-block: .5rem; }

@@ -74,3 +74,21 @@ Odluka = vlasnik odlučuje; Podešavanje = čovjek radi operativno/konfiguraciju
 | Z6 Play Console / mobilna aplikacija (T502) | Odluka + Podešavanje | PWA je isporučen; Flutter je zasebna odluka |
 | T705 pentest | Treća strana | Eksterni pentest i remedijacija |
 | Vizuelni pregled u pravom preglednik na uređaju, pristupačnost (axe/Lighthouse) | Podešavanje | Ručna provjera vlasnika; 360 px je izmjeren samo headless Chrome-om |
+
+## Dodatno u grani `feat/competitor-tests-directory` (kod)
+
+Analiza konkurencije: `VOZACKA-KONKURENCIJA-TESTOVI-2026-12.md` (izvan repoa). Sadržaj pitanja i podaci o školama NISU uvezeni (vidi Razvrstavanje).
+
+| ID | Opis | Status |
+|---|---|---|
+| C-01 | Režimi testa: ispit (vrijeme + prag iz postavki banke), vježba po oblasti, 10 nasumičnih, moje greške; provjera odgovora uz objašnjenje; neobjavljena pitanja se nikad ne koriste (migr. 063) | [x] `PracticeModesTest` |
+| C-02 | Statistika napretka polaznika (prosjek, trend, tačnost po oblasti, pitanja s greškom) | [x] `ProgressStats`, `PracticeModesTest` |
+| C-03 | Banka pitanja: CSV/JSON uvoz i izvoz (isti format), serije uvoza, verzija banke, polje slike (samo vlastite), `legal_review` interna oznaka, bez source URL polja i bez javnog prikaza izvora | [x] `QuestionBankToolsTest` |
+| C-04 | Skidanje pitanja iz objave (pojedinačno, grupno, po seriji uvoza), reverzibilno, s audit zapisom; javna forma "Prijavi sadržaj" -> pregled u platformi | [x] `QuestionBankToolsTest`, `DiscoveryAndClaimsTest` |
+| C-05 | Javni demo test (5 vlastitih primjera, oznaka DEMO), rezultat iza besplatne registracije, token (SHA-256) bez ličnih podataka, vezivanje za nalog, marketing zasebno i neoznačeno, brisanje anonimnih nakon 30 dana, konverzija iz audita (`demo:prune --stats`) | [x] `DemoTestTest`. OTVORENO: verifikacija e-maila nije implementirana (ne postoji tok za naloge bez škole); uvjeti/obavijest o privatnosti za registraciju (Z4) |
+| C-06 | Imenik: pretraga po nazivu, filter najviše cijene, poredak po cijeni, "cijene od", SEO stranice po gradu (title, description, canonical, ItemList) | [x] `DiscoveryAndClaimsTest`. Mapa/udaljenost: NE (nema koordinata/provajdera) |
+| C-07 | Neprezeti profili škola (javni, minimalni, označeni "nije verifikovano"), zahtjev za preuzimanje (ručna provjera, odobrenje veže organizaciju), uklanjanje odmah bez prepreka, ispravka, CSV uvoz profila u platformi, nijedna automatska poruka (migr. 064, FORCE RLS) | [x] `DiscoveryAndClaimsTest`. Podaci o školama nisu uvezeni |
+
+Nove tabele (sve FORCE RLS): `question_import_batches` (tenant), `demo_attempts`, `directory_profiles`, `profile_claims`, `profile_removal_requests`, `content_reports` (globalne, politike po obrascu javne forme / `platform_operations`).
+
+Razvrstavanje (nije kod): pravni osnov i uvjeti za pitanja iz zvaničnog kataloga (mo.ks.gov.ba nije bio dostupan, HTTP 503) = Treća strana; izvor podataka o školama BiH i pravni osnov (zaštita podataka, prava baze podataka) = Odluka; outreach školama = ručno, Odluka vlasnika; verifikacija e-maila za demo registracije = Odluka; 360 px provjera novih stranica = Podešavanje (`scripts/check-360px.mjs`).
