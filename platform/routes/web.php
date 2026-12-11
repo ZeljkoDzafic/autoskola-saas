@@ -8,6 +8,7 @@ use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
+use App\Http\Controllers\Practice\ExportFinance;
 use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
@@ -155,6 +156,9 @@ Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
 
 Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
+
+Route::get('/practice/izvjestaji/{kind}.csv', ExportFinance::class)->whereIn('kind', ['invoices', 'payments'])
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.finance');
 
 Route::get('/practice/izvjestaji/troskovi-vozila.csv', ExportVehicleCosts::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.vehicle-costs');
