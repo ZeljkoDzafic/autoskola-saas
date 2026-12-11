@@ -21,6 +21,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $status
  * @property int|null $score
  * @property int|null $max_score
+ * @property string $mode
+ * @property int|null $time_limit_seconds
+ * @property int|null $pass_percent
+ * @property bool|null $passed
+ * @property bool $timed_out
+ * @property string|null $area_filter
  * @property CarbonImmutable $started_at
  * @property CarbonImmutable|null $finished_at
  * @property-read Organization $organization
@@ -41,6 +47,7 @@ final class TestAttempt extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'student_id', 'question_bank_id', 'status', 'score', 'max_score', 'started_at', 'finished_at', 'question_snapshot',
+        'mode', 'time_limit_seconds', 'pass_percent', 'passed', 'timed_out', 'area_filter',
     ];
 
     protected $hidden = ['question_snapshot'];
@@ -52,6 +59,10 @@ final class TestAttempt extends Model
             'finished_at' => 'immutable_datetime',
             'score' => 'integer',
             'max_score' => 'integer',
+            'time_limit_seconds' => 'integer',
+            'pass_percent' => 'integer',
+            'passed' => 'boolean',
+            'timed_out' => 'boolean',
             'question_snapshot' => 'array',
         ];
     }

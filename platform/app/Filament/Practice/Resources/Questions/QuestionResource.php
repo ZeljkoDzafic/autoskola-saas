@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Resources\Questions;
 
+use App\Domain\Training\QuestionPublication;
 use App\Enums\LicenseCategory;
 use App\Filament\Practice\Resources\Questions\Pages\ListQuestions;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
@@ -11,12 +12,21 @@ use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use UnitEnum;
 
 final class QuestionResource extends PracticeResource
@@ -46,6 +56,10 @@ final class QuestionResource extends PracticeResource
             Textarea::make('question_text')->label(__('training.question_text'))->required()->maxLength(4000)->columnSpanFull(),
             TextInput::make('correct_answer')->label(__('training.correct'))->required()->maxLength(1000),
             Textarea::make('explanation')->label(__('training.explanation'))->maxLength(4000)->columnSpanFull(),
+            TextInput::make('image')->label(__('questionbank.fields.image'))->maxLength(120)->regex('/^[a-z0-9][a-z0-9_-]*\.(svg|png)$/')
+                ->helperText(__('questionbank.image_help')),
+            Toggle::make('is_published')->label(__('questionbank.fields.is_published'))->default(true),
+            Toggle::make('legal_review')->label(__('questionbank.fields.legal_review'))->default(false),
         ]);
     }
 
@@ -56,6 +70,38 @@ final class QuestionResource extends PracticeResource
             TextColumn::make('questionBank.name')->label(__('training.bank')),
             TextColumn::make('area')->label(__('training.area')),
             TextColumn::make('options_count')->label(__('training.options'))->counts('options'),
+            IconColumn::make('is_published')->label(__('questionbank.fields.is_published'))->boolean(),
+            IconColumn::make('legal_review')->label(__('questionbank.fields.legal_review'))->boolean()->toggleable(isToggledHiddenByDefault: true),
+        ])->filters([
+            TernaryFilter::make('is_published')->label(__('questionbank.fields.is_published')),
+            TernaryFilter::make('legal_review')->label(__('questionbank.fields.legal_review')),
+        ])->recordActions([
+            EditAction::make()->button(),
+            Action::make('unpublish')->label(__('questionbank.takedown.action'))->color('danger')->requiresConfirmation()
+                ->visible(fn (Question $record): bool => $record->is_published)
+                ->action(function (Question $record, QuestionPublication $publication): void {
+                    $publication->unpublish([$record]);
+                }),
+            Action::make('republish')->label(__('questionbank.takedown.restore'))->color('gray')
+                ->visible(fn (Question $record): bool => ! $record->is_published)
+                ->action(function (Question $record, QuestionPublication $publication): void {
+                    $publication->republish([$record]);
+                }),
+        ], position: RecordActionsPosition::BeforeColumns)->toolbarActions([
+            BulkActionGroup::make([
+                BulkAction::make('unpublishMany')->label(__('questionbank.takedown.action'))->color('danger')->requiresConfirmation()
+                    ->action(function (Collection $records, QuestionPublication $publication): void {
+                        /** @var list<Question> $list */
+                        $list = array_values($records->all());
+                        $publication->unpublish($list, 'bulk');
+                    })->deselectRecordsAfterCompletion(),
+                BulkAction::make('republishMany')->label(__('questionbank.takedown.restore'))->color('gray')
+                    ->action(function (Collection $records, QuestionPublication $publication): void {
+                        /** @var list<Question> $list */
+                        $list = array_values($records->all());
+                        $publication->republish($list);
+                    })->deselectRecordsAfterCompletion(),
+            ]),
         ]);
     }
 

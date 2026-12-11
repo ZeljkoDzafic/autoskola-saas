@@ -1963,18 +1963,6 @@ parameters:
 			path: app/Http/Controllers/Student/PracticeTests.php
 
 		-
-			message: '#^Parameter \#2 \$answers of method App\\Domain\\Training\\PracticeTest\:\:submit\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Student/PracticeTests.php
-
-		-
-			message: '#^Parameter \#2 \$bankId of method App\\Domain\\Training\\PracticeTest\:\:start\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Student/PracticeTests.php
-
-		-
 			message: '#^Cannot access property \$id on App\\Models\\User\|null\.$#'
 			identifier: property.nonObject
 			count: 1

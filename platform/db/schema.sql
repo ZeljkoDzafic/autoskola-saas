@@ -951,7 +951,7 @@ CREATE TABLE school_reviews (
 -- invoices, lessons. Politika: organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid
 
 -- Sekcija 53: Izvor banke pitanja (T-23, vidi migraciju 053): question_banks.source_type ('unspecified' | 'school_own' | 'licensed' | 'open_license'),
--- source_name, license_name, source_version, source_url, source_checked_on; CHECK question_banks_source_complete.
+-- source_name, license_name, source_version; CHECK question_banks_source_complete (source_url i source_checked_on uklonjeni migracijom 063).
 
 -- Sekcija 54: Roditeljski pristup (T-22, vidi migraciju 054). guardian_links: pristanak, SHA-256 tajne, rok, opoziv; RLS + FORCE RLS.
 
@@ -1158,3 +1158,129 @@ ALTER TABLE messaging_link_codes ENABLE ROW LEVEL SECURITY;
 CREATE POLICY messaging_link_codes_tenant_isolation ON messaging_link_codes USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
 ALTER TABLE payment_refunds ENABLE ROW LEVEL SECURITY;
 CREATE POLICY payment_refunds_tenant_isolation ON payment_refunds USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
+
+-- Sekcija 63: Rezimi testova, objavljivanje pitanja i serije uvoza (vidi migraciju 063).
+ALTER TABLE question_banks
+  ADD COLUMN exam_question_count smallint NOT NULL DEFAULT 20 CHECK (exam_question_count BETWEEN 5 AND 100),
+  ADD COLUMN exam_minutes smallint NOT NULL DEFAULT 50 CHECK (exam_minutes BETWEEN 1 AND 180),
+  ADD COLUMN pass_percent smallint NOT NULL DEFAULT 90 CHECK (pass_percent BETWEEN 50 AND 100),
+  ADD COLUMN version integer NOT NULL DEFAULT 1 CHECK (version >= 1);
+
+CREATE TABLE question_import_batches (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  question_bank_id uuid NOT NULL REFERENCES question_banks(id),
+  label varchar(120) NOT NULL,
+  rows_imported integer NOT NULL CHECK (rows_imported >= 0),
+  created_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, id)
+);
+ALTER TABLE question_import_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE question_import_batches FORCE ROW LEVEL SECURITY;
+CREATE POLICY question_import_batches_tenant_isolation ON question_import_batches
+  USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid)
+  WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+ALTER TABLE questions
+  ADD COLUMN image varchar(120) CHECK (image IS NULL OR image ~ '^[a-z0-9][a-z0-9_-]*\.(svg|png)$'),
+  ADD COLUMN is_published boolean NOT NULL DEFAULT true,
+  ADD COLUMN legal_review boolean NOT NULL DEFAULT false,
+  ADD COLUMN import_batch_id uuid REFERENCES question_import_batches(id),
+  ADD COLUMN unpublished_at timestamptz;
+CREATE INDEX questions_bank_published ON questions (organization_id, question_bank_id) WHERE is_published;
+
+ALTER TABLE test_attempts
+  ADD COLUMN mode varchar(10) NOT NULL DEFAULT 'exam' CHECK (mode IN ('exam', 'practice', 'random', 'mistakes')),
+  ADD COLUMN time_limit_seconds integer CHECK (time_limit_seconds IS NULL OR time_limit_seconds > 0),
+  ADD COLUMN pass_percent smallint CHECK (pass_percent IS NULL OR pass_percent BETWEEN 1 AND 100),
+  ADD COLUMN passed boolean,
+  ADD COLUMN timed_out boolean NOT NULL DEFAULT false,
+  ADD COLUMN area_filter varchar(255);
+
+-- Sekcija 64: Demo test, neprezeti profili skola, zahtjevi i prijave sadrzaja (vidi migraciju 064). Globalne tabele, sve s FORCE RLS;
+-- javne politike dozvoljavaju samo ono sto forme rade, ostalo je iza autoskola.platform_operations = 'enabled'.
+ALTER TABLE users ADD COLUMN marketing_opt_in_at timestamptz;
+
+CREATE TABLE demo_attempts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  token_hash char(64) NOT NULL UNIQUE,
+  answers jsonb NOT NULL DEFAULT '{}',
+  score smallint,
+  total smallint,
+  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
+  completed_at timestamptz,
+  linked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX demo_attempts_prune ON demo_attempts (created_at) WHERE user_id IS NULL;
+ALTER TABLE demo_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE demo_attempts FORCE ROW LEVEL SECURITY;
+-- Politike: SELECT/UPDATE javno (pristup je po tajnom tokenu), INSERT samo nezavrsen anoniman pokusaj, DELETE platforma ili anoniman stariji od 30 dana.
+
+CREATE TABLE directory_profiles (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name varchar(160) NOT NULL,
+  city varchar(80) NOT NULL,
+  municipality varchar(80),
+  entity varchar(40),
+  canton varchar(80),
+  address varchar(200),
+  phone varchar(40),
+  email varchar(160),
+  website varchar(200),
+  categories text[] NOT NULL DEFAULT '{}',
+  status varchar(10) NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'removed')),
+  claimed_organization_id uuid REFERENCES organizations(id),
+  verified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (name, city)
+);
+CREATE INDEX directory_profiles_city ON directory_profiles (lower(city)) WHERE status = 'published' AND claimed_organization_id IS NULL;
+ALTER TABLE directory_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE directory_profiles FORCE ROW LEVEL SECURITY;
+-- Politike: public_read (objavljen i nepreuzet), public_removal (samo prelaz u 'removed' za jedan id iz autoskola.profile_removal, uz removal_select), platform (platform_operations).
+
+CREATE TABLE profile_claims (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id uuid NOT NULL REFERENCES directory_profiles(id) ON DELETE CASCADE,
+  contact_name varchar(120) NOT NULL,
+  contact_email varchar(160) NOT NULL,
+  contact_phone varchar(40),
+  proof text NOT NULL CHECK (char_length(proof) BETWEEN 10 AND 2000),
+  status varchar(10) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  organization_id uuid REFERENCES organizations(id),
+  decided_by uuid REFERENCES users(id),
+  decided_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX profile_claims_status ON profile_claims (status, created_at);
+ALTER TABLE profile_claims ENABLE ROW LEVEL SECURITY;
+ALTER TABLE profile_claims FORCE ROW LEVEL SECURITY;
+
+CREATE TABLE profile_removal_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id uuid NOT NULL REFERENCES directory_profiles(id) ON DELETE CASCADE,
+  kind varchar(12) NOT NULL CHECK (kind IN ('removal', 'correction')),
+  contact_email varchar(160),
+  message text CHECK (message IS NULL OR char_length(message) <= 2000),
+  status varchar(10) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+  handled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE profile_removal_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE profile_removal_requests FORCE ROW LEVEL SECURITY;
+
+CREATE TABLE content_reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind varchar(12) NOT NULL CHECK (kind IN ('copyright', 'correction', 'other')),
+  reference text NOT NULL CHECK (char_length(reference) BETWEEN 3 AND 500),
+  message text NOT NULL CHECK (char_length(message) BETWEEN 10 AND 4000),
+  contact_email varchar(160) NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+  handled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE content_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE content_reports FORCE ROW LEVEL SECURITY;

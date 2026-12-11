@@ -10,7 +10,6 @@ use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Models\QuestionBank;
 use BackedEnum;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -53,8 +52,9 @@ final class QuestionBankResource extends PracticeResource
             TextInput::make('license_name')->label(__('questionbank.fields.license_name'))->maxLength(200)
                 ->required(fn (callable $get): bool => $get('source_type') !== 'school_own'),
             TextInput::make('source_version')->label(__('questionbank.fields.source_version'))->maxLength(40),
-            TextInput::make('source_url')->label(__('questionbank.fields.source_url'))->url()->maxLength(500),
-            DatePicker::make('source_checked_on')->label(__('questionbank.fields.source_checked_on')),
+            TextInput::make('exam_question_count')->label(__('questionbank.fields.exam_question_count'))->numeric()->minValue(5)->maxValue(100)->default(20)->required(),
+            TextInput::make('exam_minutes')->label(__('questionbank.fields.exam_minutes'))->numeric()->minValue(1)->maxValue(180)->default(50)->required(),
+            TextInput::make('pass_percent')->label(__('questionbank.fields.pass_percent'))->numeric()->minValue(50)->maxValue(100)->default(90)->required()->helperText(__('questionbank.exam_help')),
         ]);
     }
 
@@ -67,6 +67,7 @@ final class QuestionBankResource extends PracticeResource
                 ->formatStateUsing(fn (string $state): string => $state === 'unspecified' ? __('questionbank.source.unspecified') : __('questionbank.types.'.$state))
                 ->color(fn (string $state): string => $state === 'unspecified' ? 'warning' : 'gray'),
             TextColumn::make('source_name')->label(__('questionbank.fields.source_name'))->placeholder('-'),
+            TextColumn::make('version')->label(__('questionbank.fields.version'))->prefix('v'),
             IconColumn::make('is_active')->label(__('practice.fields.active'))->boolean(),
         ]);
     }

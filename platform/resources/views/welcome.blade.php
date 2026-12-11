@@ -16,6 +16,7 @@
                 <a href="#platforma">{{ __('landing.platform') }}</a>
                 <a href="{{ route('student.login-page') }}">{{ __('landing.portal') }}</a>
                 <a href="{{ route('schools.directory') }}">{{ __('landing.directory') }}</a>
+                <a href="{{ route('demo.intro') }}">{{ __('training.demo.nav') }}</a>
             </nav>
             <div class="header-tools">
                 <details class="language">
@@ -178,6 +179,7 @@
                     <button class="button button-outline" type="submit">{{ __('landing.logout') }}</button>
                 </form>
             @endauth
+            <a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a>
             <a href="{{ route('filament.platform.auth.login') }}">{{ __('landing.admin') }} <span aria-hidden="true">↗</span></a>
         </div>
     </footer>

@@ -23,13 +23,23 @@ final class SchoolDirectory
     public const int MIN_EXAMS = 5;
 
     /** @var list<string> */
-    public const array SORTS = ['rating', 'pass_rate', 'name', 'city'];
+    public const array SORTS = ['rating', 'pass_rate', 'name', 'city', 'price'];
 
     /**
      * @return Collection<int, SchoolListing>
      */
-    public function search(?string $city = null, ?string $category = null, string $sort = 'rating'): Collection
+    public function search(?string $city = null, ?string $category = null, string $sort = 'rating', ?string $query = null, ?float $maxPrice = null): Collection
     {
+        $needle = $query === null ? '' : mb_strtolower(trim($query));
+        // Najniza javno objavljena cijena po skoli (u kategoriji ako je izabrana); skole bez objavljene cijene nemaju `price_from`.
+        /** @var array<string, array{amount: float, currency: string}> $prices */
+        $prices = [];
+        foreach (DB::table('price_items')->where('show_public', true)->where('active', true)
+            ->when($category !== null && $category !== '', fn ($q) => $q->where('category', $category))
+            ->orderBy('amount')->get(['organization_id', 'amount', 'currency']) as $row) {
+            $prices[self::str($row, 'organization_id')] ??= ['amount' => (float) self::str($row, 'amount'), 'currency' => self::str($row, 'currency')];
+        }
+
         /** @var array<string, array{count: int, sum: int}> $ratings */
         $ratings = [];
         foreach (DB::table('school_reviews')->where('status', 'published')->groupBy('organization_id')
@@ -51,9 +61,10 @@ final class SchoolDirectory
 
         $schools = DB::table('organizations')->where('status', 'active')
             ->when($city !== null && $city !== '', fn ($q) => $q->whereRaw('lower(city) = lower(?)', [$city]))
+            ->when($needle !== '', fn ($q) => $q->whereRaw('lower(public_name) like ?', ['%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $needle).'%']))
             ->select('id', 'legal_name', 'public_name', 'country_code', 'city', 'created_at', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'verified_at')
             ->get()
-            ->map(function (object $row) use ($ratings, $stats): SchoolListing {
+            ->map(function (object $row) use ($ratings, $stats, $prices): SchoolListing {
                 $id = self::str($row, 'id');
                 ['count' => $count, 'sum' => $sum] = $ratings[$id] ?? ['count' => 0, 'sum' => 0];
                 ['categories' => $categories, 'passed' => $passed, 'failed' => $failed] = $stats[$id] ?? ['categories' => [], 'passed' => 0, 'failed' => 0];
@@ -78,13 +89,17 @@ final class SchoolDirectory
                     contact_email: self::nullable($row, 'contact_email'),
                     opening_hours: self::nullable($row, 'opening_hours'),
                     verified: self::nullable($row, 'verified_at') !== null,
+                    price_from: $prices[$id]['amount'] ?? null,
+                    price_currency: $prices[$id]['currency'] ?? null,
                 );
             })
-            ->when($category !== null && $category !== '', fn (Collection $c) => $c->filter(fn (SchoolListing $s): bool => in_array($category, $s->categories, true)));
+            ->when($category !== null && $category !== '', fn (Collection $c) => $c->filter(fn (SchoolListing $s): bool => in_array($category, $s->categories, true)))
+            ->when($maxPrice !== null, fn (Collection $c) => $c->filter(fn (SchoolListing $s): bool => $s->price_from !== null && $s->price_from <= $maxPrice));
 
         $byName = fn (SchoolListing $a, SchoolListing $b): int => strnatcasecmp($a->public_name, $b->public_name);
         $sorted = match (in_array($sort, self::SORTS, true) ? $sort : 'rating') {
             'pass_rate' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::desc($a->pass_rate, $b->pass_rate) ?: self::desc($a->score, $b->score) ?: $byName($a, $b)),
+            'price' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::asc($a->price_from, $b->price_from) ?: self::desc($a->score, $b->score) ?: $byName($a, $b)),
             'name' => $schools->sort($byName),
             'city' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => strcasecmp($a->city ?? "\u{FFFF}", $b->city ?? "\u{FFFF}") ?: $byName($a, $b)),
             default => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::desc($a->score, $b->score) ?: self::desc($a->pass_rate, $b->pass_rate) ?: $byName($a, $b)),
@@ -118,6 +133,17 @@ final class SchoolDirectory
     {
         return DB::table('price_items')->where('organization_id', $organizationId)->where('show_public', true)->where('active', true)
             ->orderBy('category')->orderBy('name')->get(['name', 'category', 'amount', 'currency']);
+    }
+
+    /** Rastuce, sa praznim vrijednostima (bez objavljene cijene) na kraju. */
+    private static function asc(?float $a, ?float $b): int
+    {
+        return match (true) {
+            $a === null && $b === null => 0,
+            $a === null => 1,
+            $b === null => -1,
+            default => $a <=> $b,
+        };
     }
 
     /** Silazno, sa praznim vrijednostima (bez ocjena / premalo ispita) na kraju. */

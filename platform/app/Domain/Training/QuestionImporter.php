@@ -6,14 +6,17 @@ namespace App\Domain\Training;
 
 use App\Models\Question;
 use App\Models\QuestionBank;
+use App\Models\QuestionImportBatch;
 use App\Models\QuestionOption;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
 /**
- * CSV uvoz pitanja u banku (T-23). Zaglavlje: area,question_text,explanation,option_a,option_b,option_c,option_d,correct
- * (correct = a-d; opcije c i d su opcione). Sve ili nista: ako ijedan red ne prolazi validaciju, ne uvozi se nista, a greske nose broj reda.
+ * CSV/JSON uvoz pitanja u banku (T-23). CSV zaglavlje: area,question_text,explanation,option_a,option_b,option_c,option_d,correct
+ * (correct = a-d; opcije c i d su opcione), uz opcione kolone na kraju: image (ime vlastite slike, npr. stop.svg) i legal_review
+ * (true/false, interna oznaka). JSON: {"questions": [{"area","question_text","explanation","options":[...],"correct":"a","image","legal_review"}]}.
+ * Svaki uvoz je serija (`question_import_batches`) pa se moze skinuti iz objave grupno; verzija banke raste za 1. Sve ili nista: ako ijedan red ne prolazi validaciju, ne uvozi se nista, a greske nose broj reda.
  * Banka mora imati naveden izvor (ne 'unspecified'); uvoz nikad ne postavlja tvrdnju o sluzbenosti.
  */
 final class QuestionImporter
@@ -22,14 +25,16 @@ final class QuestionImporter
 
     public const int MAX_BYTES = 1_048_576;
 
-    private const array HEADER = ['area', 'question_text', 'explanation', 'option_a', 'option_b', 'option_c', 'option_d', 'correct'];
+    public const array HEADER = ['area', 'question_text', 'explanation', 'option_a', 'option_b', 'option_c', 'option_d', 'correct'];
+
+    public const array OPTIONAL = ['image', 'legal_review'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
      * @return array{imported: int, errors: list<array{line: int, key: string}>}
      */
-    public function import(QuestionBank $bank, string $csv): array
+    public function import(QuestionBank $bank, string $csv, ?string $label = null): array
     {
         if (! $bank->hasDeclaredSource()) {
             return ['imported' => 0, 'errors' => [['line' => 0, 'key' => 'source_missing']]];
@@ -47,11 +52,14 @@ final class QuestionImporter
         rewind($handle);
 
         $header = fgetcsv($handle, null, ',', '"', '');
-        if ($header === false || array_map(static fn (?string $h): string => strtolower(trim((string) $h)), $header) !== self::HEADER) {
+        $header = $header === false ? [] : array_map(static fn (?string $h): string => strtolower(trim((string) $h)), $header);
+        $extra = array_slice($header, count(self::HEADER));
+        if (array_slice($header, 0, count(self::HEADER)) !== self::HEADER || array_diff($extra, self::OPTIONAL) !== [] || count($extra) !== count(array_unique($extra))) {
             fclose($handle);
 
             return ['imported' => 0, 'errors' => [['line' => 1, 'key' => 'header']]];
         }
+        $columns = [...self::HEADER, ...$extra];
 
         $rows = [];
         $errors = [];
@@ -65,8 +73,9 @@ final class QuestionImporter
                 $errors[] = ['line' => $line, 'key' => 'too_many_rows'];
                 break;
             }
-            $cells = array_map(static fn (?string $c): string => trim((string) $c), array_pad($cells, count(self::HEADER), ''));
-            $row = array_combine(self::HEADER, array_slice($cells, 0, count(self::HEADER)));
+            $cells = array_map(static fn (?string $c): string => trim((string) $c), array_pad($cells, count($columns), ''));
+            $row = array_combine($columns, array_slice($cells, 0, count($columns)));
+            $row += ['image' => '', 'legal_review' => ''];
             $key = $this->validate($row);
             if ($key !== null) {
                 $errors[] = ['line' => $line, 'key' => $key];
@@ -81,13 +90,21 @@ final class QuestionImporter
             return ['imported' => 0, 'errors' => $errors === [] ? [['line' => 0, 'key' => 'empty']] : $errors];
         }
 
-        DB::transaction(function () use ($bank, $rows): void {
+        $actor = auth()->id() !== null ? (string) auth()->id() : null;
+        $batch = DB::transaction(function () use ($bank, $rows, $label, $actor): QuestionImportBatch {
+            $batch = QuestionImportBatch::create([
+                'organization_id' => $bank->organization_id, 'question_bank_id' => $bank->id,
+                'label' => mb_substr($label !== null && trim($label) !== '' ? trim($label) : now()->format('Y-m-d H:i'), 0, 120),
+                'rows_imported' => count($rows), 'created_by' => $actor,
+            ]);
             foreach ($rows as $row) {
                 $correctIndex = ord(strtolower($row['correct'])) - ord('a');
                 $question = Question::create([
                     'organization_id' => $bank->organization_id, 'question_bank_id' => $bank->id, 'category' => $bank->category,
                     'area' => $row['area'], 'question_text' => $row['question_text'], 'correct_answer' => $this->option($row, $correctIndex),
                     'explanation' => $row['explanation'] !== '' ? $row['explanation'] : null,
+                    'image' => $row['image'] !== '' ? $row['image'] : null, 'import_batch_id' => $batch->id,
+                    'legal_review' => in_array(strtolower($row['legal_review']), ['1', 'true', 'yes', 'da'], true),
                 ]);
                 foreach (['option_a', 'option_b', 'option_c', 'option_d'] as $i => $column) {
                     if ($row[$column] === '') {
@@ -96,16 +113,53 @@ final class QuestionImporter
                     QuestionOption::create(['organization_id' => $bank->organization_id, 'question_id' => $question->id, 'option_text' => $row[$column], 'is_correct' => $i === $correctIndex, 'sort_order' => $i]);
                 }
             }
+            $bank->increment('version');
+
+            return $batch;
         });
 
         $this->audit->record(new AuditEvent(
             action: 'question_bank.imported', resourceType: 'question_bank', resourceId: $bank->id,
-            context: ['rows' => count($rows), 'source_type' => $bank->source_type, 'source_version' => $bank->source_version],
-            actorUserId: auth()->id() !== null ? (string) auth()->id() : null, actingOrganizationId: $bank->organization_id,
+            context: ['rows' => count($rows), 'source_type' => $bank->source_type, 'source_version' => $bank->source_version, 'batch' => $batch->id],
+            actorUserId: $actor, actingOrganizationId: $bank->organization_id,
         ));
         $this->audit->flush();
 
         return ['imported' => count($rows), 'errors' => []];
+    }
+
+    /**
+     * JSON uvoz (isti format kao izvoz): pretvara se u CSV redove pa prolazi istu validaciju, sve ili nista.
+     *
+     * @return array{imported: int, errors: list<array{line: int, key: string}>}
+     */
+    public function importJson(QuestionBank $bank, string $json, ?string $label = null): array
+    {
+        $data = json_decode($json, true);
+        $items = is_array($data) && is_array($data['questions'] ?? null) ? $data['questions'] : null;
+        if ($items === null || $items === []) {
+            return ['imported' => 0, 'errors' => [['line' => 0, 'key' => 'empty']]];
+        }
+        $out = fopen('php://memory', 'w+');
+        if ($out === false) {
+            return ['imported' => 0, 'errors' => [['line' => 0, 'key' => 'unreadable']]];
+        }
+        fputcsv($out, [...self::HEADER, ...self::OPTIONAL], ',', '"', '');
+        foreach ($items as $item) {
+            $item = is_array($item) ? $item : [];
+            $options = is_array($item['options'] ?? null) ? array_values($item['options']) : [];
+            $cells = [
+                $item['area'] ?? '', $item['question_text'] ?? '', $item['explanation'] ?? '',
+                ...array_map(static fn (int $i): string => is_scalar($options[$i] ?? null) ? (string) $options[$i] : '', [0, 1, 2, 3]),
+                is_scalar($item['correct'] ?? null) ? (string) $item['correct'] : '', $item['image'] ?? '', ($item['legal_review'] ?? false) ? 'true' : 'false',
+            ];
+            fputcsv($out, array_map(static fn (mixed $c): string => is_scalar($c) ? (string) $c : '', $cells), ',', '"', '');
+        }
+        rewind($out);
+        $csv = (string) stream_get_contents($out);
+        fclose($out);
+
+        return $this->import($bank, $csv, $label);
     }
 
     /** @param array<string, string> $row */
@@ -130,6 +184,12 @@ final class QuestionImporter
         }
         if (mb_strlen($row['explanation']) > 4000) {
             return 'explanation';
+        }
+        if ($row['image'] !== '' && preg_match('/^[a-z0-9][a-z0-9_-]*\.(svg|png)$/', $row['image']) !== 1) {
+            return 'image';
+        }
+        if ($row['legal_review'] !== '' && ! in_array(strtolower($row['legal_review']), ['0', '1', 'true', 'false', 'yes', 'no', 'da', 'ne'], true)) {
+            return 'legal_review';
         }
         if (preg_match('/^[a-dA-D]$/', $row['correct']) !== 1) {
             return 'correct';

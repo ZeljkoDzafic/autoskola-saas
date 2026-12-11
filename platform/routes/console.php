@@ -14,3 +14,5 @@ Schedule::command('accounts:process-erasures')->dailyAt('03:10')->withoutOverlap
 Schedule::command('retention:review')->weeklyOn(1, '04:00')->withoutOverlapping(30);
 
 Schedule::command('vehicles:notify-alerts')->dailyAt('07:00')->withoutOverlapping(30);
+
+Schedule::command('demo:prune')->dailyAt('03:40')->withoutOverlapping(30);

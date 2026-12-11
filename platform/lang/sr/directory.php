@@ -22,7 +22,7 @@ return [
     'found' => 'Pronađeno škola: :count',
     'empty' => 'Nema škola za izabrane filtere.',
     'school' => 'Škola',
-    'sorts' => ['rating' => 'Najbolje ocenjene', 'pass_rate' => 'Najveća prolaznost', 'name' => 'Naziv', 'city' => 'Grad'],
+    'sorts' => ['rating' => 'Najbolje ocenjene', 'pass_rate' => 'Najveća prolaznost', 'name' => 'Naziv', 'city' => 'Grad', 'price' => 'Najniža cena'],
     'review' => [
         'title' => 'Ocenite svoju auto-školu',
         'intro' => 'Vaša ocena pomaže budućim polaznicima. Prikazuje se bez vašeg imena.',
@@ -34,4 +34,9 @@ return [
         'yours' => 'Vaša ocena: :rating/5',
     ],
     'moderation' => ['date' => 'Datum', 'title' => 'Ocene škola', 'hide' => 'Sakrij', 'publish' => 'Objavi', 'status' => ['published' => 'Objavljena', 'hidden' => 'Sakrivena']],
+    'search' => 'Pretraga po nazivu',
+    'max_price' => 'Najviša cena (najjeftinija objavljena stavka)',
+    'price_from' => 'Cene od :price',
+    'city_title' => 'Auto-škole: :city',
+    'city_description' => 'Auto-škole u mestu :city: ocene polaznika, prolaznost i javno objavljene cene. Prikazano: :count.',
 ];
