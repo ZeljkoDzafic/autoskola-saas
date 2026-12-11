@@ -83,3 +83,16 @@ html, .fi-body { font-family: var(--font); -webkit-font-smoothing: antialiased; 
 .dispatch-chip.is-completed { border-left-color: #15803d; background: color-mix(in srgb, #15803d 8%, var(--surface)); }
 .dispatch-chip.is-pending_approval { border-left-color: var(--amber); background: var(--amber-soft); }
 .dispatch-chip.is-cancelled, .dispatch-chip.is-no_show { border-left-color: #b91c1c; background: color-mix(in srgb, #b91c1c 7%, var(--surface)); }
+
+/* Galerija skole u panelu */
+.gallery-grid { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.gallery-grid li, .gallery-grid figure { margin: 0; min-width: 0; }
+.gallery-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
+.gallery-grid figcaption { font-size: .85rem; overflow-wrap: anywhere; }
+
+/* 360 px: flex potomci panela ne smiju se širiti prema sadržaju (široke tabele i table dispečera se skrolaju unutar sebe) */
+.fi-layout, .fi-main-ctn, .fi-main, .fi-page { min-width: 0; max-width: 100%; }
+.fi-main { box-sizing: border-box; }
+.fi-ta-ctn, .fi-ta-content-ctn, .fi-ta-table-ctn { max-width: 100%; }
+.fi-ta-content-ctn, .fi-ta-content { overflow-x: auto; }
+.dispatch-board, .vehicle-week-board, .week-board, .dispatch-scroll { max-width: 100%; overflow-x: auto; }

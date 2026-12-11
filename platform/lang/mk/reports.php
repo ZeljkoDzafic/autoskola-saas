@@ -10,7 +10,7 @@ return [
     'to' => 'До',
     'apply' => 'Прикажи',
     'enrolments' => 'Уписи',
-    'completed_lessons' => 'Одржани практични часови',
+    'completed_lessons' => 'Одржани термини за возење',
     'passed' => 'Положени испити',
     'failed' => 'Неположени испити',
     'unknown_currency' => 'Без евидентирана валута',

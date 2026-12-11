@@ -2,7 +2,14 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
-## Zatvaranje kodnih zadataka (grana `feature/close-code-tasks`, nespojeno)
+## Preostali kodni zadaci (grana `feat/remaining-code-tasks`, nespojeno)
+- Imenik: galerija škole (do 8 slika, ponovno kodiranje, RLS, javna ruta) i javne cijene (`show_public`); migracija 062.
+- 360 px: popravljen vodoravni skrol u Practice panelu; skripta `scripts/check-360px.mjs`.
+- Terminologija "termin" u preostalim bs/sr/mk/sl tekstovima i API poruci; `TerminologyTest`.
+- CSV izvoz računa i uplata; `SchemaSnapshotTest` i dopuna `db/schema.sql`; `config/filesystems.php`.
+- Razvrstavanje ne-kodnih stavki (odluka / podešavanje / treća strana) u [tasks.md](../.specify/specs/001-competitive-parity/tasks.md).
+
+## Zatvaranje kodnih zadataka (grana `feature/close-code-tasks`, spojeno u PR #11)
 - T-29: FORCE RLS na 20 starih tabela, politike sa NULLIF (prazna sesijska varijabla daje 0 redova, ne grešku); migracije 052-060.
 - T-23: izvor, licenca i verzija banke pitanja, oznaka u portalu, CSV uvoz sve-ili-ništa; bez tvrdnje "službena pitanja".
 - T-22: roditeljski pristup maloljetnom polazniku (read-only, token s istekom, pristanak, opoziv, audit); pravno nepotvrđeno.

@@ -42,3 +42,35 @@ Zahtjevi: [spec.md](spec.md). Plan: [plan.md](plan.md). Vlasnik: **K** = kod (AI
 | B3 | TOTP za osoblje, recovery kodovi, politika za vlasnika | [x] kod (`StaffTotpTest`); politika iza `OWNER_TOTP_REQUIRED` |
 | B4 | API ključevi po školi + javna API dokumentacija iz OpenAPI | [x] kod (`ApiKeyTest`) |
 | B5 | Retention pregled i admin stranica (bez brisanja) | [~] kod gotov (`RetentionReportTest`); rokovi su placeholderi (Z4) |
+
+## Dodatno zatvoreno u grani `feat/remaining-code-tasks` (kod)
+
+| ID | Opis | Status |
+|---|---|---|
+| D-03 | Galerija škole u javnom imeniku (`school_gallery_images`, RLS + FORCE + javna SELECT politika, GD ponovno kodiranje bez EXIF-a, najviše 8 slika, 5 MB, javna ruta samo za aktivne škole, upravljanje u Profilu škole, audit) | [x] `GalleryAndPricesTest` |
+| D-04 | Javne cijene u imeniku: stavka cjenovnika se objavljuje samo uz `show_public` (politika `price_items_public_read`), prikaz na profilu škole | [x] `GalleryAndPricesTest`; cijene su informativne, škola potvrđuje iznos |
+| D-05 | Provjera 360 px: izmjereno headless Chrome-om (javne stranice, portal, panel, svijetla i tamna tema); popravljen vodoravni skrol u panelu (lista termina, vozila, sedmična tabla, cjenovnik) | [x] `scripts/check-360px.mjs`, `PanelMobileCssTest`; stranice iza prijave koje nisu u demo toku (npr. `/instruktor` kao instruktor) nisu mjerene |
+| D-06 | Terminologija: "termin" umjesto "čas/lekcija" u bs/sr/hr/mk/sl tekstu i API poruci; izuzetak `registers.php` (nazivi iz Pravilnika) | [x] `TerminologyTest` |
+| D-07 | CSV izvoz računa i uplata po godini za knjigovodstvo (pravo `BillingRead`, audit `finance.exported`, zaštita od formula injectiona) | [x] `FinanceExportTest` |
+| D-08 | Provjera odstupanja `db/schema.sql` od migracija (T702); dopunjene 6 tabela koje su nedostajale | [x] `SchemaSnapshotTest` |
+| D-09 | `config/filesystems.php` (privatni `local` disk; ranije fajl nije postojao pa `Storage` nije imao konfigurisan disk) | [x] pokriveno testom galerije |
+
+## Razvrstavanje preostalog (nije kod)
+
+Odluka = vlasnik odlučuje; Podešavanje = čovjek radi operativno/konfiguraciju; Treća strana = advokat, provajder, serviser, regulator.
+
+| Stavka | Razvrstavanje | Šta tačno |
+|---|---|---|
+| Z1 GitHub Billing, CI zelen | Podešavanje | Riješiti billing, pokrenuti CI (lokalni Docker rezultati nisu zamjena) |
+| Z2 Coolify, domen, TLS, managed PG/Redis, backup/restore, monitor, Sentry | Podešavanje | Domen `vozacka.net`, DNS, restore drill (T704) |
+| Z3 e-mail, Infobip SMS, Viber, WhatsApp, Telegram bot (T-11, T-28) | Podešavanje + Treća strana | Nalozi, sender ID, DPA, odobrenja Viber/WhatsApp |
+| Z4 advokat (T-15, T-16, T-22, T-23, B1, B2, B5, T504) | Treća strana | Pisani odgovor; zatim `LEGAL_REVIEWED=true` |
+| T-17 pilot u 2-3 škole | Podešavanje | Operativa |
+| T-20/T-27 Monri sandbox, povrat, merchant ugovor (Z7) | Treća strana | Dokumentacija povrata i potvrda potpisa |
+| T-21 fiskalizacija (Z5) | Treća strana + Odluka | Prva jurisdikcija, serviser, ovjera |
+| T-24 obrasci HR/RS/SI/MK | Treća strana | Pravni pregled po državi |
+| T-25 regionalne integracije (Tuzla) | Odluka | Zapisati odluku |
+| T-26 cijene i pragovi planova; automatska naplata pretplate | Odluka + Treća strana | Cijene (vlasnik), provajder naplate |
+| Z6 Play Console / mobilna aplikacija (T502) | Odluka + Podešavanje | PWA je isporučen; Flutter je zasebna odluka |
+| T705 pentest | Treća strana | Eksterni pentest i remedijacija |
+| Vizuelni pregled u pravom preglednik na uređaju, pristupačnost (axe/Lighthouse) | Podešavanje | Ručna provjera vlasnika; 360 px je izmjeren samo headless Chrome-om |

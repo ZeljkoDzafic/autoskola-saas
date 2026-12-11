@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $amount
  * @property string $currency
  * @property bool $active
+ * @property bool $show_public
  */
 class PriceItem extends Model
 {
@@ -31,10 +32,10 @@ class PriceItem extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'code', 'name', 'category', 'amount', 'currency', 'active'];
+    protected $fillable = ['organization_id', 'code', 'name', 'category', 'amount', 'currency', 'active', 'show_public'];
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'active' => 'boolean'];
+        return ['amount' => 'decimal:2', 'active' => 'boolean', 'show_public' => 'boolean'];
     }
 }

@@ -109,6 +109,17 @@ final class SchoolDirectory
             ->orderByDesc('created_at')->limit($limit)->get(['rating', 'body', 'created_at']);
     }
 
+    /**
+     * Cijene koje je skola izricito objavila (stavka aktivna i oznacena `show_public`).
+     *
+     * @return Collection<int, \stdClass>
+     */
+    public function prices(string $organizationId): Collection
+    {
+        return DB::table('price_items')->where('organization_id', $organizationId)->where('show_public', true)->where('active', true)
+            ->orderBy('category')->orderBy('name')->get(['name', 'category', 'amount', 'currency']);
+    }
+
     /** Silazno, sa praznim vrijednostima (bez ocjena / premalo ispita) na kraju. */
     private static function desc(?float $a, ?float $b): int
     {
