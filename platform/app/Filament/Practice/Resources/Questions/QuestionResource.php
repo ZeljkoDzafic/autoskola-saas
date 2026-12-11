@@ -24,8 +24,10 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use UnitEnum;
 
@@ -75,6 +77,8 @@ final class QuestionResource extends PracticeResource
         ])->filters([
             TernaryFilter::make('is_published')->label(__('questionbank.fields.is_published')),
             TernaryFilter::make('legal_review')->label(__('questionbank.fields.legal_review')),
+            Filter::make('pending_review')->label(__('questionbank.review.pending'))
+                ->query(fn (Builder $query): Builder => $query->where('is_published', false)->whereNull('unpublished_at')),
         ])->recordActions([
             EditAction::make()->button(),
             Action::make('unpublish')->label(__('questionbank.takedown.action'))->color('danger')->requiresConfirmation()
@@ -82,8 +86,13 @@ final class QuestionResource extends PracticeResource
                 ->action(function (Question $record, QuestionPublication $publication): void {
                     $publication->unpublish([$record]);
                 }),
+            Action::make('approve')->label(__('questionbank.review.approve'))->color('success')->requiresConfirmation()
+                ->visible(fn (Question $record): bool => self::pendingReview($record))
+                ->action(function (Question $record, QuestionPublication $publication): void {
+                    $publication->republish([$record]);
+                }),
             Action::make('republish')->label(__('questionbank.takedown.restore'))->color('gray')
-                ->visible(fn (Question $record): bool => ! $record->is_published)
+                ->visible(fn (Question $record): bool => ! $record->is_published && ! self::pendingReview($record))
                 ->action(function (Question $record, QuestionPublication $publication): void {
                     $publication->republish([$record]);
                 }),
@@ -103,6 +112,12 @@ final class QuestionResource extends PracticeResource
                     })->deselectRecordsAfterCompletion(),
             ]),
         ]);
+    }
+
+    /** Neobjavljeno pitanje koje nikad nije skidano (npr. nacrt iz uvoza) ceka strucni pregled. */
+    public static function pendingReview(Question $question): bool
+    {
+        return ! $question->is_published && $question->unpublished_at === null;
     }
 
     public static function getPages(): array

@@ -1,0 +1,166 @@
+area,question_text,explanation,option_a,option_b,option_c,option_d,correct,image,legal_review
+Saobracajni znakovi,Sta u pravilu oznacava trougaoni znak sa crvenim obodom?,Znakovi opasnosti su trouglasti i upozoravaju vozaca da je ispred opasno mjesto.,Obavezan smjer,Opasnost na putu,Zabranu,Obavjestenje o objektu,b,,true
+Saobracajni znakovi,Koji oblik imaju znakovi zabrane i ogranicenja?,,Kvadratni zeleni,Osmougaoni plavi,Okrugao sa crvenim obodom,Romb zuti,c,,true
+Saobracajni znakovi,Sta znaci osmougaoni crveni znak sa natpisom STOP?,Vozac mora stati i propustiti vozila na putu na koji se ukljucuje.,Zabrana parkiranja,Kraj naselja,Obavezno zaustavljanje i ustupanje prvenstva,Dozvoljen prolaz bez zaustavljanja,c,znak-stop.svg,true
+Saobracajni znakovi,Sta znaci obrnuti crveni trougao sa bijelom pozadinom?,,Autoput,Obavezno zaustavljanje,Zabrana skretanja,Ustupi prvenstvo prolaza,d,znak-ustupi-prvenstvo.svg,true
+Saobracajni znakovi,Kakvi su u pravilu znakovi obavezne radnje?,,Kvadratni crveni,Okrugli plavi sa bijelim simbolom,Osmougaoni bijeli,Trouglasti zuti,b,,true
+Saobracajni znakovi,Sta oznacava okrugli crveni znak sa bijelom vodoravnom crtom u sredini?,,Zabranjen ulaz vozilima u ovom smjeru,Kraj zabrane,Parkiralište,Obavezan smjer,a,znak-zabrana-saobracaja.svg,true
+Saobracajni znakovi,Sta znaci okrugli plavi znak sa bijelom strelicom nadesno?,,Opasna krivina,Zabrana skretanja desno,Obavezan smjer kretanja nadesno,Slijepa ulica,c,znak-obavezno-desno.svg,true
+Saobracajni znakovi,Sta znaci okrugli znak sa crvenim obodom i precrtanim simbolom skretanja ulijevo?,,Zabrana skretanja ulijevo,Prvenstvo prolaza,Obavezno skretanje ulijevo,Kruzni tok,a,znak-zabrana-lijevo.svg,true
+Saobracajni znakovi,Sta znaci plavi kvadratni znak sa bijelim slovom P?,,Mjesto na kojem je dozvoljeno parkiranje,Autobuska stanica,Zabrana parkiranja,Pjesacka staza,a,znak-parking.svg,true
+Saobracajni znakovi,Koju boju imaju znakovi obavjestenja o objektima (npr. parkiraliste)?,,Plavu,Crnu,Zelenu samo na autoputu,Crvenu,a,,true
+Saobracajni znakovi,Sta znaci znak sa crvenim obodom i simbolom dva automobila od kojih je jedan crven?,,Preticanje dozvoljeno,Zabrana zaustavljanja,Dvosmjerni saobracaj,Zabrana preticanja,d,znak-zabrana-preticanja.svg,true
+Saobracajni znakovi,Sta znaci znak opasnosti sa simbolom pjesaka na trouglu?,,Zabrana pjesacima,Pjesacka zona,Obavezna pjesacka staza,Moguca pojava pjesaka na kolovozu,d,znak-pjesaci.svg,true
+Saobracajni znakovi,Sta oznacava znak opasnosti sa simbolom djece?,,Moguca pojava djece na putu ili uz put,Skola vozenja,Zabrana kretanja djeci,Igraliste za sve vozace,a,znak-djeca.svg,true
+Saobracajni znakovi,Sta znaci trougaoni znak sa simbolom klizavog kolovoza?,,Zabrana kretanja,Radovi na putu,Postoji opasnost od proklizavanja,Kolovoz je zatvoren,c,znak-klizav-kolovoz.svg,true
+Saobracajni znakovi,Sta znaci znak zute rombne forme sa bijelim obodom?,,Zabrana prolaza,Kraj puta,Opasna raskrsnica,Put sa prvenstvom prolaza,d,znak-put-prvenstvo.svg,true
+Saobracajni znakovi,Koji znak oznacava ulicu koja nema prolaz za vozila?,,Autobuska stanica,Slijepa ulica,Kraj autoputa,Pocetak naselja,b,znak-slijepa-ulica.svg,true
+Saobracajni znakovi,Sta znaci okrugli znak sa crvenim obodom i crnim brojem unutar bijelog polja?,,Ogranicenje brzine kretanja,Duzina naselja,Obavezna brzina,Broj puta,a,znak-ogranicenje-brzine.svg,true
+Pravila prvenstva prolaza,Kome se daje prvenstvo na raskrsnici bez znakova i bez saobracajnih svjetala?,To je osnovno pravilo desne strane u saobracaju.,Vozilu koje je brze,Vozilu koje dolazi sa desne strane,Vozilu koje dolazi sa lijeve strane,Vecem vozilu,b,,true
+Pravila prvenstva prolaza,"Kada se vozac priblizava raskrsnici na kojoj nema znakova, na sta treba obratiti paznju?",,Samo na biciklistu,Samo na pjesake sa lijeve strane,Na vozila koja dolaze sa desne strane,Nije potrebno ni na sta,c,,true
+Pravila prvenstva prolaza,Ko ima prvenstvo prolaza na raskrsnici kada je na putu znak STOP?,,Vozilo koje se zaustavilo,Uvijek vece vozilo,Niko,Vozila na putu na koji se vozac ukljucuje,d,,true
+Pravila prvenstva prolaza,Vozilo hitne pomoci sa upaljenim svjetlima i sirenom prilazi. Sta treba uraditi?,,Omoguciti mu nesmetan prolaz,Nastaviti vozite istom brzinom,Zaustaviti se sredini raskrsnice,Ubrzati,a,,true
+Pravila prvenstva prolaza,Kome vozac mora ustupiti prvenstvo na obiljezenom pjesackom prelazu?,,Samo djeci,Samo starijim osobama,Pjesacima koji su na prelazu ili ulaze na njega,Nikome,c,,true
+Pravila prvenstva prolaza,Sta treba uraditi na raskrsnici ako semafor ne radi i nema znakova?,,Proci bez zaustavljanja,Trubiti i proci,Primijeniti pravilo desne strane,Uvijek stati i sacekati,c,,true
+Pravila prvenstva prolaza,"Kada se vozac ukljucuje u saobracaj sa parkinga ili iz dvorišta, kome ustupa prvenstvo?",,Vozilima koja se krecu putem,Samo pjesacima,Samo biciklistima,Niko,a,,true
+Pravila prvenstva prolaza,Kako treba postupiti prema vozilu koje se na putu mimoilazi sa vozacem na suzenom dijelu puta sa preprekom na vasoj strani?,,Ustupiti prolaz vozilu iz suprotnog smjera,Ubrzati,Vozaci sami odlucuju,Zatrubiti i proci,a,,true
+Pravila prvenstva prolaza,Kome se daje prvenstvo pri skretanju ulijevo na raskrsnici?,,Samo pjesacima iza,Nikome,Samo vozilima iza,Vozilima koja dolaze iz suprotnog smjera i idu pravo,d,,true
+Pravila prvenstva prolaza,"Kada vozac skrece udesno na raskrsnici gdje pjesaci prelaze ulicu, mora:",,Propustiti pjesake koji prelaze,Proci prije pjesaka,Ubrzati,Zatrubiti i proci,a,,true
+Pravila prvenstva prolaza,"Kada se vozac priblizava zeljeznickom prelazu bez branika, sta mora uraditi?",,Preci bez zaustavljanja,Ubrzati,Zatrubiti i nastaviti,Smanjiti brzinu i uvjeriti se da nema voza,d,,true
+Pravila prvenstva prolaza,"Kada vozilo ispred zaustavi radi ustupanja prvenstva pjesaku, vozac iza njega:",,Treba zatrubiti i proci,Mora ga pretici,Smije ga pretici zdesna,Ne smije ga preticati na prelazu,d,,true
+Pravila prvenstva prolaza,Kako se kod kruznog toka ponasa vozac koji se ukljucuje?,,Ustupa prvenstvo vozilima u kruznom toku ako je tako oznaceno znakovima,Skrece lijevo,Ne gleda saobracaj,Uvijek ima prvenstvo,a,,true
+Pravila prvenstva prolaza,Koji znak ukazuje da vozac na raskrsnici mora ustupiti prolaz?,,Plavi kvadratni znak,Zuti romb,Okrugli plavi znak,Trougaoni znak sa crvenim obodom okrenut vrhom prema dolje,d,,true
+Pravila prvenstva prolaza,Kakvo je znacenje zute treperave signalizacije na raskrsnici?,,Svi imaju prednost,Zabrana prolaska,Obavezno zaustavljanje,Vozaci prolaze uz posebnu opreznost,d,,true
+Pravila prvenstva prolaza,Sta treba uraditi kad se u koloni ispred raskrsnice stvori guzva i nema mjesta da se raskrsnica napusti?,,Ne ulaziti na raskrsnicu dok se ne osigura prolaz,Ubaciti se pored kolone,Trubiti,Uci i cekati,a,,true
+Brzina i zaustavljanje,Sta se dogadja sa zaustavnim putem pri vecoj brzini?,,Ostaje isti,Zavisi samo od vozaca,Povecava se,Smanjuje se,c,,true
+Brzina i zaustavljanje,Od cega se sastoji zaustavni put vozila?,,Od puta reakcije i puta kocenja,Od duzine vozila,Samo od puta kocenja,Samo od puta reakcije,a,,true
+Brzina i zaustavljanje,Kako mokar kolovoz utice na zaustavni put?,,Produžava ga,Skraćuje ga,Ne utice,Zavisi od boje vozila,a,,true
+Brzina i zaustavljanje,Zasto je potrebno odrzavati sigurnosni razmak od vozila ispred?,,Da se bolje vidi reklama,Zbog potrosnje,Da bi se moglo bezbjedno zaustaviti ako vozilo ispred zakoci,Nije potrebno,c,,true
+Brzina i zaustavljanje,Kada se treba smanjiti brzina?,,Samo u naselju,Nikada,Kad su vidljivost i uslovi puta losiji,Samo noću,c,,true
+Brzina i zaustavljanje,"Ako vozilo ispred naglo zakoci, sta je najbolje uraditi?",,Skrenuti u suprotnu traku,Ubrzati,Zatrubiti i prici bliže,Zakociti i zadrzati kontrolu,d,,true
+Brzina i zaustavljanje,Sta radi vozac pri prilasku skoli ili pjesackom prelazu?,,Smanji brzinu i bude spreman na zaustavljanje,Zatrubi i prode,Ubrza,Pretice kolonu,a,,true
+Brzina i zaustavljanje,Kako magla utice na izbor brzine?,,Svjetla se gase,Vozi se istom brzinom,Brzinu treba smanjiti,Brzina se povecava,c,,true
+Brzina i zaustavljanje,Zasto treba smanjiti brzinu prije ulaska u krivinu?,,Da se zadrzi stabilnost i kontrola nad vozilom,Da se sacuva gorivo samo,Nije potrebno,Zbog znaka,a,,true
+Brzina i zaustavljanje,Sta moze dovesti do proklizavanja pri kocenju?,,Nagli pritisak na kocnicu na klizavoj podlozi,Dobre gume,Pravilno kocenje,Voznja po suhom,a,,true
+Brzina i zaustavljanje,Sto utice na duzinu puta reakcije vozaca?,,Boja vozila,Sirina puta,Marka,"Umor, nepaznja i djelovanje alkohola",d,,true
+Brzina i zaustavljanje,Sta je tacno za brzinu u gradu?,,Brzina mora biti prilagodjena okolnostima i ogranicenjima,Samo noću je ogranicena,Ogranicena je samo za teretna vozila,Moze se voziti bez ogranicenja,a,,true
+Brzina i zaustavljanje,"Nakon prolaska kroz dublju baru, kako provjeriti kocnice?",,Ne kociti,Blago kociti dok se kocnice ne osuše,Ugasiti motor,Ubrzati,b,,true
+Brzina i zaustavljanje,Koji je opasan efekat voznje po vodi velikom brzinom?,,Smanjenje potrosnje,"Aquaplaning, gubitak kontakta guma sa podlogom",Nema efekta,Povecanje prianjanja,b,,true
+Brzina i zaustavljanje,Sta radi vozac kad primijeti da ga vozilo iza prilazi vrlo blizu?,,Naglo zakoci,Ne koci naglo bez potrebe i zadrzi mirnu voznju,Skrene bez signala,Ubrza uvijek,b,,true
+Brzina i zaustavljanje,Kada je preporucljivo koristiti kocnicu motorom?,,Nikada,Na dugim nizbrdicama,Samo na ravnom,Samo u tunelu,b,,true
+Brzina i zaustavljanje,Sta moze povecati zaustavni put pri kocenju?,,Dobar kolovoz,Nove gume,Istrosene gume,Suva podloga,c,,true
+Raskrsnice,Gdje vozac mora ukljuciti pokazivac smjera pri skretanju?,,Pravovremeno prije izvodjenja manevra,Samo u naselju,Nikad,Tek kad skrene,a,,true
+Raskrsnice,Prije skretanja ulijevo na raskrsnici vozac treba:,,Zaustaviti se na sredini,Prestrojiti se u za to predvidjenu traku i dati znak,Skrenuti sa desne trake,Ubrzati,b,,true
+Raskrsnice,Gdje se vozilo postavlja prije skretanja udesno?,,Na sredini,Uz lijevu ivicu,Na suprotnoj strani,Uz desnu ivicu kolovoza,d,,true
+Raskrsnice,Koja je ispravna procedura prilikom ulaska u raskrsnicu s ogranicenom preglednoscu?,,Ubrzati,Usporiti i prici oprezno spreman na zaustavljanje,Zatrubiti,Ne gledati,b,,true
+Raskrsnice,Sta znaci crveno svjetlo na semaforu?,,Pazljivo prolazi,Dozvoljen prolaz,Zabrana prolaska i zaustavljanje,Skreni udesno,c,,true
+Raskrsnice,Sta znaci zeleno svjetlo na semaforu?,,Zabranjeno skretanje,Pazi samo na pjesake,Obavezno zaustavljanje,Prolaz je dozvoljen uz prilagodjavanje saobracajnoj situaciji,d,,true
+Raskrsnice,Sta znaci zuto svjetlo koje se pali nakon zelenog?,,Proci bez usporavanja,Trubiti,"Ako je moguce, vozac se mora zaustaviti",Ubrzati,c,,true
+Raskrsnice,"Sta radi vozac koji u raskrsnici zeli pravo, a nalazi se u traci obaveznog skretanja?",,Ide pravo,Zaustavi se,Zatrubi,Mora slijediti obaveznu strelicu na traci,d,,true
+Raskrsnice,Zasto vozac prije skretanja gleda u retrovizor?,,Da provjeri frizuru,Zbog znaka,Nije potrebno,"Da provjeri vozila iza, odnosno uz sebe",d,,true
+Raskrsnice,Gdje je zabranjeno zaustavljanje na raskrsnici?,,Na samoj raskrsnici i neposredno uz nju gdje se ometa saobracaj,Samo kod semafora,Na rubu bez smetnje,Bilo gdje,a,,true
+Raskrsnice,Sta uraditi ako je vidno polje na raskrsnici zakriveno parkiranim vozilom?,,Zatrubiti,Priblizavati se sporo i oprezno kroz kratke zaustavke,Okrenuti,Proci brzo,b,,true
+Raskrsnice,Gdje vozac treba cekati kad je crveno svjetlo na semaforu?,,Na pjesackom prelazu,Preko zaustavne linije,Ispred zaustavne linije,Na raskrsnici,c,,true
+Raskrsnice,Moze li vozac sa lijeve trake skretati udesno?,,Uvijek,Samo noću,Samo ako je to dozvoljeno oznakama na traci,Nikad,c,,true
+Raskrsnice,Koja je glavna svrha pokazivaca smjera?,,Ukras,Osvjetljenje,Obavjestavanje ostalih ucesnika o namjeri vozaca,Zamjena za sirenu,c,,true
+Raskrsnice,Kako biciklisti i vozaci motocikla utiču na paznju u raskrsnici?,,Imaju drugacija pravila,Ne treba paziti,Treba posebno paziti jer su manje uocljivi,Vozaci ih ne vide,c,,true
+Preticanje,Kada vozac smije poceti preticanje?,,Kad je vozilo ispred sporo,Kad su svjetla upaljena,Kad zeli,Kad ima dovoljno preglednosti i slobodan put,d,,true
+Preticanje,Sta je potrebno uraditi prije preticanja?,,Provjeriti saobracaj ispred i iza i dati znak,Zatrubiti,Samo ubrzati,Ugasiti svjetla,a,,true
+Preticanje,Gdje je zabranjeno preticanje?,,Na dugom pravcu,Na mjestima sa ogranicenom preglednoscu,Na autoputu uvijek,Na ravnom dijelu,b,,true
+Preticanje,Moze li se pretici na pjesackom prelazu?,,"Da, ako je prazan",Samo noću,"Ne, zabranjeno je preticati vozilo ispred prelaza",Samo motor,c,,true
+Preticanje,Koji je razlog zabrane preticanja prije vrha uspona?,,Zbog gume,Ne vidi se saobracaj iz suprotnog smjera,Nema razlika,Zbog potrošnje,b,,true
+Preticanje,Sta radi vozac kojeg vozilo iza hoce pretici?,,Mora skrenuti u suprotnu traku,Mora ubrzati,Ne smije povecavati brzinu i treba omoguciti preticanje,Mora zakociti,c,,true
+Preticanje,Kako se vraca u svoju traku nakon preticanja?,,Kad se zeli,Presjecanjem,"Kad se vozilo koje je preticano vidi u retrovizoru, uz signal i bez ometanja",Odmah,c,,true
+Preticanje,Sta znaci puna linija na sredini kolovoza?,,Nista,Dozvoljeno preticanje,Parkiranje,Zabrana prelaska preko linije,d,,true
+Preticanje,Kada je preticanje opasno?,,Danju,Na suvom kolovozu,Kad ima nepreglednih mjesta i krivina,Na ravnom putu,c,,true
+Preticanje,Smije li se pretici vozilo koje se zaustavilo radi propustanja pjesaka?,,Uvijek smije,Smije zdesna,Smije slijeva,Ne smije,d,,true
+Preticanje,Sta je poželjno ako preticanje traje duže nego što je predviđeno?,,Odustati od preticanja ako je rizicno,Ubrzati,Zatrubiti,Nastaviti bez provjere,a,,true
+Preticanje,Zasto je vazno procijeniti brzinu vozila iz suprotnog smjera prije preticanja?,,Da se osigura dovoljno prostora za bezbjedan manevar,Zbog svjetla,Zbog zabave,Nije vazno,a,,true
+Preticanje,Moze li se pretici vozilo ispred kad ono vec pokazuje da pretice trece vozilo?,,Da,Samo teretno,Ne,Samo noću,c,,true
+Preticanje,Kako se pretice biciklista?,,Sto bliže moguće,Sa dovoljnim bocnim razmakom i uz oprez,Prebrzo,Bez signala,b,,true
+Preticanje,Gdje se obicno pretice drugo vozilo?,,Bilo koje,S obje strane,S desne strane uvijek,S lijeve strane,d,,true
+Zaustavljanje i parkiranje,Gdje je zabranjeno parkirati?,,Na naplatnom mjestu,Na parkiralistu,Uz rub gdje je dozvoljeno,Na pjesackom prelazu,d,,true
+Zaustavljanje i parkiranje,Kako se vozilo parkira na kosini?,,Osigurati vozilo od kretanja kocnicom i brzinom,Ostaviti motor da radi,Zatrubiti,Samo ugasiti,a,,true
+Zaustavljanje i parkiranje,Sta znaci znak zabrane zaustavljanja i parkiranja?,,Moze se parkirati,Ne smije se ni zaustaviti ni parkirati,Samo kratko zaustavljanje,Samo za teretna,b,znak-zabrana-zaustavljanja.svg,true
+Zaustavljanje i parkiranje,Moze li se parkirati ispred ulaza u dvoriste?,,Samo noću,Uvijek,"Ne, ako se time onemogucava prolaz",Da,c,,true
+Zaustavljanje i parkiranje,"Kada se napusta vozilo, sta mora uraditi vozac?",,Ostaviti otvoren prozor,Ništa,"Ugasiti motor, zakociti i zakljucati",Ostaviti upaljen motor,c,,true
+Zaustavljanje i parkiranje,Gdje treba ostaviti vozilo ako se pokvari na putu?,,Na raskrsnici,U krivini,Na sredini,Sto dalje od kolovoza ako je moguce,d,,true
+Zaustavljanje i parkiranje,Sta se mora postaviti ako vozilo ostane na kolovozu u kvaru?,,Zeleno svjetlo,Zastavica,Nista,Sigurnosni trougao,d,,true
+Zaustavljanje i parkiranje,Sta radi vozac kada izlazi iz parkiranog vozila?,,Ne gleda,Provjeri saobracaj prije otvaranja vrata,Brzo otvori,Zatrubi,b,,true
+Zaustavljanje i parkiranje,Ima li mjesto za osobe sa invaliditetom posebne oznake?,,Ne,Za taksi,"Da, namijenjeno je samo za tu kategoriju",Za sve,c,,true
+Zaustavljanje i parkiranje,Smije li se parkirati na biciklistickoj stazi?,,Da,Samo noću,Samo kratko,Ne,d,,true
+Zaustavljanje i parkiranje,Sta je razlika izmedju zaustavljanja i parkiranja?,,Zaustavljanje je duze,Parkiranje je kraci,Nema razlike,Parkiranje je duze i vozac moze napustiti vozilo,d,,true
+Zaustavljanje i parkiranje,Moze li se zaustaviti u tunelu?,,Nikad,Uvijek,Samo u slucaju nuzde,Samo noću,c,,true
+Zaustavljanje i parkiranje,Moze li se parkirati u neposrednoj blizini zeljeznickog prelaza?,,Samo noću,Da,Ne,Samo teretno,c,,true
+Zaustavljanje i parkiranje,Gdje je prikladno ostaviti dijete u vozilu?,,"Nigdje, djecu ne treba ostavljati bez nadzora",U prtljazniku,Na sjedistu,U kolima kratko,a,,true
+Zaustavljanje i parkiranje,Moze li se parkirati na mjestu rezervisanom za autobuse?,,Samo noću,Da,Samo kratko,Ne,d,,true
+Vozac i vozilo,Koja dokumenta vozac mora nositi sa sobom?,,Samo kartu,Vozacku dozvolu i saobracajnu dozvolu,Samo licnu kartu,Samo osiguranje,b,,true
+Vozac i vozilo,Sta je neophodno uraditi prije polaska?,,Samo pritisnuti gas,Nista,Samo zatrubiti,Provjeriti ispravnost vozila i ukljuciti sigurnosni pojas,d,,true
+Vozac i vozilo,Ko mora koristiti sigurnosni pojas tokom voznje?,,Samo vozac,Niko,Vozac i putnici,Samo putnici sa pozadi,c,,true
+Vozac i vozilo,Kako se prevoze djeca u vozilu?,,Stojeci,Bez zastite,U krilu,Prema propisima u odgovarajucem sjedistu ili zastiti,d,,true
+Vozac i vozilo,Zasto je potrebno ispravno podesiti retrovizore i sjediste?,,Nije potrebno,Radi bolje vidljivosti i kontrole,Radi izgleda,Zbog zaštite od sunca,b,,true
+Vozac i vozilo,Kada se koriste duga svjetla?,,Nikad,Samo u naselju,Uvijek,Kad ne ometaju druge ucesnike u saobracaju,d,,true
+Vozac i vozilo,Sta znaci upaljena kontrolna lampica motora na instrument tabli?,,Treba ugasiti,Potrebno je provjeriti vozilo ili otici na servis,Treba ubrzati,Ništa,b,,true
+Vozac i vozilo,Zasto je vazan pravilan pritisak u gumama?,,Utice samo na boju,Nije vazan,"Utice na bezbjednost, kocenje i potrosnju",Utice samo na zvuk,c,,true
+Vozac i vozilo,Kako se postupa sa umorom za volanom?,,Ukljuciti muziku glasno,Nastaviti,Ubrzati,Napraviti pauzu i odmoriti se,d,,true
+Vozac i vozilo,Koliko su vazne ispravne kocnice?,,Zavise od godina,Nisu vazne,Zavise od boje,Veoma vazne za bezbjednost,d,,true
+Vozac i vozilo,Moze li vozac koristiti mobitel u ruci tokom voznje?,,Da,Samo kratko,"Ne, to ugrožava bezbjednost",Samo na raskrsnici,c,,true
+Vozac i vozilo,Utice li alkohol na sposobnost voznje?,,"Da, smanjuje paznju i vrijeme reakcije",Samo u malim kolicinama poboljsava,Poboljšava,Ne,a,,true
+Vozac i vozilo,Utice li umor na voznju?,,Samo noću,"Da, smanjuje paznju i vrijeme reakcije",Ne,Poboljšava,b,,true
+Vozac i vozilo,Zasto je potrebno redovno odrzavati vozilo?,,Zbog poreza,Nije potrebno,Zbog izgleda,Zbog bezbjednosti i pouzdanosti,d,,true
+Vozac i vozilo,Kako se tereti smiju prevoziti u vozilu?,,Ucvrsceno i bez ometanja vidljivosti,Neprivezano,Na krovu bez veze,Slobodno,a,,true
+Vozac i vozilo,Koliko je vazna ispravnost brisaca?,,Vazna za dobru vidljivost,Nije vazna,Samo noću,Samo ljeti,a,,true
+Vozac i vozilo,Moze li se voziti vozilo kojem je ugrožena bezbjednost?,,Ne,Samo noću,Samo kratko,Da,a,,true
+Prva pomoc,Sta je prvo potrebno uraditi na mjestu saobracajne nesrece?,,Osigurati mjesto nesrece i pozvati pomoc,Pobjeci,Fotografisati,Prici ozlijedjenom bez razmisljanja,a,,true
+Prva pomoc,Kako se osigurava mjesto nesrece?,,Zatrubiti,Ugasiti svjetla,Ostaviti kako jeste,Upaliti sigurnosna svjetla i postaviti trougao,d,,true
+Prva pomoc,"Sta uraditi ako ozlijedjeni nije pri svijesti, ali dise?",,Postaviti ga u bocni polozaj uz nadzor,Sjesti ga,Ostaviti na ledjima,Dati pice,a,,true
+Prva pomoc,Moze li se ozlijedjeni pomjerati?,,Samo noću,Nikad,Uvijek,Samo ako je neposredno ugrožen zivot,d,,true
+Prva pomoc,Kako se zaustavlja jaci vanjski krvarenje?,,Poklopiti,Direktnim pritiskom na ranu,Pranjem,Ostaviti,b,,true
+Prva pomoc,Treba li zrtvi nesrece davati hranu ili pice?,,Da,Samo vodu,Ne,Samo kafu,c,,true
+Prva pomoc,Sta znaci da ozlijedjeni ne dise?,,Treba odmah pozvati hitnu pomoc i zapoceti ozivljavanje ako znate,Staviti jastuk,Ostaviti,Pricekati,a,,true
+Prva pomoc,Kome se javlja nakon nesrece sa ozlijedjenima?,,Samo osiguranju,Nikome,Samo prijatelju,Hitnoj pomoci i policiji,d,,true
+Prva pomoc,Sta treba da se nalazi u kompletu prve pomoci u vozilu?,,Bocica,"Zavoji, gaze, rukavice i slicno",Samo hrana,Alat,b,,true
+Prva pomoc,Treba li skinuti kacigu povrijedjenom motociklisti?,,Uvijek,Samo noću,Nikad,"Samo ako je neophodno za disanje, uz maksimalan oprez",d,,true
+Prva pomoc,Kako se pruza pomoc kod opekotina?,,Hladenjem mlakom vodom i zastitom rane,Puderom,Ledom direktno,Uljem,a,,true
+Prva pomoc,Sta uraditi ako ozlijedjeni pokazuje znakove soka?,,Dati alkohol,Ostaviti,"Pokriti, umiriti i pozvati pomoc",Pustiti da hoda,c,,true
+Prva pomoc,Sta je prva pomoc?,,Hirurški zahvat,Pomoc pruzena na mjestu dogadjaja do dolaska stručne pomoci,Dijagnoza,Terapija,b,,true
+Prva pomoc,Kako se pomaze osobi koja se gusi?,,Ohrabriti kasalj i traziti pomoc,Poloziti,Dati vodu,Pustiti,a,,true
+Prva pomoc,Zasto je vazno ostati miran na mjestu nesrece?,,Nije vazno,Zbog saobracaja,Da se pruza efikasnija pomoc,Zbog policije,c,,true
+Prva pomoc,Koristi li se rukavica pri pruzanju pomoci?,,Ne,Samo noću,"Da, radi zastite",Samo ljeti,c,,true
+Prva pomoc,Ko ima obavezu pomoci ozlijedjenom?,,Niko,"Svako ko je u mogucnosti, u okviru svojih sposobnosti",Samo policija,Samo ljekar,b,,true
+Ekoloska voznja,Kako se zove nacin voznje koji smanjuje potrosnju goriva i emisiju?,,Agresivna,Rekreativna,Sportska,Ekoloska voznja,d,,true
+Ekoloska voznja,Kako ubrzavanje utice na potrosnju?,,Nagle ubrzanja povecavaju potrosnju,Ne utice,Smanjuje potrosnju,Povecava prianjanje,a,,true
+Ekoloska voznja,"Koja je prednost voznje u pravilnom, visem stepenu prenosa?",,Nizi broj obrtaja i manja potrosnja,Veći broj obrtaja,Nema,Veća buka,a,,true
+Ekoloska voznja,Kako pritisak guma utice na potrosnju?,,Povecava prianjanje,Nema,Niski pritisak povecava potrosnju,Smanjuje,c,,true
+Ekoloska voznja,Zasto se ne preporucuje dugo zagrijavanje motora u mjestu?,,Nema veze,Neophodno je,Poboljsava,Trosi gorivo i zagaduje,d,,true
+Ekoloska voznja,Moze li se potrosnja smanjiti predvidjanjem saobracaja?,,Da,Samo noću,Ne,Samo ljeti,a,,true
+Ekoloska voznja,Sta znaci kocenje motorom?,,Smanjenje brzine otpuštanjem gasa,Zaustavljanje,Skretanje,Ubrzavanje,a,,true
+Ekoloska voznja,Kako teret na krovu utice na potrosnju?,,Ne utice,Smanjuje,Povecava brzinu,Povecava potrosnju,d,,true
+Ekoloska voznja,Sta je preporuka za ukljucivanje klima uredjaja?,,Samo noću,Koristiti umjereno jer utice na potrosnju,Nikad,Uvijek,b,,true
+Ekoloska voznja,Kako zastarjelo ili neispravno vozilo utice na okolinu?,,Poboljsava,Ne utice,Moze vise zagadjivati,Smanjuje buku,c,,true
+Ekoloska voznja,Kako se tretiraju otpadna ulja i filteri vozila?,,Zakopavaju,Bacaju u prirodu,Spaljuju,Predaju se ovlastenom prikupljacu,d,,true
+Ekoloska voznja,Sta pomaze pri smanjenju buke?,,Brzo ubrzavanje,Trubljenje,Glasan auspuh,Ravnomjerna voznja i ispravan auspuh,d,,true
+Ekoloska voznja,Zasto se isplati planirati rutu?,,Veca potrosnja,Manje kilometara i manja potrosnja,Vise zastoja,Nema veze,b,,true
+Ekoloska voznja,Ugasiti motor kod duze stajanja?,,Uvijek upaljen,Nikad,Preporucuje se ako je stajanje duze,Samo ljeti,c,,true
+Ekoloska voznja,Redovni servis utice na potrosnju i emisije?,,Samo zimi,Ne,Da,Samo ljeti,c,,true
+Ekoloska voznja,Sta je dobra praksa pri ubrzavanju?,,Sa kocnicom,Blago i ravnomjerno,Naglo,Sa pedalom do kraja,b,,true
+Ekoloska voznja,Moze li voznja u previsokom stepenu prenosa pri niskoj brzini skodi motoru?,,Ne,Smanjuje buku,Poboljsava,"Da, moze opteretiti motor",d,,true
+Ekoloska voznja,Kako se smanjuje otpor vazduha?,,Ne moze,Dodavanjem tereta,Skidanjem nepotrebnog tereta sa krova,Otvaranjem prozora,c,,true
+Odgovornost,Ko snosi odgovornost za bezbjednost putnika u vozilu?,,Vozac je odgovoran za svoje postupke i bezbjednost,Policija,Putnici,Niko,a,,true
+Odgovornost,Moze li vozac pod uticajem alkohola upravljati vozilom?,,Ne,Samo noću,Da,Samo malo,a,,true
+Odgovornost,Sta radi vozac koji je ucestvovao u saobracajnoj nesreci?,,Nastavi,Ignorise,Pobjegne,"Zaustavi se i pruza pomoc, obavijesti nadlezne",d,,true
+Odgovornost,Smije li vozac napustiti mjesto nesrece?,,Samo ako zuri,Samo noću,Ne,Da,c,,true
+Odgovornost,Mora li vozilo imati vazece osiguranje od odgovornosti?,,Ne,Samo ljeti,Samo noću,"Da, ako se koristi u saobracaju",d,,true
+Odgovornost,Ko se smatra ucesnikom u saobracaju?,,Samo pjesaci,Samo policija,Svako ko se krece putem,Samo vozaci,c,,true
+Odgovornost,Sta znaci defanzivna voznja?,,Brza voznja,Voznja noću,Voznja predvidjanjem opasnosti i izbjegavanjem rizika,Agresivna voznja,c,,true
+Odgovornost,Zasto ne treba izazivati druge vozace?,,Ugrozava bezbjednost svih,Nije bitno,Zbog novca,Zabavno,a,,true
+Odgovornost,Smije li vozac pod uticajem droga upravljati vozilom?,,Samo noću,Ne,Da,Samo kratko,b,,true
+Odgovornost,"Koja je odgovornost prema ranjivim ucesnicima, kao sto su djeca i stariji?",,Nema,Ignorisanje,Ista kao ostali,Posebna paznja i prilagodjavanje brzine,d,,true
+Odgovornost,Sta treba uraditi kada vozac primijeti da je sam postao nesiguran u voznji?,,Ugasiti svjetla,Zaustaviti se i odmoriti,Ubrzati,Nastaviti,b,,true
+Odgovornost,Moze li vozac dozvoliti nekome bez dozvole da upravlja vozilom?,,Ne,Samo kratko,Da,Samo noću,a,,true
+Odgovornost,Zasto je vazno postovati saobracajne propise?,,Nije vazno,Radi sigurnosti svih ucesnika,Zbog policije,Zbog kazni,b,,true
+Odgovornost,Sta pokazuje poštovanje prema drugim ucesnicima u saobracaju?,,Trubljenje,Preticanje,Ubrzanje,Ustupanje prolaza i strpljenje,d,,true
+Odgovornost,Kako se ponasa vozac prema pjesacima na prelazu?,,Pretice ih,Ubrza,Trubi,Propusti ih,d,,true
+Odgovornost,Sta je odgovornost mladog vozaca?,,Poštovati propise i voziti oprezno,Voziti brzo,Ignorisati propise,Pratiti druge,a,,true
+Odgovornost,Koja je posljedica ignorisanja crvenog svjetla?,,Nema,Povecana opasnost od sudara i sankcije,Zabava,Pohvala,b,,true
+Odgovornost,Moze li vozac pod uticajem umora upravljati vozilom?,,"Ne treba, jer je ugrozeno",Samo kratko,Uvijek,Samo noću,a,,true

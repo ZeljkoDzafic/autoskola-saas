@@ -66,7 +66,7 @@ final class ListQuestions extends ListRecords
                         ->options(fn (): array => QuestionImportBatch::query()->where('organization_id', app(TenantContext::class)->id())->orderByDesc('created_at')->limit(50)->get()
                             ->mapWithKeys(fn (QuestionImportBatch $b): array => [$b->id => $b->label.' ('.$b->rows_imported.')'])->all()),
                     Select::make('direction')->label(__('questionbank.takedown.direction'))->required()->default('down')
-                        ->options(['down' => __('questionbank.takedown.action'), 'up' => __('questionbank.takedown.restore')]),
+                        ->options(['down' => __('questionbank.takedown.action'), 'up' => __('questionbank.takedown.restore').' / '.__('questionbank.review.approve_batch')]),
                 ])
                 ->action(function (array $data, QuestionPublication $publication): void {
                     $batch = QuestionImportBatch::query()->where('organization_id', app(TenantContext::class)->id())->whereKey($data['batch'])->firstOrFail();

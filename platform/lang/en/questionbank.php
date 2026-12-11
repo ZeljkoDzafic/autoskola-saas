@@ -63,6 +63,11 @@ return [
         'direction' => 'Action',
         'done' => 'Questions changed: :count',
     ],
+    'review' => [
+        'pending' => 'Awaiting expert review',
+        'approve' => 'Approve for publishing',
+        'approve_batch' => 'Approve batch',
+    ],
     'export' => [
         'action' => 'Export bank',
         'format' => 'Format',
