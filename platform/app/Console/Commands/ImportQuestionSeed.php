@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /** Uvozi seed fajl (CSV ili JSON) kroz postojeci QuestionImporter u jednu seriju; seriju skida admin akcija "Skini seriju". */
 final class ImportQuestionSeed extends Command
 {
-    protected $signature = 'questions:import-seed {path : Putanja do CSV ili JSON fajla} {--bank= : ID banke pitanja} {--label=Seed : Naziv serije} {--draft : Pitanja ostaju neobjavljena (cekaju strucni pregled) dok se ne odobre} {--images= : Direktorij sa slikama pitanja (zadano: images/ pored seed fajla, ako postoji)}';
+    protected $signature = 'questions:import-seed {path : Putanja do CSV ili JSON fajla} {--bank= : ID banke pitanja} {--label=Seed : Naziv serije} {--draft : Pitanja ostaju neobjavljena (cekaju strucni pregled) dok se ne odobre} {--images= : Direktorij sa slikama pitanja (zadano: images/ pored seed fajla, ako postoji)} {--organization= : ID autoskole banke; obavezno u produkciji, gdje RLS bez konteksta skriva banku}';
 
     protected $description = 'Uvozi seed fajl pitanja u banku kao jednu seriju uvoza (sve ili nista)';
 
@@ -30,9 +30,19 @@ final class ImportQuestionSeed extends Command
 
             return self::FAILURE;
         }
-        $bank = QuestionBank::query()->withoutGlobalScopes()->whereKey((string) $this->option('bank'))->first();
+        $find = fn (): ?QuestionBank => QuestionBank::query()->withoutGlobalScopes()->whereKey((string) $this->option('bank'))->first();
+        // Produkcijska uloga nema BYPASSRLS, a RLS je FORCE: bez postavljene organizacije banka je
+        // nevidljiva i prije bilo kakvog uvoza. Sa --organization se kontekst postavlja odmah.
+        $organization = $this->option('organization');
+        $bank = is_string($organization) && $organization !== ''
+            ? DB::transaction(function () use ($postgres, $organization, $find): ?QuestionBank {
+                $postgres->set($organization);
+
+                return $find();
+            })
+            : $find();
         if ($bank === null) {
-            $this->error('Banka pitanja nije pronadjena (--bank).');
+            $this->error('Banka pitanja nije pronadjena (--bank). U produkciji dodaj i --organization=<ID autoskole>.');
 
             return self::FAILURE;
         }
