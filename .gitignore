@@ -21,3 +21,8 @@ platform/public/mix-manifest.json
 /platform/public/fonts/filament/
 /platform/storage/framework/testing/
 /platform/storage/*.key
+
+# marketing: video binarni fajlovi se ne verzionišu
+marketing/**/*.mp4
+marketing/**/*.mov
+marketing/**/*.webm
