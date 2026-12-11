@@ -25,7 +25,7 @@ final class SchoolGallery
 
     private const string DISK = 'local';
 
-    /** @return list<object{id: string, path: string, caption: ?string, width: int, height: int}> */
+    /** @return array<int, \stdClass> */
     public function forSchool(string $organizationId): array
     {
         return DB::table('school_gallery_images')->where('organization_id', $organizationId)
@@ -92,7 +92,7 @@ final class SchoolGallery
             return false;
         }
         DB::table('school_gallery_images')->where('organization_id', $organizationId)->where('id', $imageId)->delete();
-        Storage::disk(self::DISK)->delete((string) $row->path);
+        Storage::disk(self::DISK)->delete($this->path($row));
 
         return true;
     }
@@ -102,10 +102,15 @@ final class SchoolGallery
     {
         $row = DB::table('school_gallery_images as g')->join('organizations as o', 'o.id', '=', 'g.organization_id')
             ->where('o.status', 'active')->where('g.organization_id', $organizationId)->where('g.id', $imageId)->first(['g.path']);
-        if ($row === null || ! Storage::disk(self::DISK)->exists((string) $row->path)) {
+        if ($row === null || ! Storage::disk(self::DISK)->exists($this->path($row))) {
             return null;
         }
 
-        return Storage::disk(self::DISK)->get((string) $row->path);
+        return Storage::disk(self::DISK)->get($this->path($row));
+    }
+
+    private function path(object $row): string
+    {
+        return is_string($row->path ?? null) ? $row->path : '';
     }
 }
