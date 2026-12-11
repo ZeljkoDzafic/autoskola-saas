@@ -63,6 +63,11 @@ return [
         'direction' => 'Radnja',
         'done' => 'Promijenjeno pitanja: :count',
     ],
+    'review' => [
+        'pending' => 'Čeka stručni pregled',
+        'approve' => 'Odobri objavu',
+        'approve_batch' => 'Odobri seriju',
+    ],
     'export' => [
         'action' => 'Izvoz banke',
         'format' => 'Format',
