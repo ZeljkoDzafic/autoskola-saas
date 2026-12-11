@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Directory\ProfileDirectory;
 use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
@@ -15,7 +16,7 @@ final class SeoController extends Controller
     public function robots(): Response
     {
         $base = rtrim(config()->string('app.url'), '/');
-        $body = "User-agent: *\nAllow: /\nDisallow: /practice\nDisallow: /platform\nDisallow: /student\nDisallow: /instruktor\nDisallow: /kalendar\nDisallow: /api\n\nSitemap: {$base}/sitemap.xml\n";
+        $body = "User-agent: *\nAllow: /\nDisallow: /practice\nDisallow: /platform\nDisallow: /student\nDisallow: /instruktor\nDisallow: /kalendar\nDisallow: /api\nDisallow: /demo-test/zavrseno\nDisallow: /demo-test/rezultat\nDisallow: /profil/*/\n\nSitemap: {$base}/sitemap.xml\n";
 
         return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
@@ -23,10 +24,11 @@ final class SeoController extends Controller
     public function sitemap(): Response
     {
         $base = rtrim(config()->string('app.url'), '/');
-        $urls = [$base.'/', $base.'/skole', $base.'/student/prijava'];
+        $urls = [$base.'/', $base.'/skole', $base.'/student/prijava', $base.'/demo-test'];
         // Imenik: stranica po gradu i profil svake aktivne skole.
-        foreach (app(SchoolDirectory::class)->cities() as $city) {
-            $urls[] = $base.'/autoskole/'.Str::slug($city);
+        $cities = collect([...app(SchoolDirectory::class)->cities(), ...app(ProfileDirectory::class)->cities()])->map(fn (string $c): string => Str::slug($c))->unique();
+        foreach ($cities as $slug) {
+            $urls[] = $base.'/autoskole/'.$slug;
         }
         foreach (app(SchoolDirectory::class)->search() as $school) {
             $urls[] = $base.'/skole/'.$school->id;

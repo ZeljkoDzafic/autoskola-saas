@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Directory\ProfileDirectory;
 use App\Domain\Directory\SchoolDirectory;
 use App\Domain\Directory\SchoolGallery;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -16,24 +18,29 @@ use Illuminate\Support\Str;
  */
 final class SchoolController extends Controller
 {
-    public function __invoke(Request $request, SchoolDirectory $directory)
+    public function __invoke(Request $request, SchoolDirectory $directory, ProfileDirectory $profiles)
     {
         $request->validate([
             'city' => ['nullable', 'string', 'max:80'],
             'category' => ['nullable', 'string', 'max:10'],
             'sort' => ['nullable', 'string', 'in:'.implode(',', SchoolDirectory::SORTS)],
+            'q' => ['nullable', 'string', 'max:80'],
+            'max_price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ]);
-        $filters = ['city' => $request->string('city')->trim()->toString(), 'category' => $request->string('category')->trim()->toString()];
+        $filters = [
+            'city' => $request->string('city')->trim()->toString(), 'category' => $request->string('category')->trim()->toString(),
+            'q' => $request->string('q')->trim()->toString(), 'max_price' => $request->filled('max_price') ? $request->string('max_price')->trim()->toString() : '',
+        ];
         $sort = $request->string('sort', 'rating')->toString() ?: 'rating';
-        $schools = $directory->search($filters['city'], $filters['category'], $sort);
+        $schools = $directory->search($filters['city'], $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price']);
 
         // Preglednik dobija stranicu imenika; API klijenti (Accept: application/json) dobijaju JSON.
         if ($request->route()?->getName() === 'schools.directory' && $request->prefers(['text/html', 'application/json']) === 'text/html') {
             $categories = $directory->search()->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all();
 
             return response()->view('public.schools', [
-                'schools' => $schools, 'cities' => $directory->cities(), 'categories' => $categories,
-                'filters' => $filters + ['sort' => $sort],
+                'schools' => $schools, 'cities' => $this->cities($directory, $profiles), 'categories' => $categories,
+                'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters),
             ]);
         }
 
@@ -44,18 +51,61 @@ final class SchoolController extends Controller
     }
 
     /** Stranica imenika po gradu (/autoskole/{grad}): kanonski URL za SEO; nepoznat grad je 404. */
-    public function city(Request $request, SchoolDirectory $directory, string $city): Response
+    public function city(Request $request, SchoolDirectory $directory, ProfileDirectory $profiles, string $city): Response
     {
-        $name = collect($directory->cities())->first(fn (string $c): bool => Str::slug($c) === $city);
+        $request->validate([
+            'category' => ['nullable', 'string', 'max:10'], 'q' => ['nullable', 'string', 'max:80'], 'max_price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'sort' => ['nullable', 'string', 'in:'.implode(',', SchoolDirectory::SORTS)],
+        ]);
+        $cities = $this->cities($directory, $profiles);
+        $name = null;
+        foreach ($cities as $candidate) {
+            if (Str::slug($candidate) === $city) {
+                $name = $candidate;
+                break;
+            }
+        }
         abort_if($name === null, 404);
-        $category = $request->string('category')->trim()->toString();
+        $filters = [
+            'city' => $name, 'category' => $request->string('category')->trim()->toString(), 'q' => $request->string('q')->trim()->toString(),
+            'max_price' => $request->filled('max_price') ? $request->string('max_price')->trim()->toString() : '',
+        ];
         $sort = in_array($request->string('sort')->toString(), SchoolDirectory::SORTS, true) ? $request->string('sort')->toString() : 'rating';
         $categories = $directory->search()->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all();
+        $schools = $directory->search($name, $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price']);
 
         return response()->view('public.schools', [
-            'schools' => $directory->search($name, $category, $sort), 'cities' => $directory->cities(), 'categories' => $categories,
-            'filters' => ['city' => $name, 'category' => $category, 'sort' => $sort],
+            'schools' => $schools, 'cities' => $cities, 'categories' => $categories,
+            'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters), 'seoCity' => $name,
         ]);
+    }
+
+    /**
+     * Gradovi iz imenika preuzetih skola i neprezetih profila, bez duplikata.
+     *
+     * @return list<string>
+     */
+    private function cities(SchoolDirectory $directory, ProfileDirectory $profiles): array
+    {
+        $unique = [];
+        foreach ([...$directory->cities(), ...$profiles->cities()] as $city) {
+            $unique[mb_strtolower($city)] ??= $city;
+        }
+        $cities = array_values($unique);
+        natcasesort($cities);
+
+        return array_values($cities);
+    }
+
+    /**
+     * Neprezeti profili nemaju cijene ni ocjene, pa se ne prikazuju kad je trazen filter po cijeni.
+     *
+     * @param  array<string, string>  $filters
+     * @return Collection<int, \stdClass>
+     */
+    private function unclaimed(ProfileDirectory $profiles, array $filters): Collection
+    {
+        return $filters['max_price'] !== '' ? new Collection : $profiles->unclaimed($filters['city'], $filters['category'], $filters['q']);
     }
 
     public function show(SchoolDirectory $directory, SchoolGallery $gallery, string $organization): Response

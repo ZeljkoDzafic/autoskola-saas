@@ -4,18 +4,23 @@ use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Instructor\MyDay;
 use App\Http\Controllers\Payments\MonriCallback;
+use App\Http\Controllers\Platform\ManageDirectory;
 use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
 use App\Http\Controllers\Practice\ExportFinance;
 use App\Http\Controllers\Practice\ExportPassRate;
+use App\Http\Controllers\Practice\ExportQuestionBank;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
 use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\AccountRequestController;
 use App\Http\Controllers\Public\ApiDocsController;
+use App\Http\Controllers\Public\ContentReportController;
+use App\Http\Controllers\Public\DemoTestController;
 use App\Http\Controllers\Public\GuardianView;
+use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Student\Announcements;
@@ -71,6 +76,7 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/testovi')->name('
     Route::post('/', [PracticeTests::class, 'start'])->name('start');
     Route::get('/{attempt}', [PracticeTests::class, 'show'])->whereUuid('attempt')->name('show');
     Route::post('/{attempt}', [PracticeTests::class, 'submit'])->whereUuid('attempt')->name('submit');
+    Route::post('/{attempt}/provjera', [PracticeTests::class, 'check'])->whereUuid('attempt')->middleware('throttle:120,1')->name('check');
 });
 
 Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('student.lesson-requests.')->group(function (): void {
@@ -154,6 +160,10 @@ Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
     ->where(['type' => 'matricna|teorija|instruktor', 'format' => 'pdf|csv'])
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.registers.download');
 
+Route::get('/practice/pitanja/izvoz/{bank}.{format}', ExportQuestionBank::class)
+    ->whereUuid('bank')->whereIn('format', ['csv', 'json'])
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.question-banks.export');
+
 Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
 
@@ -173,6 +183,15 @@ Route::middleware('auth')->prefix('platform/operacije')->name('platform.operatio
     Route::post('/licence/{organization}/{license}/opoziv', [ManageOperations::class, 'revoke'])->whereUuid(['organization', 'license'])->name('revoke');
     Route::post('/poruke', [ManageOperations::class, 'publish'])->name('publish');
     Route::post('/poruke/{organization}/{announcement}/povuci', [ManageOperations::class, 'withdraw'])->whereUuid(['organization', 'announcement'])->name('withdraw');
+});
+
+Route::middleware('auth')->prefix('platform/imenik')->name('platform.directory.')->group(function (): void {
+    Route::post('/preuzimanje/{claim}/odobri', [ManageDirectory::class, 'approve'])->whereUuid('claim')->name('claim.approve');
+    Route::post('/preuzimanje/{claim}/odbij', [ManageDirectory::class, 'reject'])->whereUuid('claim')->name('claim.reject');
+    Route::post('/uklanjanje/{change}/gotovo', [ManageDirectory::class, 'changeDone'])->whereUuid('change')->name('change.done');
+    Route::post('/profil/{profile}/vrati', [ManageDirectory::class, 'restore'])->whereUuid('profile')->name('profile.restore');
+    Route::post('/prijave/{report}/gotovo', [ManageDirectory::class, 'reportDone'])->whereUuid('report')->name('report.done');
+    Route::post('/uvoz', [ManageDirectory::class, 'import'])->middleware('throttle:5,1')->name('import');
 });
 
 Route::middleware(['auth', 'tenant:student'])->group(function (): void {
@@ -196,6 +215,31 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/practice/odabir-skole', [SelectSchool::class, 'index'])->name('practice.choose-school');
     Route::post('/practice/odabir-skole', [SelectSchool::class, 'store'])->name('practice.choose-school.store');
 });
+
+// Javni demo test (bez prijave; rezultat iza besplatne registracije).
+Route::prefix('demo-test')->name('demo.')->group(function (): void {
+    Route::get('/', [DemoTestController::class, 'intro'])->name('intro');
+    Route::post('/', [DemoTestController::class, 'start'])->middleware('throttle:20,1')->name('start');
+    Route::get('/pitanja', [DemoTestController::class, 'questions'])->name('questions');
+    Route::post('/pitanja', [DemoTestController::class, 'submit'])->middleware('throttle:30,1')->name('submit');
+    Route::get('/zavrseno', [DemoTestController::class, 'finished'])->name('finished');
+    Route::post('/registracija', [DemoTestController::class, 'register'])->middleware('throttle:10,1')->name('register');
+    Route::post('/prijava', [DemoTestController::class, 'login'])->middleware('throttle:20,1')->name('login');
+    Route::get('/rezultat', [DemoTestController::class, 'result'])->middleware('auth')->name('result');
+});
+
+// Neprezeti profili skola: javna stranica, zahtjev za preuzimanje i za uklanjanje/ispravku.
+Route::prefix('profil/{profile}')->whereUuid('profile')->name('profiles.')->group(function (): void {
+    Route::get('/', [ProfileController::class, 'show'])->name('show');
+    Route::get('/preuzmi', [ProfileController::class, 'claimForm'])->name('claim');
+    Route::post('/preuzmi', [ProfileController::class, 'claim'])->middleware('throttle:5,1')->name('claim.submit');
+    Route::get('/ukloni', [ProfileController::class, 'changeForm'])->name('change');
+    Route::post('/ukloni', [ProfileController::class, 'change'])->middleware('throttle:10,1')->name('change.submit');
+});
+
+// Javna prijava sadrzaja (autorska prava, ispravka).
+Route::get('/prijavi-sadrzaj', [ContentReportController::class, 'form'])->name('reports.form');
+Route::post('/prijavi-sadrzaj', [ContentReportController::class, 'store'])->middleware('throttle:5,1')->name('reports.store');
 
 // Javni spisak autoskola.
 Route::get('/skole', SchoolController::class)

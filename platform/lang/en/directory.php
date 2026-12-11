@@ -22,7 +22,7 @@ return [
     'found' => 'Schools found: :count',
     'empty' => 'No schools match these filters.',
     'school' => 'School',
-    'sorts' => ['rating' => 'Top rated', 'pass_rate' => 'Highest pass rate', 'name' => 'Name', 'city' => 'City'],
+    'sorts' => ['rating' => 'Top rated', 'pass_rate' => 'Highest pass rate', 'name' => 'Name', 'city' => 'City', 'price' => 'Lowest price'],
     'review' => [
         'title' => 'Rate your driving school',
         'intro' => 'Your rating helps future learners. It is shown without your name.',
@@ -34,4 +34,9 @@ return [
         'yours' => 'Your rating: :rating/5',
     ],
     'moderation' => ['date' => 'Date', 'title' => 'School reviews', 'hide' => 'Hide', 'publish' => 'Publish', 'status' => ['published' => 'Published', 'hidden' => 'Hidden']],
+    'search' => 'Search by name',
+    'max_price' => 'Highest price (cheapest published item)',
+    'price_from' => 'Prices from :price',
+    'city_title' => 'Driving schools: :city',
+    'city_description' => 'Driving schools in :city: learner ratings, pass rates and publicly listed prices. Shown: :count.',
 ];

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,8 +23,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $source_name
  * @property string|null $license_name
  * @property string|null $source_version
- * @property string|null $source_url
- * @property CarbonImmutable|null $source_checked_on
+ * @property int $exam_question_count
+ * @property int $exam_minutes
+ * @property int $pass_percent
+ * @property int $version
  * @property-read Organization $organization
  * @property-read HasMany<int, Question> $questions
  */
@@ -42,12 +43,12 @@ final class QuestionBank extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'name', 'category', 'description', 'is_active',
-        'source_type', 'source_name', 'license_name', 'source_version', 'source_url', 'source_checked_on',
+        'source_type', 'source_name', 'license_name', 'source_version', 'exam_question_count', 'exam_minutes', 'pass_percent', 'version',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'source_checked_on' => 'immutable_date'];
+        return ['is_active' => 'boolean', 'exam_question_count' => 'integer', 'exam_minutes' => 'integer', 'pass_percent' => 'integer', 'version' => 'integer'];
     }
 
     public const array SOURCE_TYPES = ['school_own', 'licensed', 'open_license'];

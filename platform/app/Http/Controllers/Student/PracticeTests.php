@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Student;
 
 use App\Domain\Training\PracticeTest;
+use App\Domain\Training\ProgressStats;
 use App\Models\QuestionBank;
 use App\Models\Student;
 use App\Models\TestAttempt;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class PracticeTests
 {
-    public function index(Request $request)
+    public function index(Request $request, PracticeTest $tests, ProgressStats $progress)
     {
         $student = $this->student($request);
         $banks = QuestionBank::query()->where('organization_id', $student->organization_id)->where('is_active', true)
@@ -21,33 +23,56 @@ final class PracticeTests
         $attempts = TestAttempt::query()->where('organization_id', $student->organization_id)->where('student_id', $student->id)
             ->whereNotNull('question_snapshot')->latest('started_at')->limit(20)->get();
 
-        return view('student.practice-tests', compact('banks', 'attempts'));
+        $areas = $banks->mapWithKeys(fn (QuestionBank $bank): array => [$bank->id => $tests->areas($bank)])->all();
+        $stats = $progress->forStudent($student);
+
+        return view('student.practice-tests', compact('banks', 'attempts', 'areas', 'stats'));
     }
 
     public function start(Request $request, PracticeTest $tests)
     {
-        $data = $request->validate(['bank' => ['required', 'uuid']]);
-        $attempt = $tests->start($this->student($request), $data['bank']);
+        $request->validate([
+            'bank' => ['required', 'uuid'],
+            'mode' => ['nullable', 'string', 'in:'.implode(',', PracticeTest::MODES)],
+            'area' => ['nullable', 'string', 'max:255'],
+        ]);
+        $attempt = $tests->start(
+            $this->student($request), $request->string('bank')->toString(),
+            $request->filled('mode') ? $request->string('mode')->toString() : 'exam', $request->filled('area') ? $request->string('area')->toString() : null,
+        );
 
         return to_route('student.tests.show', ['attempt' => $attempt->id], 303);
     }
 
-    public function show(Request $request, string $attempt)
+    public function show(Request $request, string $attempt, PracticeTest $tests)
     {
         $test = $this->attempt($this->student($request), $attempt);
+        $secondsLeft = $tests->secondsLeft($test);
         $answers = $test->status === 'completed'
             ? $test->answers()->where('organization_id', $test->organization_id)->pluck('option_id', 'question_id') : collect();
 
-        return view('student.practice-attempt', compact('test', 'answers'));
+        return view('student.practice-attempt', compact('test', 'answers', 'secondsLeft'));
     }
 
     public function submit(Request $request, string $attempt, PracticeTest $tests)
     {
-        $data = $request->validate(['answers' => ['required', 'array', 'max:20'], 'answers.*' => ['required', 'uuid']]);
+        $request->validate(['answers' => ['nullable', 'array', 'max:100'], 'answers.*' => ['required', 'uuid']]);
         $test = $this->attempt($this->student($request), $attempt, lock: true);
-        $tests->submit($test, $data['answers']);
+        /** @var array<string, string> $answers */
+        $answers = $request->array('answers');
+        $tests->submit($test, $answers);
 
         return to_route('student.tests.show', ['attempt' => $test->id], 303);
+    }
+
+    /** Provjera jednog odgovora u rezimima bez vremena (JSON); za ispit vraca 404 da tacan odgovor ostane skriven do predaje. */
+    public function check(Request $request, string $attempt, PracticeTest $tests): JsonResponse
+    {
+        $request->validate(['question' => ['required', 'uuid'], 'option' => ['required', 'uuid']]);
+        $result = $tests->check($this->attempt($this->student($request), $attempt), $request->string('question')->toString(), $request->string('option')->toString());
+        abort_if($result === null, 404);
+
+        return response()->json($result);
     }
 
     private function student(Request $request): Student

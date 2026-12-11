@@ -26,5 +26,7 @@ final class SchoolListing
         public readonly ?string $contact_email = null,
         public readonly ?string $opening_hours = null,
         public readonly bool $verified = false,
+        public readonly ?float $price_from = null,
+        public readonly ?string $price_currency = null,
     ) {}
 }
