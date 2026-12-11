@@ -57,6 +57,14 @@ final class QuestionSeedImportTest extends DatabaseTestCase
         $this->assertSame(0, Question::query()->get()->filter(fn (Question $q): bool => QuestionResource::pendingReview($q))->count());
     }
 
+    public function test_organization_option_sets_context_before_finding_bank(): void
+    {
+        $bank = $this->bank();
+
+        $this->artisan('questions:import-seed', ['path' => database_path(self::SEED), '--bank' => $bank->id, '--organization' => $bank->organization_id, '--label' => 'org-opt', '--draft' => true])->assertSuccessful();
+        $this->assertTrue(QuestionImportBatch::query()->withoutGlobalScopes()->where('question_bank_id', $bank->id)->where('label', 'org-opt')->exists());
+    }
+
     public function test_invalid_seed_file_imports_nothing(): void
     {
         $bank = $this->bank();
