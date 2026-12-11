@@ -140,7 +140,7 @@ final class ApiKeyTest extends DatabaseTestCase
         $this->assertFileEquals(OpenApiContract::sourcePath(), OpenApiContract::servedPath());
 
         $documented = collect(OpenApiContract::operations())->map(fn (array $o): string => $o['method'].' '.OpenApiContract::normalize($o['path']))->sort()->values()->all();
-        $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r): bool => str_starts_with($r->uri(), 'integration/'))
+        $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r): bool => str_starts_with($r->uri(), 'integration/') || $r->uri() === 'public/schools')
             ->map(fn ($r): string => strtolower($r->methods()[0]).' '.OpenApiContract::normalize('/'.$r->uri()))->sort()->values()->all();
         $this->assertNotEmpty($routes);
         $this->assertSame($routes, $documented, 'ugovor i rute integracionog API-ja moraju biti usklađeni u oba smjera');
