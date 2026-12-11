@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Directory;
 
 use App\Domain\Directory\SchoolGallery;
+use App\Filament\Practice\Pages\SchoolProfile;
 use App\Models\Organization;
+use App\Models\OrganizationMembership;
+use App\Models\User;
+use Livewire\Livewire;
 use App\Models\PriceItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -143,5 +147,27 @@ final class GalleryAndPricesTest extends DatabaseTestCase
         $this->assertSame(['Javni'], $result[0], 'without tenant context only public prices are visible');
         $this->assertSame(['Javni'], $result[1], 'another tenant sees only public prices, never internal ones');
         $this->assertTrue($result[2], 'cross-tenant gallery insert is blocked by RLS');
+    }
+
+    public function test_owner_can_remove_gallery_image_from_panel_and_action_is_audited_but_instructor_cannot(): void
+    {
+        $school = Organization::factory()->create();
+        $other = Organization::factory()->create();
+        $mine = app(SchoolGallery::class)->add($school->id, $this->png());
+        $foreign = app(SchoolGallery::class)->add($other->id, $this->png());
+        $owner = User::factory()->create();
+        OrganizationMembership::create(['organization_id' => $school->id, 'user_id' => $owner->id, 'role' => 'owner', 'permissions' => []]);
+        $instructor = User::factory()->create();
+        OrganizationMembership::create(['organization_id' => $school->id, 'user_id' => $instructor->id, 'role' => 'instructor', 'permissions' => []]);
+
+        $this->actingAs($owner)->withSession(['active_organization_id' => $school->id])->get('/practice/profil-skole')->assertOk()->assertSee('/galerija/'.$mine);
+        $this->selectOrganization($school->id);
+        Livewire::actingAs($owner)->test(SchoolProfile::class)->call('removeImage', $foreign)->call('removeImage', $mine);
+
+        $this->assertDatabaseMissing('school_gallery_images', ['id' => $mine]);
+        $this->assertDatabaseHas('school_gallery_images', ['id' => $foreign]);
+        $this->assertDatabaseHas('access_audit_logs', ['action' => 'school.gallery_image_removed', 'resource_id' => $mine]);
+
+        $this->actingAs($instructor)->withSession(['active_organization_id' => $school->id])->get('/practice/profil-skole')->assertForbidden();
     }
 }
