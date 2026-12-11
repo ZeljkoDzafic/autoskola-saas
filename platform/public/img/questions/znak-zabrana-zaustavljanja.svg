@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak zabrana zaustavljanja i parkiranja: plavi krug s crvenim obodom i crvenim križem">
+  <title>Znak zabrana zaustavljanja i parkiranja: plavi krug s crvenim obodom i crvenim križem</title>
+  <circle cx="256" cy="256" r="240" fill="#c8102e"/><circle cx="256" cy="256" r="204" fill="#0b4fa3"/>
+  <path d="M128 128L384 384M384 128L128 384" stroke="#c8102e" stroke-width="46" stroke-linecap="butt"/>
+</svg>

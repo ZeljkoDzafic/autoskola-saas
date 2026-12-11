@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak put s prvenstvom prolaza: žuti romb s bijelim obodom">
+  <title>Znak put s prvenstvom prolaza: žuti romb s bijelim obodom</title>
+  <polygon points="256,10 502,256 256,502 10,256" fill="#111111" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="256,24 488,256 256,488 24,256" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="256,84 428,256 256,428 84,256" fill="#111111" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="256,96 416,256 256,416 96,256" fill="#ffc20e" stroke="#ffc20e" stroke-width="4" stroke-linejoin="round"/>
+</svg>

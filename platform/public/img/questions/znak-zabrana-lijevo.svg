@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak zabrana skretanja ulijevo: crveni obod, crna strelica ulijevo, crvena crta">
+  <title>Znak zabrana skretanja ulijevo: crveni obod, crna strelica ulijevo, crvena crta</title>
+  <circle cx="256" cy="256" r="240" fill="#c8102e"/><circle cx="256" cy="256" r="188" fill="#ffffff"/><path d="M312 392V292C312 252 288 232 248 232H208" fill="none" stroke="#111111" stroke-width="44" stroke-linejoin="round"/>
+  <polygon points="214,168 124,232 214,296" fill="#111111" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+  <line x1="124" y1="124" x2="388" y2="388" stroke="#c8102e" stroke-width="34" stroke-linecap="butt"/>
+</svg>

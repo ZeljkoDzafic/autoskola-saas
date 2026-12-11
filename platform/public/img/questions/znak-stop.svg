@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak STOP: crveni osmougaonik s bijelim natpisom">
+  <title>Znak STOP: crveni osmougaonik s bijelim natpisom</title>
+  <polygon points="157,16 355,16 496,157 496,355 355,496 157,496 16,355 16,157" fill="#ffffff"/>
+  <polygon points="161,26 351,26 486,161 486,351 351,486 161,486 26,351 26,161" fill="#c8102e"/>
+  <polygon points="165,44 347,44 468,165 468,347 347,468 165,468 44,347 44,165" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <g transform="translate(10 0)" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M134 226C134 206 118 198 104 198C86 198 74 208 74 226C74 262 134 252 134 288C134 306 120 314 104 314C88 314 74 306 74 286"/>
+    <path d="M160 198H230M195 198V314"/>
+    <ellipse cx="292" cy="256" rx="32" ry="58"/>
+    <path d="M356 314V198H386C406 198 416 212 416 232C416 252 406 266 386 266H356"/>
+  </g>
+</svg>
