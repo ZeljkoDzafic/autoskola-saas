@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Reports;
 
 use App\Models\Invoice;
+use App\Models\Organization;
+use App\Models\OrganizationMembership;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -24,13 +26,13 @@ final class FinanceExportTest extends DatabaseTestCase
         Payment::create(['organization_id' => $this->org->id, 'invoice_id' => $invoice->id, 'payment_status' => 'paid', 'amount' => '40.00', 'paid_on' => '2027-03-05', 'reference' => 'monri:tx-1']);
         $this->assertNotNull($old->id);
 
-        $other = \App\Models\Organization::factory()->create();
+        $other = Organization::factory()->create();
         $this->selectOrganization($other->id);
         $this->org = $other;
         [$foreignStudent] = $this->student();
         Invoice::create(['organization_id' => $other->id, 'student_id' => $foreignStudent->id, 'invoice_number' => 'R-FOREIGN', 'invoice_status' => 'issued', 'issued_on' => '2027-03-01', 'amount' => '9.00', 'currency' => 'BAM']);
 
-        $this->org = \App\Models\Organization::query()->where('id', '!=', $other->id)->firstOrFail();
+        $this->org = Organization::query()->where('id', '!=', $other->id)->firstOrFail();
         $this->selectOrganization($this->org->id);
         $staff = $this->staff();
         $this->actingAs($staff)->withSession(['active_organization_id' => $this->org->id]);
@@ -54,7 +56,7 @@ final class FinanceExportTest extends DatabaseTestCase
         $this->school();
         $this->get('/practice/izvjestaji/invoices.csv')->assertRedirect();
         $user = User::factory()->create();
-        \App\Models\OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $user->id, 'role' => 'instructor', 'permissions' => ['student.read']]);
+        OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $user->id, 'role' => 'instructor', 'permissions' => ['student.read']]);
 
         $this->actingAs($user)->withSession(['active_organization_id' => $this->org->id])->get('/practice/izvjestaji/invoices.csv')->assertForbidden();
     }

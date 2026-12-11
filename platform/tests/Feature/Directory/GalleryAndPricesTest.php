@@ -8,12 +8,12 @@ use App\Domain\Directory\SchoolGallery;
 use App\Filament\Practice\Pages\SchoolProfile;
 use App\Models\Organization;
 use App\Models\OrganizationMembership;
-use App\Models\User;
-use Livewire\Livewire;
 use App\Models\PriceItem;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Livewire\Livewire;
 use Tests\Concerns\ProbesRls;
 use Tests\DatabaseTestCase;
 
@@ -58,7 +58,7 @@ final class GalleryAndPricesTest extends DatabaseTestCase
         $school = Organization::factory()->create();
         $gallery = app(SchoolGallery::class);
 
-        foreach (['<?php echo 1;', "GIF89a<script>alert(1)</script>"] as $junk) {
+        foreach (['<?php echo 1;', 'GIF89a<script>alert(1)</script>'] as $junk) {
             try {
                 $gallery->add($school->id, $junk);
                 $this->fail('junk accepted');
