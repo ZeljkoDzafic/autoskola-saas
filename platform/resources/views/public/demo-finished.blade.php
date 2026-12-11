@@ -5,6 +5,7 @@
         </header>
         <h1>{{ __('training.demo.finished_title') }}</h1>
         <p class="demo-banner" role="note"><strong>{{ __('training.demo.badge') }}</strong> {{ __('training.demo.finished_lead') }}</p>
+        @if (session('verified')) <p role="status">{{ __('training.demo.verify.done') }}</p> @endif
         <div class="demo-gate">
             <section class="feature-card">
                 <h2>{{ __('training.demo.register_title') }}</h2>

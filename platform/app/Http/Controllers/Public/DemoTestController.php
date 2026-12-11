@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Training\DemoEmailVerification;
 use App\Domain\Training\DemoTest;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -86,7 +87,7 @@ final class DemoTestController extends Controller
         return view('public.demo-finished');
     }
 
-    public function register(Request $request, DemoTest $demo): RedirectResponse
+    public function register(Request $request, DemoTest $demo, DemoEmailVerification $verification): RedirectResponse
     {
         $token = $this->token($request);
         $attempt = $demo->find($token);
@@ -113,12 +114,15 @@ final class DemoTestController extends Controller
             DB::table('users')->where('id', $user->id)->update(['marketing_opt_in_at' => now()]);
         }
 
+        $verification->markPending($user);
+        $verification->send($user);
+
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put(self::COOKIE, $token);
         $demo->link($token, $user, registered: true);
 
-        return to_route('demo.result', status: 303);
+        return to_route('demo.verify', status: 303);
     }
 
     public function login(Request $request, DemoTest $demo): RedirectResponse
@@ -154,16 +158,56 @@ final class DemoTestController extends Controller
         return to_route('demo.result', status: 303);
     }
 
-    public function result(Request $request, DemoTest $demo): View
+    public function result(Request $request, DemoTest $demo, DemoEmailVerification $verification): View|RedirectResponse
     {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
+        if ($verification->needsVerification($user)) {
+            return to_route('demo.verify', status: 303);
+        }
         $attempt = $demo->forUser($user);
         abort_if($attempt === null, 404);
 
         $answers = json_decode(Cast::str($attempt->answers), true);
 
         return view('public.demo-result', ['attempt' => $attempt, 'answers' => is_array($answers) ? $answers : [], 'questions' => $demo->questions()]);
+    }
+
+    /** Stranica "potvrdi e-mail": rezultat se otvara tek poslije potvrde adrese. */
+    public function verifyNotice(Request $request, DemoEmailVerification $verification): View|RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+        if (! $verification->needsVerification($user)) {
+            return to_route('demo.result', status: 303);
+        }
+
+        return view('public.demo-verify', ['email' => $user->email]);
+    }
+
+    public function verifyResend(Request $request, DemoEmailVerification $verification): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+        if (! $verification->needsVerification($user)) {
+            return to_route('demo.result', status: 303);
+        }
+        $sent = $verification->send($user);
+
+        return to_route('demo.verify', status: 303)->with($sent ? 'verify_sent' : 'verify_limited', true);
+    }
+
+    /** Potpisana veza iz poruke; radi i iz drugog preglednika (nije potrebna prijava). */
+    public function verifyConfirm(Request $request, string $user, string $hash, DemoEmailVerification $verification): RedirectResponse
+    {
+        $account = User::query()->find($user);
+        abort_unless($account instanceof User && $account->email_verification_pending && $verification->verify($account, $hash), 403);
+
+        $current = $request->user();
+
+        return $current instanceof User && $current->id === $account->id
+            ? to_route('demo.result', status: 303)
+            : to_route('demo.finished', status: 303)->with('verified', true);
     }
 
     private function token(Request $request): ?string

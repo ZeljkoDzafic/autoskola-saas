@@ -79,5 +79,18 @@ return [
         'marketing_note' => 'Registracija ne zavisi od ovog pristanka; možeš ga povući u svakom trenutku.',
         'data_note' => 'Čuvamo e-mail i lozinku samo za tvoj nalog i pristup rezultatu. Nepovezani anonimni pokušaji brišu se nakon 30 dana.',
         'email_unavailable' => 'Ne možemo otvoriti nalog s ovom adresom. Ako već imaš nalog, prijavi se.',
+        'verify' => [
+            'title' => 'Potvrdi e-mail adresu',
+            'lead' => 'Poslali smo poruku na :email. Rezultat se otvara kad potvrdiš adresu.',
+            'hint' => 'Otvori vezu iz poruke (provjeri i neželjenu poštu). Ako poruka ne stigne, pošalji je ponovo.',
+            'resend' => 'Pošalji poruku ponovo',
+            'sent' => 'Poruka je poslana.',
+            'limited' => 'Previše pokušaja. Pokušaj ponovo za sat vremena.',
+            'done' => 'E-mail je potvrđen. Prijavi se da vidiš rezultat.',
+            'mail_subject' => 'Potvrdi e-mail adresu',
+            'mail_intro' => 'Otvorili ste nalog u aplikaciji Vozačka. Potvrdite e-mail adresu otvaranjem veze:',
+            'mail_expires' => 'Veza važi :hours h.',
+            'mail_ignore' => 'Ako nalog niste otvorili vi, zanemarite ovu poruku.',
+        ],
     ],
 ];

@@ -1284,3 +1284,7 @@ CREATE TABLE content_reports (
 );
 ALTER TABLE content_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE content_reports FORCE ROW LEVEL SECURITY;
+
+-- Sekcija 65: E-mail verifikacija naloga otvorenog kroz javni demo test (vidi migraciju 065).
+ALTER TABLE users ADD COLUMN email_verified_at timestamptz;
+ALTER TABLE users ADD COLUMN email_verification_pending boolean NOT NULL DEFAULT false;

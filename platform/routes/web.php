@@ -226,6 +226,10 @@ Route::prefix('demo-test')->name('demo.')->group(function (): void {
     Route::post('/registracija', [DemoTestController::class, 'register'])->middleware('throttle:10,1')->name('register');
     Route::post('/prijava', [DemoTestController::class, 'login'])->middleware('throttle:20,1')->name('login');
     Route::get('/rezultat', [DemoTestController::class, 'result'])->middleware('auth')->name('result');
+    Route::get('/potvrda', [DemoTestController::class, 'verifyNotice'])->middleware('auth')->name('verify');
+    Route::post('/potvrda', [DemoTestController::class, 'verifyResend'])->middleware(['auth', 'throttle:6,1'])->name('verify.resend');
+    Route::get('/potvrda/{user}/{hash}', [DemoTestController::class, 'verifyConfirm'])->whereUuid('user')->where('hash', '[a-f0-9]{64}')
+        ->middleware(['signed', 'throttle:20,1'])->name('verify.confirm');
 });
 
 // Neprezeti profili skola: javna stranica, zahtjev za preuzimanje i za uklanjanje/ispravku.

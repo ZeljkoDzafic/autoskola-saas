@@ -79,5 +79,18 @@ return [
         'marketing_note' => 'Registration does not depend on this consent; you can withdraw it at any time.',
         'data_note' => 'We store your email and password only for your account and access to the result. Unlinked anonymous attempts are deleted after 30 days.',
         'email_unavailable' => 'We cannot open an account with this address. If you already have one, sign in.',
+        'verify' => [
+            'title' => 'Confirm your e-mail address',
+            'lead' => 'We sent a message to :email. Your result opens once you confirm the address.',
+            'hint' => 'Open the link in the message (check your spam folder too). If it does not arrive, send it again.',
+            'resend' => 'Send the message again',
+            'sent' => 'The message has been sent.',
+            'limited' => 'Too many attempts. Try again in an hour.',
+            'done' => 'E-mail confirmed. Sign in to see your result.',
+            'mail_subject' => 'Confirm your e-mail address',
+            'mail_intro' => 'You opened an account in the Vozačka app. Confirm your e-mail address by opening the link:',
+            'mail_expires' => 'The link is valid for :hours h.',
+            'mail_ignore' => 'If you did not open the account, ignore this message.',
+        ],
     ],
 ];

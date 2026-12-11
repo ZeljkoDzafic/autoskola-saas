@@ -39,6 +39,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property bool $mfa_required
  * @property bool $has_email_authentication
  * @property bool $is_platform_admin
+ * @property bool $email_verification_pending
+ * @property CarbonImmutable|null $email_verified_at
  * @property string|null $app_authentication_secret
  * @property list<string>|null $app_authentication_recovery_codes
  * @property CarbonImmutable $created_at
@@ -77,6 +79,8 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             'mfa_required' => 'boolean',
             'has_email_authentication' => 'boolean',
             'is_platform_admin' => 'boolean',
+            'email_verification_pending' => 'boolean',
+            'email_verified_at' => 'immutable_datetime',
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
             'created_at' => 'immutable_datetime',
