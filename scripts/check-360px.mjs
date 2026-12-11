@@ -1,0 +1,41 @@
+// Provjera 360 px layouta (nema vodoravnog skrola) kroz puppeteer-core + Chrome. Pokretanje: node scripts/check-360px.mjs [panel] uz aplikaciju na BASE (demo podaci).
+// Prije upotrebe: npm i puppeteer-core; promijeni B i ORG prema okruženju. Lozinka je demo lozinka iz DemoSeeder-a.
+import puppeteer from 'puppeteer-core';
+const B = process.env.BASE ?? 'http://127.0.0.1:8123', ORG = 'f1200000-0000-4000-8000-000000000001', PW = 'Vozacka-Demo-2026!';
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+const probe = () => {
+  const vw = document.documentElement.clientWidth, out = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.right > vw + 1 && !el.closest('[hidden],.sr-only,.fi-sidebar,[x-cloak]')) {
+      const cs = getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.visibility === 'hidden') continue;
+      out.push(el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.') + ' r=' + Math.round(r.right));
+    }
+  }
+  return { sw: document.documentElement.scrollWidth, vw, off: out.slice(0, 6) };
+};
+async function run(label, login, paths) {
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await b.createBrowserContext();
+    const p = await ctx.newPage();
+    await p.setViewport({ width: 360, height: 780, isMobile: true, deviceScaleFactor: 1 });
+    await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+    if (login) {
+      await p.goto(B + login.url, { waitUntil: 'networkidle0', timeout: 90000 });
+      await p.waitForSelector('input[type=email]'); await p.type('input[type=email]', login.email); await p.waitForSelector('input[id="form.password"],input[name=password],input[type=password]'); await p.type('input[id="form.password"],input[name=password],input[type=password]', PW);
+      await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 90000 }).catch(() => {}), p.keyboard.press('Enter')]);
+    }
+    for (const path of paths) {
+      const r = await p.goto(B + path, { waitUntil: 'networkidle0', timeout: 90000 });
+      await new Promise(r => setTimeout(r, 500));
+      const m = await p.evaluate(probe);
+      console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} ${label} ${scheme} ${path} status=${r.status()} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
+    }
+    await ctx.close();
+  }
+}
+if(!process.argv[2]) await run('public', null, ['/', '/skole', '/skole/' + ORG, '/student/prijava', '/zahtjev-za-podatke/brisanje', '/api-docs']);
+if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost']);
+await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/price-items', '/instruktor']);
+await b.close();
