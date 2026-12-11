@@ -39,7 +39,7 @@ final class GalleryAndPricesTest extends DatabaseTestCase
     public function test_gallery_image_is_reencoded_listed_and_served_publicly(): void
     {
         $school = Organization::factory()->create(['city' => 'Sarajevo']);
-        $id = app(SchoolGallery::class)->add($school->id, $this->png(3000, 2000), 'Vozni park');
+        $id = app(SchoolGallery::class)->add($school->id, $this->png(1700, 1000), 'Vozni park');
 
         $row = DB::table('school_gallery_images')->where('id', $id)->first();
         $this->assertSame('image/jpeg', $row->mime);
