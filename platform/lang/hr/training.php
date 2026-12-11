@@ -40,6 +40,8 @@ return [
     'failed' => 'Nije položeno',
     'pass_mark' => 'Prag prolaza: :percent %',
     'check' => 'Provjeri odgovor',
+    'weight' => 'Težina :count',
+    'multiple_hint' => 'Označi sve točne odgovore; pitanje je točno samo ako su označeni svi točni i nijedan netočan.',
     'right' => 'Točno',
     'wrong' => 'Netočno',
     'image_alt' => 'Slika uz pitanje',

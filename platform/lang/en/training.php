@@ -40,6 +40,8 @@ return [
     'failed' => 'Not passed',
     'pass_mark' => 'Pass mark: :percent %',
     'check' => 'Check answer',
+    'weight' => 'Weight :count',
+    'multiple_hint' => 'Select all correct answers; the question counts as correct only if every correct option and no wrong option is selected.',
     'right' => 'Correct',
     'wrong' => 'Wrong',
     'image_alt' => 'Question image',

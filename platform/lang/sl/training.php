@@ -40,6 +40,8 @@ return [
     'failed' => 'Neopravljeno',
     'pass_mark' => 'Prag uspešnosti: :percent %',
     'check' => 'Preveri odgovor',
+    'weight' => 'Teža :count',
+    'multiple_hint' => 'Označi vse pravilne odgovore; vprašanje je pravilno le, če so označeni vsi pravilni in noben napačen.',
     'right' => 'Pravilno',
     'wrong' => 'Napačno',
     'image_alt' => 'Slika k vprašanju',

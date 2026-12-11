@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $question_id
  * @property string|null $option_id
  * @property bool $is_correct
+ * @property list<string>|null $selected_option_ids
  * @property-read Organization $organization
  * @property-read TestAttempt $testAttempt
  * @property-read Question $question
@@ -35,12 +36,12 @@ final class TestAnswer extends Model
 
     /** @var list<string> */
     protected $fillable = [
-        'organization_id', 'test_attempt_id', 'question_id', 'option_id', 'is_correct',
+        'organization_id', 'test_attempt_id', 'question_id', 'option_id', 'is_correct', 'selected_option_ids',
     ];
 
     protected function casts(): array
     {
-        return ['is_correct' => 'boolean'];
+        return ['is_correct' => 'boolean', 'selected_option_ids' => 'array'];
     }
 
     /** @return BelongsTo<Organization, $this> */

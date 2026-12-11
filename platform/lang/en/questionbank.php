@@ -7,6 +7,9 @@ return [
         'label' => 'Source: :name',
         'license' => 'Licence: :name',
         'version' => 'version :name',
+        'allow_multiple_correct' => 'Multiple correct answers per question',
+        'weighted_scoring' => 'Weighted scoring',
+        'points' => 'Question weight (1-5)',
     ],
     'fields' => [
         'source_type' => 'Source type',
@@ -54,6 +57,8 @@ return [
         ],
     ],
     'image_help' => 'Own images only (SVG/PNG) from public/img/questions; e.g. znak-stop.svg. Do not use third-party images.',
+    'multiple_help' => 'Off by default. When on, questions may have several correct answers (import: correct = a,c); a question is correct only if the exact set is selected.',
+    'weighted_help' => 'Off by default. When on, the score and pass mark are calculated by question weight (1-5).',
     'exam_help' => 'Defaults are only a starting point; the school checks the applicable rules and sets the number of questions, time and pass mark.',
     'takedown' => [
         'action' => 'Take question down',

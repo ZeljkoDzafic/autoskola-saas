@@ -60,6 +60,7 @@ final class QuestionResource extends PracticeResource
             Textarea::make('explanation')->label(__('training.explanation'))->maxLength(4000)->columnSpanFull(),
             TextInput::make('image')->label(__('questionbank.fields.image'))->maxLength(120)->regex('/^[a-z0-9][a-z0-9_-]*\.(svg|png)$/')
                 ->helperText(__('questionbank.image_help')),
+            TextInput::make('points')->label(__('questionbank.fields.points'))->numeric()->minValue(1)->maxValue(5)->default(1)->required(),
             Toggle::make('is_published')->label(__('questionbank.fields.is_published'))->default(true),
             Toggle::make('legal_review')->label(__('questionbank.fields.legal_review'))->default(false),
         ]);

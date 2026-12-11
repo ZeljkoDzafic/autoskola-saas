@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $exam_minutes
  * @property int $pass_percent
  * @property int $version
+ * @property bool $allow_multiple_correct
+ * @property bool $weighted_scoring
  * @property-read Organization $organization
  * @property-read HasMany<int, Question> $questions
  */
@@ -44,11 +46,12 @@ final class QuestionBank extends Model
     protected $fillable = [
         'organization_id', 'name', 'category', 'description', 'is_active',
         'source_type', 'source_name', 'license_name', 'source_version', 'exam_question_count', 'exam_minutes', 'pass_percent', 'version',
+        'allow_multiple_correct', 'weighted_scoring',
     ];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'exam_question_count' => 'integer', 'exam_minutes' => 'integer', 'pass_percent' => 'integer', 'version' => 'integer'];
+        return ['is_active' => 'boolean', 'exam_question_count' => 'integer', 'exam_minutes' => 'integer', 'pass_percent' => 'integer', 'version' => 'integer', 'allow_multiple_correct' => 'boolean', 'weighted_scoring' => 'boolean'];
     }
 
     public const array SOURCE_TYPES = ['school_own', 'licensed', 'open_license'];

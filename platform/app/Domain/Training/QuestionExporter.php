@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class QuestionExporter
 {
-    /** @return list<array{area: string, question_text: string, explanation: string, options: list<string>, correct: string, image: string, legal_review: bool}> */
+    /** @return list<array{area: string, question_text: string, explanation: string, options: list<string>, correct: string, image: string, legal_review: bool, points: int}> */
     public function rows(QuestionBank $bank, bool $includeUnpublished = false): array
     {
         $questions = Question::query()->where('organization_id', $bank->organization_id)->where('question_bank_id', $bank->id)
@@ -29,16 +29,17 @@ final class QuestionExporter
             /** @var Collection<int, QuestionOption> $loaded */
             $loaded = $question->options;
             $texts = [];
-            $correct = '';
+            $letters = [];
             foreach ($loaded->values() as $i => $option) {
                 $texts[] = $option->option_text;
-                if ($option->is_correct && $correct === '') {
-                    $correct = chr(ord('a') + $i);
+                if ($option->is_correct) {
+                    $letters[] = chr(ord('a') + $i);
                 }
             }
+            $correct = implode(',', $letters);
             $rows[] = [
                 'area' => $question->area, 'question_text' => $question->question_text, 'explanation' => $question->explanation ?? '',
-                'options' => $texts, 'correct' => $correct, 'image' => $question->image ?? '', 'legal_review' => $question->legal_review,
+                'options' => $texts, 'correct' => $correct, 'image' => $question->image ?? '', 'legal_review' => $question->legal_review, 'points' => $question->points,
             ];
         }
 
@@ -56,7 +57,7 @@ final class QuestionExporter
             $options = array_pad($row['options'], 4, '');
             fputcsv($out, array_map(fn (string $cell): string => $this->safe($cell), [
                 $row['area'], $row['question_text'], $row['explanation'], $options[0], $options[1], $options[2], $options[3],
-                $row['correct'], $row['image'], $row['legal_review'] ? 'true' : 'false',
+                $row['correct'], $row['image'], $row['legal_review'] ? 'true' : 'false', (string) $row['points'],
             ]), ',', '"', '');
         }
         rewind($out);

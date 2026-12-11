@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $image
  * @property bool $is_published
  * @property bool $legal_review
+ * @property int $points
  * @property string|null $import_batch_id
  * @property-read Organization $organization
  * @property-read QuestionBank $questionBank
@@ -42,12 +43,12 @@ final class Question extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'question_bank_id', 'category', 'area', 'question_text', 'correct_answer', 'explanation',
-        'image', 'is_published', 'legal_review', 'import_batch_id', 'unpublished_at',
+        'image', 'is_published', 'legal_review', 'import_batch_id', 'unpublished_at', 'points',
     ];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'legal_review' => 'boolean', 'unpublished_at' => 'immutable_datetime'];
+        return ['is_published' => 'boolean', 'legal_review' => 'boolean', 'unpublished_at' => 'immutable_datetime', 'points' => 'integer'];
     }
 
     /** @return BelongsTo<Organization, $this> */
