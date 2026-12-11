@@ -6,9 +6,41 @@ info:
 servers:
   - url: https://vozacka.net
 tags:
+  - name: directory
+    description: Javni imenik škola, bez ključa (ograničenje 60 zahtjeva u minuti po IP adresi). Podaci su informativni; cijene potvrđuje škola
   - name: integration
     description: Autentikacija API ključem škole (Authorization Bearer vzk.ORGANIZATION.KEY.SECRET ili zaglavlje X-Api-Key)
 paths:
+  /public/schools:
+    get:
+      tags: [directory]
+      summary: Javni imenik aktivnih škola (za mobilnu aplikaciju ili ugradnju na tuđu stranicu)
+      security: []
+      parameters:
+        - name: city
+          in: query
+          schema: { type: string, maxLength: 80 }
+        - name: category
+          in: query
+          schema: { type: string, maxLength: 10 }
+        - name: q
+          in: query
+          description: Pretraga po nazivu
+          schema: { type: string, maxLength: 80 }
+        - name: max_price
+          in: query
+          description: Najviša cijena (samo stavke cjenovnika koje je škola objavila)
+          schema: { type: number, minimum: 0, maximum: 100000 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [rating, pass_rate, name, city, price] }
+      responses:
+        '200':
+          description: "Objekat { data: lista škola, meta: { count, sort } }"
+        '422':
+          description: Neispravni parametri
+        '429':
+          description: Prekoračeno ograničenje zahtjeva
   /integration/lessons:
     get:
       tags: [integration]

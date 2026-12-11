@@ -54,6 +54,8 @@ final class QuestionBankResource extends PracticeResource
             TextInput::make('source_version')->label(__('questionbank.fields.source_version'))->maxLength(40),
             TextInput::make('exam_question_count')->label(__('questionbank.fields.exam_question_count'))->numeric()->minValue(5)->maxValue(100)->default(20)->required(),
             TextInput::make('exam_minutes')->label(__('questionbank.fields.exam_minutes'))->numeric()->minValue(1)->maxValue(180)->default(50)->required(),
+            Toggle::make('allow_multiple_correct')->label(__('questionbank.fields.allow_multiple_correct'))->default(false)->helperText(__('questionbank.multiple_help')),
+            Toggle::make('weighted_scoring')->label(__('questionbank.fields.weighted_scoring'))->default(false)->helperText(__('questionbank.weighted_help')),
             TextInput::make('pass_percent')->label(__('questionbank.fields.pass_percent'))->numeric()->minValue(50)->maxValue(100)->default(90)->required()->helperText(__('questionbank.exam_help')),
         ]);
     }

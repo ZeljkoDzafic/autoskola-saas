@@ -7,6 +7,9 @@ return [
         'label' => 'Izvor: :name',
         'license' => 'Licenca: :name',
         'version' => 'verzija :name',
+        'allow_multiple_correct' => 'Više tačnih odgovora u pitanju',
+        'weighted_scoring' => 'Težinsko bodovanje',
+        'points' => 'Težina pitanja (1-5)',
     ],
     'fields' => [
         'source_type' => 'Vrsta izvora',
@@ -54,6 +57,8 @@ return [
         ],
     ],
     'image_help' => 'Samo vlastite slike (SVG/PNG) iz public/img/questions; npr. znak-stop.svg. Ne koristiti tuđe slike.',
+    'multiple_help' => 'Zadano isključeno. Kad je uključeno, pitanja mogu imati više tačnih odgovora (uvoz: correct = a,c); pitanje je tačno samo ako je izabran tačan skup.',
+    'weighted_help' => 'Zadano isključeno. Kad je uključeno, rezultat i prag prolaska računaju se po težini pitanja (1-5).',
     'exam_help' => 'Podrazumijevane vrijednosti su samo početak; škola provjerava važeća pravila i podešava broj pitanja, vrijeme i prag.',
     'takedown' => [
         'action' => 'Skini pitanje',

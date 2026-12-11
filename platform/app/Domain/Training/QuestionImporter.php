@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * CSV/JSON uvoz pitanja u banku (T-23). CSV zaglavlje: area,question_text,explanation,option_a,option_b,option_c,option_d,correct
- * (correct = a-d; opcije c i d su opcione), uz opcione kolone na kraju: image (ime vlastite slike, npr. stop.svg) i legal_review
- * (true/false, interna oznaka). JSON: {"questions": [{"area","question_text","explanation","options":[...],"correct":"a","image","legal_review"}]}.
+ * (correct = a-d, ili npr. a,c ako banka dozvoljava vise tacnih odgovora; opcije c i d su opcione), uz opcione kolone na kraju: image (ime vlastite slike, npr. stop.svg),
+ * legal_review (true/false, interna oznaka) i points (tezina pitanja 1-5, vazi kad banka ima tezinsko bodovanje). JSON: {"questions": [{"area","question_text","explanation","options":[...],"correct":"a","image","legal_review"}]}.
  * Svaki uvoz je serija (`question_import_batches`) pa se moze skinuti iz objave grupno; verzija banke raste za 1. Sve ili nista: ako ijedan red ne prolazi validaciju, ne uvozi se nista, a greske nose broj reda.
  * Banka mora imati naveden izvor (ne 'unspecified'); uvoz nikad ne postavlja tvrdnju o sluzbenosti.
  */
@@ -27,7 +27,7 @@ final class QuestionImporter
 
     public const array HEADER = ['area', 'question_text', 'explanation', 'option_a', 'option_b', 'option_c', 'option_d', 'correct'];
 
-    public const array OPTIONAL = ['image', 'legal_review'];
+    public const array OPTIONAL = ['image', 'legal_review', 'points'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -75,8 +75,8 @@ final class QuestionImporter
             }
             $cells = array_map(static fn (?string $c): string => trim((string) $c), array_pad($cells, count($columns), ''));
             $row = array_combine($columns, array_slice($cells, 0, count($columns)));
-            $row += ['image' => '', 'legal_review' => ''];
-            $key = $this->validate($row);
+            $row += ['image' => '', 'legal_review' => '', 'points' => ''];
+            $key = $this->validate($row, $bank);
             if ($key !== null) {
                 $errors[] = ['line' => $line, 'key' => $key];
 
@@ -98,10 +98,11 @@ final class QuestionImporter
                 'rows_imported' => count($rows), 'created_by' => $actor,
             ]);
             foreach ($rows as $row) {
-                $correctIndex = ord(strtolower($row['correct'])) - ord('a');
+                $correctIndexes = $this->correctIndexes($row['correct']);
                 $question = Question::create([
                     'organization_id' => $bank->organization_id, 'question_bank_id' => $bank->id, 'category' => $bank->category,
-                    'area' => $row['area'], 'question_text' => $row['question_text'], 'correct_answer' => $this->option($row, $correctIndex),
+                    'area' => $row['area'], 'question_text' => $row['question_text'], 'correct_answer' => implode('; ', array_map(fn (int $i): string => $this->option($row, $i), $correctIndexes)),
+                    'points' => $row['points'] !== '' ? (int) $row['points'] : 1,
                     'explanation' => $row['explanation'] !== '' ? $row['explanation'] : null,
                     'image' => $row['image'] !== '' ? $row['image'] : null, 'import_batch_id' => $batch->id,
                     'legal_review' => in_array(strtolower($row['legal_review']), ['1', 'true', 'yes', 'da'], true),
@@ -110,7 +111,7 @@ final class QuestionImporter
                     if ($row[$column] === '') {
                         continue;
                     }
-                    QuestionOption::create(['organization_id' => $bank->organization_id, 'question_id' => $question->id, 'option_text' => $row[$column], 'is_correct' => $i === $correctIndex, 'sort_order' => $i]);
+                    QuestionOption::create(['organization_id' => $bank->organization_id, 'question_id' => $question->id, 'option_text' => $row[$column], 'is_correct' => in_array($i, $correctIndexes, true), 'sort_order' => $i]);
                 }
             }
             $bank->increment('version');
@@ -151,7 +152,7 @@ final class QuestionImporter
             $cells = [
                 $item['area'] ?? '', $item['question_text'] ?? '', $item['explanation'] ?? '',
                 ...array_map(static fn (int $i): string => is_scalar($options[$i] ?? null) ? (string) $options[$i] : '', [0, 1, 2, 3]),
-                is_scalar($item['correct'] ?? null) ? (string) $item['correct'] : '', $item['image'] ?? '', ($item['legal_review'] ?? false) ? 'true' : 'false',
+                is_array($item['correct'] ?? null) ? implode(',', array_map(static fn (mixed $c): string => is_scalar($c) ? (string) $c : '', $item['correct'])) : (is_scalar($item['correct'] ?? null) ? (string) $item['correct'] : ''), $item['image'] ?? '', ($item['legal_review'] ?? false) ? 'true' : 'false', $item['points'] ?? '',
             ];
             fputcsv($out, array_map(static fn (mixed $c): string => is_scalar($c) ? (string) $c : '', $cells), ',', '"', '');
         }
@@ -163,7 +164,7 @@ final class QuestionImporter
     }
 
     /** @param array<string, string> $row */
-    private function validate(array $row): ?string
+    private function validate(array $row, QuestionBank $bank): ?string
     {
         if ($row['area'] === '' || mb_strlen($row['area']) > 255) {
             return 'area';
@@ -191,14 +192,27 @@ final class QuestionImporter
         if ($row['legal_review'] !== '' && ! in_array(strtolower($row['legal_review']), ['0', '1', 'true', 'false', 'yes', 'no', 'da', 'ne'], true)) {
             return 'legal_review';
         }
-        if (preg_match('/^[a-dA-D]$/', $row['correct']) !== 1) {
+        if ($row['points'] !== '' && preg_match('/^[1-5]$/', $row['points']) !== 1) {
+            return 'points';
+        }
+        $pattern = $bank->allow_multiple_correct ? '/^[a-dA-D](,[a-dA-D]){0,3}$/' : '/^[a-dA-D]$/';
+        $indexes = preg_match($pattern, $row['correct']) === 1 ? $this->correctIndexes($row['correct']) : [];
+        if ($indexes === [] || count($indexes) !== count(array_unique($indexes))) {
             return 'correct';
         }
-        if ($this->option($row, ord(strtolower($row['correct'])) - ord('a')) === '') {
-            return 'correct_empty';
+        foreach ($indexes as $index) {
+            if ($this->option($row, $index) === '') {
+                return 'correct_empty';
+            }
         }
 
         return null;
+    }
+
+    /** @return list<int> indeksi opcija iz oznake tacnog odgovora ("a" ili "a,c") */
+    private function correctIndexes(string $correct): array
+    {
+        return array_map(static fn (string $letter): int => ord(strtolower(trim($letter))) - ord('a'), explode(',', $correct));
     }
 
     /** @param array<string, string> $row */

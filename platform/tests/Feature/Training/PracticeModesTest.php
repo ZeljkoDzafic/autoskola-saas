@@ -225,6 +225,17 @@ final class PracticeModesTest extends DatabaseTestCase
         $this->as()->get('/student/testovi')->assertOk()->assertSee(__('training.progress.attempts'));
     }
 
+    public function test_question_image_is_rendered_and_the_file_is_served_by_the_app(): void
+    {
+        $questions = $this->questions(5);
+        $questions[0]->update(['image' => 'znak-stop.svg']);
+
+        $this->as()->post('/student/testovi', ['bank' => $this->bank->id, 'mode' => 'exam'])->assertRedirect();
+        $attempt = TestAttempt::query()->firstOrFail();
+        $this->as()->get('/student/testovi/'.$attempt->id)->assertOk()->assertSee('img/questions/znak-stop.svg', false);
+        $this->assertFileExists(public_path('img/questions/znak-stop.svg'));
+    }
+
     public function test_another_student_cannot_open_or_check_my_attempt(): void
     {
         $this->questions(5);

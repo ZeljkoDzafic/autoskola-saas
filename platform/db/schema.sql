@@ -1284,3 +1284,13 @@ CREATE TABLE content_reports (
 );
 ALTER TABLE content_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE content_reports FORCE ROW LEVEL SECURITY;
+
+-- Sekcija 65: E-mail verifikacija naloga otvorenog kroz javni demo test (vidi migraciju 065).
+ALTER TABLE users ADD COLUMN email_verified_at timestamptz;
+ALTER TABLE users ADD COLUMN email_verification_pending boolean NOT NULL DEFAULT false;
+
+-- Sekcija 66: Vise tacnih odgovora i tezinsko bodovanje kao opcije banke, zadano iskljuceno (vidi migraciju 066).
+ALTER TABLE question_banks ADD COLUMN allow_multiple_correct boolean NOT NULL DEFAULT false;
+ALTER TABLE question_banks ADD COLUMN weighted_scoring boolean NOT NULL DEFAULT false;
+ALTER TABLE questions ADD COLUMN points smallint NOT NULL DEFAULT 1 CHECK (points BETWEEN 1 AND 5);
+ALTER TABLE test_answers ADD COLUMN selected_option_ids jsonb;

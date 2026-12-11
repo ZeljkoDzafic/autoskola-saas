@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak parkiralište: plavi kvadrat s bijelim slovom P">
+  <title>Znak parkiralište: plavi kvadrat s bijelim slovom P</title>
+  <rect x="16" y="16" width="480" height="480" rx="48" fill="#ffffff"/>
+  <rect x="32" y="32" width="448" height="448" rx="34" fill="#0b4fa3"/>
+  <path d="M190 410V118H282C352 118 382 152 382 204C382 256 352 290 282 290H190" fill="none" stroke="#ffffff" stroke-width="48" stroke-linejoin="round"/>
+</svg>

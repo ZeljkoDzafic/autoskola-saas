@@ -22,7 +22,8 @@
             @csrf
             @foreach ($test->question_snapshot as $question)
                 <fieldset class="feature-card" data-question="{{ $question['id'] }}">
-                    <legend>{{ $loop->iteration }}. {{ $question['text'] }}</legend>
+                    <legend>{{ $loop->iteration }}. {{ $question['text'] }}@if (($question['points'] ?? 1) > 1) <small>({{ __('training.weight', ['count' => $question['points']]) }})</small>@endif</legend>
+                    @if (! empty($question['multiple']))<p class="directory-note">{{ __('training.multiple_hint') }}</p>@endif
                     @if (! empty($question['image']))
                         <img class="training-image" src="{{ asset('img/questions/'.$question['image']) }}" alt="{{ __('training.image_alt') }}" loading="lazy" width="160" height="160">
                     @endif
@@ -31,12 +32,17 @@
                             <span class="{{ $option['correct'] ? 'training-correct' : '' }}">
                                 {{ $option['text'] }}
                                 @if ($option['correct']) · {{ __('training.correct') }} @endif
-                                @if ($answers->get($question['id']) === $option['id']) · {{ __('training.your_answer') }} @endif
+                                @if (in_array($option['id'], $answers->get($question['id'], []), true)) · {{ __('training.your_answer') }} @endif
                             </span>
                         @else
                             <label>
-                                <input type="radio" name="answers[{{ $question['id'] }}]" value="{{ $option['id'] }}"
-                                    @checked(old('answers.'.$question['id']) === $option['id']) @required($test->mode !== 'exam' || $secondsLeft === null)>
+                                @if (! empty($question['multiple']))
+                                    <input type="checkbox" name="answers[{{ $question['id'] }}][]" value="{{ $option['id'] }}"
+                                        @checked(in_array($option['id'], (array) old('answers.'.$question['id'], []), true))>
+                                @else
+                                    <input type="radio" name="answers[{{ $question['id'] }}]" value="{{ $option['id'] }}"
+                                        @checked(old('answers.'.$question['id']) === $option['id']) @required($test->mode !== 'exam' || $secondsLeft === null)>
+                                @endif
                                 {{ $option['text'] }}
                             </label>
                         @endif
@@ -74,12 +80,12 @@
                 form.querySelectorAll('.training-check').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         var box = btn.closest('fieldset');
-                        var chosen = box.querySelector('input[type=radio]:checked');
+                        var chosen = Array.prototype.slice.call(box.querySelectorAll('input:checked'));
                         var out = box.querySelector('.training-feedback');
-                        if (!chosen) { return; }
+                        if (!chosen.length) { return; }
                         fetch(url, {
                             method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token},
-                            body: JSON.stringify({question: box.dataset.question, option: chosen.value})
+                            body: JSON.stringify({question: box.dataset.question, options: chosen.map(function (c) { return c.value; })})
                         }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
                             if (!data) { return; }
                             out.hidden = false;

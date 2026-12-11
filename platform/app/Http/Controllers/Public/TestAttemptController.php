@@ -39,10 +39,19 @@ final class TestAttemptController extends Controller
         $data = $request->validate([
             'answers' => ['required', 'array', 'max:20'],
             'answers.*.question_id' => ['required', 'uuid', 'distinct'],
-            'answers.*.option_id' => ['required', 'uuid'],
+            'answers.*.option_id' => ['required_without:answers.*.option_ids', 'uuid'],
+            'answers.*.option_ids' => ['required_without:answers.*.option_id', 'array', 'min:1', 'max:4'],
+            'answers.*.option_ids.*' => ['uuid'],
         ]);
 
-        $tests->submit($attempt, array_column($data['answers'], 'option_id', 'question_id'));
+        /** @var array<string, string|list<string>> $given */
+        $given = [];
+        foreach ($request->array('answers') as $answer) {
+            if (is_array($answer) && is_string($answer['question_id'] ?? null)) {
+                $given[$answer['question_id']] = is_array($answer['option_ids'] ?? null) ? array_values(array_filter($answer['option_ids'], is_string(...))) : (string) ($answer['option_id'] ?? '');
+            }
+        }
+        $tests->submit($attempt, $given);
 
         return response()->json(['data' => [
             'attempt' => $attempt, 'score' => $attempt->score, 'max_score' => $attempt->max_score,

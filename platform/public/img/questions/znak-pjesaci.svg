@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak opasnosti pješaci na kolovozu: trougao s crvenim obodom i figurom pješaka">
+  <title>Znak opasnosti pješaci na kolovozu: trougao s crvenim obodom i figurom pješaka</title>
+  <polygon points="256,40 488,442 24,442" fill="#c8102e" stroke="#c8102e" stroke-width="28" stroke-linejoin="round"/><polygon points="256,115 423,404 89,404" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/><circle cx="262" cy="214" r="20" fill="#111111"/>
+  <g fill="none" stroke="#111111" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"><path d="M258 248L248 322"/><path d="M258 262L222 300"/><path d="M258 262L296 292"/><path d="M248 322L222 392"/><path d="M248 322L286 392"/></g>
+</svg>

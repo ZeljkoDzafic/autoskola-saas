@@ -631,13 +631,7 @@ parameters:
 			path: app/Domain/Training/PracticeTest.php
 
 		-
-			message: '#^Cannot access offset ''correct'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Domain/Training/PracticeTest.php
-
-		-
-			message: '#^Cannot access offset ''options'' on mixed\.$#'
+			message: '#^Cannot access offset ''points'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Domain/Training/PracticeTest.php
@@ -679,27 +673,21 @@ parameters:
 			path: app/Domain/Training/PracticeTest.php
 
 		-
-			message: '#^Method App\\Domain\\Training\\PracticeTest\:\:submit\(\) has parameter \$answers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Domain/Training/PracticeTest.php
-
-		-
 			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: app/Domain/Training/PracticeTest.php
 
 		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
-			count: 2
+			count: 1
 			path: app/Domain/Training/PracticeTest.php
 
 		-
 			message: '#^Unable to resolve the template type TValue in call to function collect$#'
 			identifier: argument.templateType
-			count: 2
+			count: 1
 			path: app/Domain/Training/PracticeTest.php
 
 		-
@@ -1765,6 +1753,12 @@ parameters:
 			path: app/Http/Controllers/Public/TestAttemptController.php
 
 		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Http/Controllers/Public/TestAttemptController.php
+
+		-
 			message: '#^Method App\\Http\\Controllers\\Public\\TestAttemptController\:\:answers\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1773,12 +1767,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\Public\\TestAttemptController\:\:start\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Public/TestAttemptController.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_column expects array, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Public/TestAttemptController.php
 
@@ -2257,6 +2245,12 @@ parameters:
 			path: app/Models/Exam.php
 
 		-
+			message: '#^Method App\\Models\\GuardianLink\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GuardianLink\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\GuardianLink\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/GuardianLink.php
+
+		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Instructor\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -2317,6 +2311,12 @@ parameters:
 			path: app/Models/Location.php
 
 		-
+			message: '#^Method App\\Models\\MarketingConsent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\MarketingConsent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\MarketingConsent\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/MarketingConsent.php
+
+		-
 			message: '#^Class App\\Models\\Organization uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -2333,18 +2333,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/PaymentIntent.php
-
-		-
-			message: '#^Method App\\Models\\GuardianLink\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GuardianLink\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\GuardianLink\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/GuardianLink.php
-
-		-
-			message: '#^Method App\\Models\\MarketingConsent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\MarketingConsent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\MarketingConsent\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/MarketingConsent.php
 
 		-
 			message: '#^Method App\\Models\\PaymentRefund\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\PaymentRefund\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\PaymentRefund\)\>\.$#'

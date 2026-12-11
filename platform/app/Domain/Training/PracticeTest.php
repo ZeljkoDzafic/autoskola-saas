@@ -68,8 +68,7 @@ final class PracticeTest
         }
 
         $questions = $query->limit($limit)->get()
-            ->filter(fn (Question $question): bool => $question->options->count() >= 2
-                && $question->options->where('is_correct', true)->count() === 1)
+            ->filter(fn (Question $question): bool => $this->eligible($question, $bank))
             ->map(fn (Question $question): array => [
                 'id' => $question->id,
                 'text' => $question->question_text,
@@ -77,6 +76,8 @@ final class PracticeTest
                 'category' => $question->category,
                 'explanation' => $question->explanation,
                 'image' => $question->image,
+                'points' => $bank->weighted_scoring ? max(1, $question->points) : 1,
+                'multiple' => $question->options->where('is_correct', true)->count() > 1,
                 'options' => $question->options->map(fn ($option): array => [
                     'id' => $option->id, 'text' => $option->option_text, 'correct' => $option->is_correct, 'sort_order' => $option->sort_order,
                 ])->all(),
@@ -104,7 +105,7 @@ final class PracticeTest
     {
         $areas = [];
         foreach ($this->usable($bank)->get() as $question) {
-            if ($question->options->count() >= 2 && $question->options->where('is_correct', true)->count() === 1) {
+            if ($this->eligible($question, $bank)) {
                 $areas[$question->area] = true;
             }
         }
@@ -126,10 +127,12 @@ final class PracticeTest
 
     /**
      * Provjera jednog odgovora (rezimi bez vremena). Ne mijenja pokusaj; za ispit vraca null da se tacan odgovor ne otkriva prije predaje.
+     * Pitanje s vise tacnih odgovora je tacno samo ako je izabran tacno skup tacnih opcija.
      *
-     * @return array{correct: bool, correct_option_id: string, explanation: ?string}|null
+     * @param  string|list<string>  $optionIds
+     * @return array{correct: bool, correct_option_id: string, correct_option_ids: list<string>, explanation: ?string}|null
      */
-    public function check(TestAttempt $attempt, string $questionId, string $optionId): ?array
+    public function check(TestAttempt $attempt, string $questionId, string|array $optionIds): ?array
     {
         if ($attempt->mode === 'exam' || $attempt->status !== 'in_progress') {
             return null;
@@ -140,22 +143,24 @@ final class PracticeTest
             if ($question['id'] !== $questionId) {
                 continue;
             }
-            $chosen = null;
-            $correct = null;
-            foreach ($question['options'] as $option) {
-                $chosen = $option['id'] === $optionId ? $option : $chosen;
-                $correct = $option['correct'] ? $option : $correct;
-            }
-            if ($chosen === null || $correct === null) {
+            $chosen = $this->selection($question, $optionIds);
+            $correct = $this->correctIds($question);
+            if ($chosen === null || $correct === []) {
                 return null;
             }
 
-            return ['correct' => $chosen['correct'], 'correct_option_id' => $correct['id'], 'explanation' => $question['explanation']];
+            return [
+                'correct' => $this->sameSet($chosen, $correct), 'correct_option_id' => $correct[0], 'correct_option_ids' => $correct,
+                'explanation' => $question['explanation'],
+            ];
         }
 
         return null;
     }
 
+    /**
+     * @param  array<array-key, string|list<string>>  $answers  pitanje => izabrana opcija (ili lista opcija za pitanje s vise tacnih odgovora)
+     */
     public function submit(TestAttempt $attempt, array $answers): void
     {
         if ($attempt->status === 'completed') {
@@ -172,24 +177,27 @@ final class PracticeTest
 
         $score = 0;
         $records = [];
-        foreach ($answers as $questionId => $optionId) {
+        foreach ($answers as $questionId => $given) {
+            /** @var array{id: string, points?: int, options: list<array{id: string, correct: bool}>}|null $question */
             $question = $questions->get($questionId);
-            $option = $question === null ? null : collect($question['options'])->firstWhere('id', $optionId);
-            if ($option === null) {
+            $chosen = $question === null ? null : $this->selection($question, $given);
+            if ($question === null || $chosen === null) {
                 throw ValidationException::withMessages(['answers' => __('training.invalid_answer')]);
             }
 
-            $score += (int) $option['correct'];
+            $isCorrect = $this->sameSet($chosen, $this->correctIds($question));
+            $score += $isCorrect ? (int) ($question['points'] ?? 1) : 0;
             $records[$questionId] = [
                 'organization_id' => $attempt->organization_id, 'test_attempt_id' => $attempt->id,
-                'question_id' => $questionId, 'option_id' => $optionId, 'is_correct' => $option['correct'],
+                'question_id' => $questionId, 'option_id' => $chosen[0], 'is_correct' => $isCorrect,
+                'selected_option_ids' => count($chosen) > 1 ? $chosen : null,
             ];
         }
         // Neodgovorena pitanja (istekao rok) se biljeze kao pogresna, da ulaze u rezim "greske".
         foreach ($questions->keys() as $questionId) {
             $records[$questionId] ??= [
                 'organization_id' => $attempt->organization_id, 'test_attempt_id' => $attempt->id,
-                'question_id' => $questionId, 'option_id' => null, 'is_correct' => false,
+                'question_id' => $questionId, 'option_id' => null, 'is_correct' => false, 'selected_option_ids' => null,
             ];
         }
 
@@ -197,11 +205,77 @@ final class PracticeTest
             TestAnswer::create($record);
         }
 
-        $max = $questions->count();
+        $max = 0;
+        foreach ($questions as $question) {
+            $max += (int) ($question['points'] ?? 1);
+        }
         $attempt->update([
             'status' => 'completed', 'score' => $score, 'max_score' => $max, 'finished_at' => now(), 'timed_out' => $timedOut,
             'passed' => $attempt->pass_percent !== null ? $score * 100 >= $attempt->pass_percent * $max : null,
         ]);
+    }
+
+    /** Pitanje ulazi u test ako ima bar dvije opcije i tacno jednu tacnu (ili vise tacnih kad banka to dozvoljava). */
+    private function eligible(Question $question, QuestionBank $bank): bool
+    {
+        $correct = $question->options->where('is_correct', true)->count();
+
+        return $question->options->count() >= 2 && ($bank->allow_multiple_correct ? $correct >= 1 : $correct === 1);
+    }
+
+    /**
+     * Izabrane opcije pitanja kao lista id-eva; null ako je odgovor neispravan (nepoznata opcija, prazno, duplikat ili vise opcija za pitanje s jednim tacnim).
+     *
+     * @param  array{options: list<array{id: string, correct: bool}>}  $question
+     * @return list<string>|null
+     */
+    private function selection(array $question, mixed $given): ?array
+    {
+        $ids = is_array($given) ? array_values($given) : [$given];
+        $known = array_column($question['options'], 'id');
+        if ($ids === [] || count($ids) !== count(array_unique($ids, SORT_REGULAR))) {
+            return null;
+        }
+        $list = [];
+        foreach ($ids as $id) {
+            if (! is_string($id) || ! in_array($id, $known, true)) {
+                return null;
+            }
+            $list[] = $id;
+        }
+        if (count($list) > 1 && count($this->correctIds($question)) < 2) {
+            return null;
+        }
+
+        return $list;
+    }
+
+    /**
+     * @param  array{options: list<array{id: string, correct: bool}>}  $question
+     * @return list<string>
+     */
+    private function correctIds(array $question): array
+    {
+        $ids = [];
+        foreach ($question['options'] as $option) {
+            if ($option['correct']) {
+                $ids[] = $option['id'];
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param  list<string>  $a
+     * @param  list<string>  $b
+     */
+    private function sameSet(array $a, array $b): bool
+    {
+        sort($a);
+        sort($b);
+
+        return $a === $b;
     }
 
     /** @return Builder<Question> */
@@ -212,7 +286,7 @@ final class PracticeTest
         return Question::query()->where('questions.organization_id', $organizationId)
             ->where('question_bank_id', $bank->id)->where('is_published', true)
             ->whereHas('options', fn ($query) => $query->where('organization_id', $organizationId), '>=', 2)
-            ->whereHas('options', fn ($query) => $query->where('organization_id', $organizationId)->where('is_correct', true), '=', 1)
+            ->whereHas('options', fn ($query) => $query->where('organization_id', $organizationId)->where('is_correct', true), $bank->allow_multiple_correct ? '>=' : '=', 1)
             ->with(['options' => fn ($query) => $query->where('organization_id', $organizationId)->orderBy('sort_order')->orderBy('id')]);
     }
 }

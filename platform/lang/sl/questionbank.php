@@ -7,6 +7,9 @@ return [
         'label' => 'Vir: :name',
         'license' => 'Licenca: :name',
         'version' => 'različica :name',
+        'allow_multiple_correct' => 'Več pravilnih odgovorov v vprašanju',
+        'weighted_scoring' => 'Težno točkovanje',
+        'points' => 'Teža vprašanja (1-5)',
     ],
     'fields' => [
         'source_type' => 'Vrsta vira',
@@ -54,6 +57,8 @@ return [
         ],
     ],
     'image_help' => 'Samo lastne slike (SVG/PNG) iz public/img/questions; npr. znak-stop.svg. Ne uporabljajte tujih slik.',
+    'multiple_help' => 'Privzeto izklopljeno. Ko je vklopljeno, ima lahko vprašanje več pravilnih odgovorov (uvoz: correct = a,c); vprašanje je pravilno le pri izbiri točnega nabora.',
+    'weighted_help' => 'Privzeto izklopljeno. Ko je vklopljeno, se rezultat in prag uspešnosti računata po teži vprašanj (1-5).',
     'exam_help' => 'Privzete vrednosti so le izhodišče; šola preveri veljavna pravila in nastavi število vprašanj, čas in prag.',
     'takedown' => [
         'action' => 'Umakni vprašanje',

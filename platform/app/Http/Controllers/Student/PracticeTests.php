@@ -48,17 +48,22 @@ final class PracticeTests
     {
         $test = $this->attempt($this->student($request), $attempt);
         $secondsLeft = $tests->secondsLeft($test);
+        // pitanje => lista izabranih opcija (jedna ili vise)
         $answers = $test->status === 'completed'
-            ? $test->answers()->where('organization_id', $test->organization_id)->pluck('option_id', 'question_id') : collect();
+            ? $test->answers()->where('organization_id', $test->organization_id)->get()
+                ->mapWithKeys(fn ($answer): array => [$answer->question_id => $answer->selected_option_ids ?? ($answer->option_id !== null ? [$answer->option_id] : [])])
+            : collect();
 
         return view('student.practice-attempt', compact('test', 'answers', 'secondsLeft'));
     }
 
     public function submit(Request $request, string $attempt, PracticeTest $tests)
     {
-        $request->validate(['answers' => ['nullable', 'array', 'max:100'], 'answers.*' => ['required', 'uuid']]);
+        $request->validate([
+            'answers' => ['nullable', 'array', 'max:100'], 'answers.*' => ['required'], 'answers.*.*' => ['uuid'],
+        ]);
         $test = $this->attempt($this->student($request), $attempt, lock: true);
-        /** @var array<string, string> $answers */
+        /** @var array<string, string|list<string>> $answers */
         $answers = $request->array('answers');
         $tests->submit($test, $answers);
 
@@ -68,8 +73,13 @@ final class PracticeTests
     /** Provjera jednog odgovora u rezimima bez vremena (JSON); za ispit vraca 404 da tacan odgovor ostane skriven do predaje. */
     public function check(Request $request, string $attempt, PracticeTest $tests): JsonResponse
     {
-        $request->validate(['question' => ['required', 'uuid'], 'option' => ['required', 'uuid']]);
-        $result = $tests->check($this->attempt($this->student($request), $attempt), $request->string('question')->toString(), $request->string('option')->toString());
+        $request->validate([
+            'question' => ['required', 'uuid'], 'option' => ['required_without:options', 'uuid'],
+            'options' => ['required_without:option', 'array', 'min:1', 'max:4'], 'options.*' => ['uuid'],
+        ]);
+        /** @var list<string> $options */
+        $options = $request->filled('options') ? array_values($request->array('options')) : [$request->string('option')->toString()];
+        $result = $tests->check($this->attempt($this->student($request), $attempt), $request->string('question')->toString(), $options);
         abort_if($result === null, 404);
 
         return response()->json($result);

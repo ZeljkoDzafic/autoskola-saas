@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Znak opasnosti djeca na putu: trougao s crvenim obodom i dvije dječje figure">
+  <title>Znak opasnosti djeca na putu: trougao s crvenim obodom i dvije dječje figure</title>
+  <polygon points="256,40 488,442 24,442" fill="#c8102e" stroke="#c8102e" stroke-width="28" stroke-linejoin="round"/><polygon points="256,115 423,404 89,404" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/><circle cx="214" cy="256" r="15" fill="#111111"/><circle cx="302" cy="290" r="12" fill="#111111"/>
+  <g fill="none" stroke="#111111" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"><path d="M214 280L214 336"/><path d="M214 336L202 392"/><path d="M214 336L228 392"/><path d="M214 296L256 318"/>
+  <path d="M302 308L302 352"/><path d="M302 352L294 392"/><path d="M302 352L312 392"/><path d="M302 322L262 318"/></g>
+</svg>

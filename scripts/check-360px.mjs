@@ -27,6 +27,18 @@ async function run(label, login, paths) {
       await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 90000 }).catch(() => {}), p.keyboard.press('Enter')]);
     }
     for (const path of paths) {
+      if (path === '@attempt') { // pokusaj testa: jedan ispit i jedna vjezba iz prve banke, pa stranica pokusaja
+        for (const mode of ['exam', 'practice']) {
+          await p.goto(B + '/student/testovi', { waitUntil: 'networkidle0', timeout: 90000 });
+          const sel = mode === 'exam' ? 'button[name=mode][value=exam]' : 'form:has(input[name=mode][value=practice]) button[type=submit]';
+          await p.waitForSelector(sel).catch(() => {});
+          if (mode === 'practice') await p.evaluate(() => { const f = [...document.querySelectorAll('form')].find(x => x.querySelector('input[name=mode][value=practice]')); const a = f?.querySelector('[name=area]'); if (a && a.tagName === 'SELECT' && !a.value) a.selectedIndex = 1; });
+          await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 90000 }).catch(() => {}), p.click(sel).catch(() => {})]);
+          const m = await p.evaluate(probe);
+          console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} ${label} ${scheme} attempt(${mode}) ${new URL(p.url()).pathname} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
+        }
+        continue;
+      }
       const r = await p.goto(B + path, { waitUntil: 'networkidle0', timeout: 90000 });
       await new Promise(r => setTimeout(r, 500));
       const m = await p.evaluate(probe);
@@ -35,7 +47,35 @@ async function run(label, login, paths) {
     await ctx.close();
   }
 }
-if(!process.argv[2]) await run('public', null, ['/', '/skole', '/skole/' + ORG, '/student/prijava', '/zahtjev-za-podatke/brisanje', '/api-docs']);
-if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost']);
-await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/price-items', '/instruktor']);
+const PROFILE = process.env.PROFILE; // id neprezetog profila iz imenika (opciono)
+// Javne stranice: imenik (pretraga, filter cijene, poredak), SEO stranica grada, profil, prijava sadrzaja, demo test (uvod).
+if(!process.argv[2]) await run('public', null, ['/', '/skole', '/skole?q=auto&max_price=500&sort=price', '/autoskole/' + (process.env.CITY ?? 'tuzla'), '/skole/' + ORG, '/student/prijava', '/zahtjev-za-podatke/brisanje', '/api-docs', '/prijavi-sadrzaj', '/demo-test', ...(PROFILE ? ['/profil/' + PROFILE, '/profil/' + PROFILE + '/preuzmi', '/profil/' + PROFILE + '/ukloni'] : [])]);
+// Demo test kroz cijeli tok: pocetak, pitanja, "zavrseno" (registracija/prijava), potvrda e-maila.
+async function demoFlow() {
+  for (const scheme of ['light', 'dark']) {
+    const ctx = await b.createBrowserContext();
+    const p = await ctx.newPage();
+    await p.setViewport({ width: 360, height: 780, isMobile: true, deviceScaleFactor: 1 });
+    await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+    const report = async (path) => {
+      await new Promise(r => setTimeout(r, 400));
+      const m = await p.evaluate(probe);
+      console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} demo ${scheme} ${path} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
+    };
+    await p.goto(B + '/demo-test', { waitUntil: 'networkidle0', timeout: 90000 });
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('form[action$="/demo-test"] button[type=submit]')]);
+    await report('/demo-test/pitanja');
+    await p.evaluate(() => document.querySelectorAll('fieldset').forEach(f => f.querySelector('input[type=radio]')?.click()));
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('form button[type=submit]')]);
+    await report('/demo-test/zavrseno');
+    await p.type('form[action$="/registracija"] input[name=email]', `check-${scheme}-${Date.now()}@example.test`);
+    await p.type('form[action$="/registracija"] input[name=password]', 'Provjera-360-lozinka');
+    await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('form[action$="/registracija"] button[type=submit]')]);
+    await report(new URL(p.url()).pathname);
+    await ctx.close();
+  }
+}
+if(!process.argv[2]) await demoFlow();
+if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '@attempt']);
+await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
 await b.close();

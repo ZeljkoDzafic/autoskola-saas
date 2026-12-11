@@ -89,9 +89,13 @@ final class DemoTestTest extends DatabaseTestCase
     {
         $this->startAndSubmit(allCorrect: false);
 
-        $this->post('/demo-test/registracija', ['email' => 'novi@example.test', 'password' => 'dovoljno-dugacka-lozinka'])->assertRedirect('/demo-test/rezultat');
+        $this->post('/demo-test/registracija', ['email' => 'novi@example.test', 'password' => 'dovoljno-dugacka-lozinka'])->assertRedirect('/demo-test/potvrda');
 
         $user = User::query()->where('email', 'novi@example.test')->sole();
+        // Rezultat se otvara tek poslije potvrde e-maila (DemoEmailVerificationTest); ovdje se potvrda simulira.
+        $this->get('/demo-test/rezultat')->assertRedirect('/demo-test/potvrda');
+        DB::table('users')->where('id', $user->id)->update(['email_verification_pending' => false, 'email_verified_at' => now()]);
+        auth()->forgetGuards();
         $this->assertTrue(Hash::check('dovoljno-dugacka-lozinka', $user->password_hash));
         $this->assertNull(DB::table('users')->where('id', $user->id)->value('marketing_opt_in_at'), 'marketing consent is opt-in, unchecked by default');
         $this->assertSame($user->id, DB::table('demo_attempts')->sole()->user_id);
@@ -101,9 +105,11 @@ final class DemoTestTest extends DatabaseTestCase
     public function test_marketing_consent_is_separate_and_registration_does_not_depend_on_it(): void
     {
         $this->startAndSubmit();
-        $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'password' => 'dovoljno-dugacka-lozinka', 'marketing' => '1'])->assertRedirect('/demo-test/rezultat');
+        $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'password' => 'dovoljno-dugacka-lozinka', 'marketing' => '1'])->assertRedirect('/demo-test/potvrda');
 
         $this->assertNotNull(DB::table('users')->where('email', 'a@example.test')->value('marketing_opt_in_at'));
+        DB::table('users')->where('email', 'a@example.test')->update(['email_verification_pending' => false]);
+        auth()->forgetGuards();
         $this->get('/demo-test/zavrseno')->assertRedirect('/demo-test/rezultat');
     }
 
