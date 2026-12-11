@@ -990,3 +990,171 @@ CREATE POLICY school_gallery_images_tenant_isolation ON school_gallery_images
 CREATE POLICY school_gallery_images_public_read ON school_gallery_images FOR SELECT USING (true);
 ALTER TABLE price_items ADD COLUMN show_public boolean NOT NULL DEFAULT false;
 CREATE POLICY price_items_public_read ON price_items FOR SELECT USING (show_public AND active);
+
+-- Sekcija 57-60: tabele iz migracija 054-060 koje snimak nije imao (account_requests, api_keys, guardian_links, marketing_consents,
+-- messaging_link_codes, payment_refunds). Izvezeno pg_dump -s iz migrirane baze; vidi SchemaSnapshotTest.
+CREATE TABLE account_requests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    kind character varying(10) NOT NULL,
+    token_hash character(64) NOT NULL,
+    link_expires_at timestamp with time zone NOT NULL,
+    confirmed_at timestamp with time zone,
+    scheduled_for date,
+    executed_at timestamp with time zone,
+    cancelled_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT account_requests_kind_check CHECK (((kind)::text = ANY ((ARRAY['erasure'::character varying, 'export'::character varying])::text[])))
+);
+CREATE TABLE api_keys (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    name text NOT NULL,
+    prefix text NOT NULL,
+    key_hash text NOT NULL,
+    scopes jsonb DEFAULT '[]'::jsonb NOT NULL,
+    rate_limit_per_minute integer DEFAULT 60 NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    last_used_at timestamp with time zone,
+    revoked_at timestamp with time zone,
+    created_by_user_id uuid,
+    rotated_from_id uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT api_keys_rate_limit_per_minute_check CHECK (((rate_limit_per_minute >= 1) AND (rate_limit_per_minute <= 600)))
+);
+ALTER TABLE ONLY api_keys FORCE ROW LEVEL SECURITY;
+CREATE TABLE guardian_links (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    student_id uuid NOT NULL,
+    guardian_name character varying(120) NOT NULL,
+    guardian_email character varying(255),
+    relationship character varying(20) NOT NULL,
+    consent_basis character varying(20) NOT NULL,
+    notice_version character varying(20) NOT NULL,
+    consent_recorded_by uuid,
+    consent_recorded_at timestamp with time zone DEFAULT now() NOT NULL,
+    token_hash character(64) NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    revoked_at timestamp with time zone,
+    last_used_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT guardian_links_consent_basis_check CHECK (((consent_basis)::text = ANY ((ARRAY['written_on_file'::character varying, 'in_person'::character varying])::text[]))),
+    CONSTRAINT guardian_links_relationship_check CHECK (((relationship)::text = ANY ((ARRAY['parent'::character varying, 'legal_guardian'::character varying])::text[])))
+);
+ALTER TABLE ONLY guardian_links FORCE ROW LEVEL SECURITY;
+CREATE TABLE marketing_consents (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    student_id uuid NOT NULL,
+    purpose character varying(30) NOT NULL,
+    source character varying(20) NOT NULL,
+    notice_version character varying(30) NOT NULL,
+    recorded_by_user_id uuid,
+    granted_at timestamp with time zone DEFAULT now() NOT NULL,
+    revoked_at timestamp with time zone,
+    revoked_by_user_id uuid,
+    CONSTRAINT marketing_consents_purpose_check CHECK (((purpose)::text = 'exam_messages'::text)),
+    CONSTRAINT marketing_consents_source_check CHECK (((source)::text = ANY ((ARRAY['student_portal'::character varying, 'in_school'::character varying])::text[])))
+);
+ALTER TABLE ONLY marketing_consents FORCE ROW LEVEL SECURITY;
+CREATE TABLE messaging_link_codes (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    student_id uuid NOT NULL,
+    channel character varying(10) NOT NULL,
+    code_hash character(64) NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    used_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT messaging_link_codes_channel_check CHECK (((channel)::text = ANY ((ARRAY['telegram'::character varying, 'viber'::character varying])::text[])))
+);
+ALTER TABLE ONLY messaging_link_codes FORCE ROW LEVEL SECURITY;
+CREATE TABLE payment_refunds (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    organization_id uuid NOT NULL,
+    payment_id uuid NOT NULL,
+    payment_intent_id uuid NOT NULL,
+    provider character varying(20) NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    currency character(3) NOT NULL,
+    status character varying(12) DEFAULT 'pending'::character varying NOT NULL,
+    reason character varying(200),
+    provider_reference character varying(120),
+    failure_reason character varying(200),
+    requested_by uuid,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    completed_at timestamp with time zone,
+    CONSTRAINT payment_refunds_amount_check CHECK ((amount > (0)::numeric)),
+    CONSTRAINT payment_refunds_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'succeeded'::character varying, 'failed'::character varying])::text[])))
+);
+ALTER TABLE ONLY payment_refunds FORCE ROW LEVEL SECURITY;
+ALTER TABLE ONLY account_requests
+    ADD CONSTRAINT account_requests_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY account_requests
+    ADD CONSTRAINT account_requests_token_hash_key UNIQUE (token_hash);
+ALTER TABLE ONLY api_keys
+    ADD CONSTRAINT api_keys_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY guardian_links
+    ADD CONSTRAINT guardian_links_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY guardian_links
+    ADD CONSTRAINT guardian_links_token_hash_key UNIQUE (token_hash);
+ALTER TABLE ONLY marketing_consents
+    ADD CONSTRAINT marketing_consents_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY messaging_link_codes
+    ADD CONSTRAINT messaging_link_codes_code_hash_key UNIQUE (code_hash);
+ALTER TABLE ONLY messaging_link_codes
+    ADD CONSTRAINT messaging_link_codes_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY payment_refunds
+    ADD CONSTRAINT payment_refunds_pkey PRIMARY KEY (id);
+CREATE INDEX account_requests_due ON account_requests USING btree (scheduled_for) WHERE ((executed_at IS NULL) AND (cancelled_at IS NULL) AND (scheduled_for IS NOT NULL));
+CREATE INDEX account_requests_user ON account_requests USING btree (user_id, kind);
+CREATE INDEX api_keys_org_idx ON api_keys USING btree (organization_id, revoked_at);
+CREATE INDEX guardian_links_student ON guardian_links USING btree (organization_id, student_id);
+CREATE UNIQUE INDEX marketing_consents_active ON marketing_consents USING btree (organization_id, student_id, purpose) WHERE (revoked_at IS NULL);
+CREATE INDEX messaging_link_codes_student ON messaging_link_codes USING btree (organization_id, student_id, channel);
+CREATE UNIQUE INDEX payment_refunds_one_active ON payment_refunds USING btree (payment_id) WHERE ((status)::text = ANY ((ARRAY['pending'::character varying, 'succeeded'::character varying])::text[]));
+ALTER TABLE ONLY account_requests
+    ADD CONSTRAINT account_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY api_keys
+    ADD CONSTRAINT api_keys_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES users(id);
+ALTER TABLE ONLY api_keys
+    ADD CONSTRAINT api_keys_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE ONLY api_keys
+    ADD CONSTRAINT api_keys_rotated_from_id_fkey FOREIGN KEY (rotated_from_id) REFERENCES api_keys(id);
+ALTER TABLE ONLY guardian_links
+    ADD CONSTRAINT guardian_links_consent_recorded_by_fkey FOREIGN KEY (consent_recorded_by) REFERENCES users(id);
+ALTER TABLE ONLY guardian_links
+    ADD CONSTRAINT guardian_links_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE ONLY guardian_links
+    ADD CONSTRAINT guardian_links_student_id_fkey FOREIGN KEY (student_id) REFERENCES students(id);
+ALTER TABLE ONLY marketing_consents
+    ADD CONSTRAINT marketing_consents_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE ONLY marketing_consents
+    ADD CONSTRAINT marketing_consents_recorded_by_user_id_fkey FOREIGN KEY (recorded_by_user_id) REFERENCES users(id);
+ALTER TABLE ONLY marketing_consents
+    ADD CONSTRAINT marketing_consents_revoked_by_user_id_fkey FOREIGN KEY (revoked_by_user_id) REFERENCES users(id);
+ALTER TABLE ONLY marketing_consents
+    ADD CONSTRAINT marketing_consents_student_id_fkey FOREIGN KEY (student_id) REFERENCES students(id);
+ALTER TABLE ONLY messaging_link_codes
+    ADD CONSTRAINT messaging_link_codes_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE ONLY messaging_link_codes
+    ADD CONSTRAINT messaging_link_codes_student_id_fkey FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE;
+ALTER TABLE ONLY payment_refunds
+    ADD CONSTRAINT payment_refunds_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE ONLY payment_refunds
+    ADD CONSTRAINT payment_refunds_payment_id_fkey FOREIGN KEY (payment_id) REFERENCES payments(id);
+ALTER TABLE ONLY payment_refunds
+    ADD CONSTRAINT payment_refunds_payment_intent_id_fkey FOREIGN KEY (payment_intent_id) REFERENCES payment_intents(id);
+ALTER TABLE ONLY payment_refunds
+    ADD CONSTRAINT payment_refunds_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES users(id);
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_keys_tenant_isolation ON api_keys USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
+ALTER TABLE guardian_links ENABLE ROW LEVEL SECURITY;
+CREATE POLICY guardian_links_tenant_isolation ON guardian_links USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
+ALTER TABLE marketing_consents ENABLE ROW LEVEL SECURITY;
+CREATE POLICY marketing_consents_tenant_isolation ON marketing_consents USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
+ALTER TABLE messaging_link_codes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY messaging_link_codes_tenant_isolation ON messaging_link_codes USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
+ALTER TABLE payment_refunds ENABLE ROW LEVEL SECURITY;
+CREATE POLICY payment_refunds_tenant_isolation ON payment_refunds USING ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)) WITH CHECK ((organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid));
