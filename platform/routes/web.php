@@ -34,6 +34,7 @@ use App\Http\Controllers\Student\Privacy;
 use App\Http\Controllers\Student\RequestLessons;
 use App\Http\Controllers\Student\SchoolReview as StudentSchoolReview;
 use App\Http\Controllers\Student\SelfBooking;
+use App\Http\Controllers\Student\Simulator as StudentSimulator;
 use App\Http\Controllers\Webhooks\TelegramWebhook;
 use App\Http\Controllers\Webhooks\ViberWebhook;
 use App\Http\Middleware\SetUiLocale;
@@ -102,6 +103,12 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->na
     Route::post('/kanali', [SelfBooking::class, 'channels'])->middleware('throttle:10,1')->name('channels');
     Route::post('/kanali/poveznica', [SelfBooking::class, 'link'])->middleware('throttle:10,1')->name('channels.link');
     Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
+});
+
+Route::middleware(['auth', 'tenant:student'])->prefix('student/simulator')->name('student.simulator.')->group(function (): void {
+    Route::get('/', [StudentSimulator::class, 'index'])->name('index');
+    Route::post('/pokreni', [StudentSimulator::class, 'start'])->middleware('throttle:10,1')->name('start');
+    Route::post('/voznja/{session}/potvrda', [StudentSimulator::class, 'sign'])->whereUuid('session')->middleware('throttle:20,1')->name('sign');
 });
 
 Route::middleware(['auth', 'tenant:student'])->prefix('student/racuni')->name('student.invoices.')->group(function (): void {

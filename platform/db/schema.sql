@@ -1491,3 +1491,133 @@ CREATE POLICY learning_progress_scope ON learning_progress USING (organization_i
 ALTER TABLE learning_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE learning_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY learning_assignments_scope ON learning_assignments USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Sekcija 80: Integracija simulatora i evidencija voznje (vidi migraciju 080): katalog scenarija, dodjele, sesije, prekrsaji, voznja u autu, evidencija pravog ispita (skolska evidencija, nije sluzbeni dokument). Sve FORCE RLS.
+CREATE TABLE simulator_scenarios (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  key varchar(80) NOT NULL,
+  version varchar(20) NOT NULL,
+  title varchar(160) NOT NULL,
+  description varchar(500),
+  category varchar(30) NOT NULL DEFAULT 'basics',
+  difficulty smallint NOT NULL DEFAULT 1 CHECK (difficulty BETWEEN 1 AND 3),
+  ruleset_key varchar(80) NOT NULL,
+  ruleset_version varchar(20) NOT NULL,
+  ruleset_official boolean NOT NULL DEFAULT false,
+  fail_at_points integer NOT NULL CHECK (fail_at_points > 0),
+  violation_rules jsonb NOT NULL DEFAULT '{}',
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, key)
+);
+CREATE TABLE simulator_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  scenario_id uuid NOT NULL REFERENCES simulator_scenarios(id) ON DELETE CASCADE,
+  assigned_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  simulator_booking_id uuid REFERENCES simulator_bookings(id) ON DELETE SET NULL,
+  due_on date,
+  required_passes smallint NOT NULL DEFAULT 1 CHECK (required_passes BETWEEN 1 AND 20),
+  note varchar(200),
+  status varchar(12) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX simulator_assignments_student ON simulator_assignments (organization_id, student_id, status);
+CREATE TABLE simulator_sessions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  scenario_id uuid NOT NULL REFERENCES simulator_scenarios(id),
+  assignment_id uuid REFERENCES simulator_assignments(id) ON DELETE SET NULL,
+  simulator_booking_id uuid REFERENCES simulator_bookings(id) ON DELETE SET NULL,
+  client_session_id varchar(64) NOT NULL,
+  source varchar(10) NOT NULL CHECK (source IN ('web', 'cockpit')),
+  station_id varchar(64),
+  scenario_key varchar(80) NOT NULL,
+  scenario_version varchar(20) NOT NULL,
+  ruleset_key varchar(80) NOT NULL,
+  ruleset_version varchar(20) NOT NULL,
+  started_at timestamptz NOT NULL,
+  duration_s integer NOT NULL CHECK (duration_s BETWEEN 0 AND 14400),
+  points integer NOT NULL CHECK (points >= 0),
+  passed boolean NOT NULL,
+  content_hash char(64) NOT NULL,
+  replay_meta jsonb,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, client_session_id)
+);
+CREATE INDEX simulator_sessions_student ON simulator_sessions (organization_id, student_id, started_at DESC);
+CREATE TABLE simulator_violations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  session_id uuid NOT NULL REFERENCES simulator_sessions(id) ON DELETE CASCADE,
+  type varchar(60) NOT NULL,
+  t_s numeric(8,2) NOT NULL CHECK (t_s >= 0),
+  z_m numeric(10,2),
+  points smallint NOT NULL CHECK (points >= 0),
+  note varchar(200)
+);
+CREATE INDEX simulator_violations_session ON simulator_violations (organization_id, session_id);
+CREATE INDEX simulator_violations_type ON simulator_violations (organization_id, type);
+CREATE TABLE driving_sessions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  enrollment_id uuid REFERENCES enrollments(id) ON DELETE SET NULL,
+  instructor_id uuid REFERENCES instructors(id) ON DELETE SET NULL,
+  vehicle_id uuid REFERENCES vehicles(id) ON DELETE SET NULL,
+  lesson_id uuid REFERENCES lessons(id) ON DELETE SET NULL,
+  driven_on date NOT NULL,
+  duration_minutes integer NOT NULL CHECK (duration_minutes BETWEEN 1 AND 600),
+  route_notes varchar(300),
+  topics jsonb NOT NULL DEFAULT '[]',
+  skill_ratings jsonb NOT NULL DEFAULT '{}',
+  notes varchar(1000),
+  instructor_signed_at timestamptz,
+  instructor_signed_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  signature_hash char(64),
+  student_signed_at timestamptz,
+  student_signed_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX driving_sessions_lesson ON driving_sessions (organization_id, lesson_id) WHERE lesson_id IS NOT NULL;
+CREATE INDEX driving_sessions_student ON driving_sessions (organization_id, student_id, driven_on DESC);
+CREATE TABLE real_exam_records (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  enrollment_id uuid REFERENCES enrollments(id) ON DELETE SET NULL,
+  exam_id uuid REFERENCES exams(id) ON DELETE SET NULL,
+  kind varchar(10) NOT NULL CHECK (kind IN ('theory', 'driving')),
+  attempt_no smallint NOT NULL DEFAULT 1 CHECK (attempt_no BETWEEN 1 AND 50),
+  taken_on date NOT NULL,
+  result varchar(10) NOT NULL CHECK (result IN ('passed', 'failed', 'absent')),
+  score integer CHECK (score IS NULL OR score >= 0),
+  committee_ref varchar(60),
+  note varchar(300),
+  recorded_by uuid REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX real_exam_records_student ON real_exam_records (organization_id, student_id, taken_on DESC);
+ALTER TABLE simulator_scenarios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE simulator_scenarios FORCE ROW LEVEL SECURITY;
+CREATE POLICY simulator_scenarios_tenant_isolation ON simulator_scenarios USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE simulator_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE simulator_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY simulator_assignments_tenant_isolation ON simulator_assignments USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE simulator_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE simulator_sessions FORCE ROW LEVEL SECURITY;
+CREATE POLICY simulator_sessions_tenant_isolation ON simulator_sessions USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE simulator_violations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE simulator_violations FORCE ROW LEVEL SECURITY;
+CREATE POLICY simulator_violations_tenant_isolation ON simulator_violations USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE driving_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE driving_sessions FORCE ROW LEVEL SECURITY;
+CREATE POLICY driving_sessions_tenant_isolation ON driving_sessions USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE real_exam_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE real_exam_records FORCE ROW LEVEL SECURITY;
+CREATE POLICY real_exam_records_tenant_isolation ON real_exam_records USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE exam_requirement_settings ADD COLUMN min_simulator_passed_sessions integer CHECK (min_simulator_passed_sessions >= 0);

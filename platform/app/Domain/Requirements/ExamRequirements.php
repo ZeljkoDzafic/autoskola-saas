@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\DB;
  * Pragovi dolaze iskljucivo iz postavki skole (ExamRequirementSetting po kategoriji); nista nije hardkodirano ni prikazano kao sluzbeni propis.
  * Rezultat je interna evidencija skole: ne utice na pravo prijave ispita i ne zamjenjuje odluku skole.
  *
- * Izvori: voznja = zavrseni termini upisa bez izostanaka (isto kao paket minuta); teorija = prisustvo na predavanjima iste kategorije;
- * simulator = zavrseni termini simulatora polaznika; probni testovi = polozeni ispitni pokusaji (mode exam) u bankama te kategorije.
+ * Izvori: voznja = zavrseni termini upisa bez izostanaka (isto kao paket minuta) + zapisi voznje u autu BEZ termina (`driving_sessions` sa `lesson_id`
+ * se ne sabiraju: termin ih vec nosi); teorija = prisustvo na predavanjima iste kategorije; simulator = zavrseni termini simulatora + sesije kokpita bez termina
+ * (web sesije su vjezba kod kuce i ne ulaze u sate; polozene sesije su zaseban uslov); probni testovi = polozeni ispitni pokusaji (mode exam) u bankama te kategorije.
  */
 final class ExamRequirements
 {
@@ -38,6 +39,7 @@ final class ExamRequirements
         if ($setting->min_driving_minutes !== null) {
             $current = (int) DB::table('lessons')->where('organization_id', $org)->where('enrollment_id', $enrollment->id)->where('lesson_status', 'completed')
                 ->whereNotIn('attendance_status', ['absent', 'excused'])->sum(DB::raw('ceil(extract(epoch from ends_at - starts_at) / 60)'));
+            $current += (int) DB::table('driving_sessions')->where('organization_id', $org)->where('enrollment_id', $enrollment->id)->whereNull('lesson_id')->sum('duration_minutes');
             $conditions[] = $this->condition('driving_minutes', $current, $setting->min_driving_minutes);
         }
         if ($setting->min_theory_hours !== null) {
@@ -51,7 +53,13 @@ final class ExamRequirements
         if ($setting->min_simulator_minutes !== null) {
             $minutes = (int) DB::table('simulator_bookings')->where('organization_id', $org)->where('student_id', $enrollment->student_id)->where('status', 'completed')
                 ->sum(DB::raw('ceil(extract(epoch from ends_at - starts_at) / 60)'));
+            $minutes += (int) ceil((int) DB::table('simulator_sessions')->where('organization_id', $org)->where('student_id', $enrollment->student_id)
+                ->where('source', 'cockpit')->whereNull('simulator_booking_id')->sum('duration_s') / 60);
             $conditions[] = $this->condition('simulator_minutes', $minutes, $setting->min_simulator_minutes);
+        }
+        if ($setting->min_simulator_passed_sessions !== null) {
+            $passes = DB::table('simulator_sessions')->where('organization_id', $org)->where('student_id', $enrollment->student_id)->where('passed', true)->count();
+            $conditions[] = $this->condition('simulator_passes', $passes, $setting->min_simulator_passed_sessions);
         }
         if ($setting->min_passed_practice_tests !== null) {
             $passed = DB::table('test_attempts')->join('question_banks', 'question_banks.id', '=', 'test_attempts.question_bank_id')

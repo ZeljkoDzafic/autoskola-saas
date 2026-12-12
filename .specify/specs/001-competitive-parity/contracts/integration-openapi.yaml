@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Vozačka integracioni API
-  version: 1.0.0
+  version: 1.1.0
   description: Read-only API škole za partnere (kalendari, BI). Ključ po školi, dozvole (scope), istek, rotacija i ograničenje broja zahtjeva. Dostupno u planovima sa funkcijom api_access.
 servers:
   - url: https://vozacka.net
@@ -12,6 +12,10 @@ tags:
     description: Autentikacija API ključem škole (Authorization Bearer vzk.ORGANIZATION.KEY.SECRET ili zaglavlje X-Api-Key)
   - name: student
     description: Autentikacija Sanctum tokenom polaznika (ability student); samo vlastiti podaci. Pametne dorade - rokovi, spremnost za teorijski ispit, ponavljanje grešaka
+  - name: simulator
+    description: Web simulator vožnje; kratkotrajan Bearer token sa ability simulator (jednokratni kod iz portala), samo vlastiti podaci polaznika. Rezultat simulatora je vježba, ne garancija ispita
+  - name: station
+    description: Kokpit stanica u autoškoli; API ključ škole sa dozvolom simulator:station (jedan ključ po stanici), offline red se sinhronizuje idempotentno
   - name: learning
     description: Učenje (teorija) za mobilnu aplikaciju. Sanctum token polaznika (ability student); samo objavljen sadržaj (stručno pregledan) i samo vlastiti napredak. Jezik sadržaja parametrom lang (sr, bs, hr, sl, mk, en; zadano sr). Informativno, ne zamjenjuje udžbenik ni propise
 paths:
@@ -111,6 +115,180 @@ paths:
           description: Nije prijavljen
         '403':
           description: Token nema ability student
+  /simulator/v1/token/exchange:
+    post:
+      tags: [simulator]
+      summary: Razmjena jednokratnog koda iz portala polaznika za kratkotrajan token simulatora (ability simulator, nema pristup ostalim rutama polaznika)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string, minLength: 40, maxLength: 40 } } }
+      responses:
+        '200':
+          description: "Objekat { data: { token, tokenType, expiresAt, organizationId, role } }. Token se šalje kao Bearer uz zaglavlje X-Organization-ID"
+        '401':
+          description: Kod ne postoji, istekao je ili je već iskorišten (isti odgovor za sva tri slučaja)
+        '429':
+          description: Prekoračeno ograničenje zahtjeva
+  /simulator/v1/assignments:
+    get:
+      tags: [simulator]
+      summary: Scenariji koje je instruktor ili škola dodijelila polazniku sa pravilima bodovanja (ruleset, verzija, prag) i napretkom
+      responses:
+        '200':
+          description: "Objekat { data: lista Assignment }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability simulator
+  /simulator/v1/sessions:
+    post:
+      tags: [simulator]
+      summary: Rezultat sesije web simulatora (idempotentno po sessionId; server sam računa bodove i passed prema pragu pravila)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionResult' }
+      responses:
+        '201':
+          description: "Sesija upisana: { data: { sessionId, id, status created, points, passed, adjusted } }"
+        '200':
+          description: Isti sessionId i isti contentHash već postoji (status duplicate)
+        '409':
+          description: Isti sessionId sa drugačijim sadržajem
+        '413':
+          description: Tijelo zahtjeva je preveliko (najviše 64 KB)
+        '422':
+          description: Neispravna sesija (nepoznat scenarij, verzija pravila ili tip prekršaja, vrijednosti van granica)
+  /simulator/v1/appointments/{id}:
+    get:
+      tags: [simulator]
+      summary: Termin polaznika na simulatoru sa dodijeljenim scenarijima (raspored se vodi u Vozačka, ne duplira se)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "Objekat { data: { id, startsAt, endsAt, status, assignments } }"
+        '404':
+          description: Termin ne postoji ili nije polaznikov
+  /simulator/v1/station/students:
+    get:
+      tags: [station]
+      summary: Polaznici škole za izbor na konzoli kokpita (skraćeno ime, broj aktivnih dodjela; najviše 50). Dozvola simulator:station
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: "Objekat { data: lista { studentId, label, activeAssignments } }"
+        '401':
+          description: Ključ ne postoji, istekao je ili je opozvan
+        '403':
+          description: Ključ nema dozvolu simulator:station ili plan škole ne uključuje API
+  /simulator/v1/station/students/{student}/assignments:
+    get:
+      tags: [station]
+      summary: Dodijeljeni scenariji polaznika sa pravilima bodovanja
+      parameters:
+        - name: student
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: "Objekat { data: lista Assignment }"
+        '401':
+          description: Ključ ne postoji, istekao je ili je opozvan
+        '404':
+          description: Polaznik ne postoji u ovoj školi
+  /simulator/v1/station/launch:
+    post:
+      tags: [station]
+      summary: Razmjena koda koji je instruktor pripremio u panelu (konzola kokpita) za polaznika i dodijeljeni scenarij
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code], properties: { code: { type: string, minLength: 40, maxLength: 40 } } }
+      responses:
+        '200':
+          description: "Objekat { data: { studentId, label, assignment } }"
+        '404':
+          description: Kod ne postoji, istekao je ili je već iskorišten
+  /simulator/v1/station/appointments:
+    get:
+      tags: [station]
+      summary: Termini na simulatoru za dan (zadano danas), bez dupliranja rasporeda
+      parameters:
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: "Objekat { data: lista termina sa studentId i skraćenim imenom }"
+        '401':
+          description: Ključ ne postoji, istekao je ili je opozvan
+  /simulator/v1/station/sessions:
+    post:
+      tags: [station]
+      summary: Rezultat sesije kokpita, pojedinačno (SessionResult + studentId) ili grupa iz offline reda { sessions[] do 50 }; svaka stavka je idempotentna po sessionId
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionResult' }
+      responses:
+        '201':
+          description: Pojedinačna sesija upisana
+        '200':
+          description: Grupa obrađena (status po stavci created, duplicate ili rejected) ili pojedinačni duplikat
+        '409':
+          description: Isti sessionId sa drugačijim sadržajem
+        '422':
+          description: Neispravna sesija
+components:
+  schemas:
+    SessionResult:
+      type: object
+      required: [sessionId, client, scenarioId, scenarioVersion, rulesetId, rulesetVersion, startedAt, durationS, points, passed, violations, contentHash]
+      properties:
+        sessionId: { type: string, description: "Identifikator sesije generisan na klijentu (client_session_id), 8-64 znaka" }
+        client: { type: string, enum: [web, cockpit] }
+        studentId: { type: string, format: uuid, description: "Samo za stanicu (station/sessions); web token već određuje polaznika" }
+        stationId: { type: string, description: "Obavezno za cockpit; oznaka stanice/uređaja" }
+        appointmentId: { type: string, format: uuid, nullable: true }
+        scenarioId: { type: string }
+        scenarioVersion: { type: string }
+        rulesetId: { type: string }
+        rulesetVersion: { type: string }
+        startedAt: { type: string, format: date-time }
+        durationS: { type: number, maximum: 7200 }
+        points: { type: integer, description: "Server preračunava iz prekršaja; razlika se javlja kao adjusted" }
+        passed: { type: boolean, description: "Server određuje prema pragu pravila (points manje od failAtPoints)" }
+        contentHash: { type: string, description: "SHA-256 (hex) sadržaja sesije; isti sessionId sa drugim hashom je sukob" }
+        violations:
+          type: array
+          maxItems: 200
+          items: { type: object, required: [type, t], properties: { type: { type: string }, t: { type: number }, z: { type: number }, note: { type: string, maxLength: 200 } } }
+        replayRef: { type: string, nullable: true, description: "Referenca na snimak (bez videa u Vozačka)" }
+        replay: { type: object, description: "Metapodaci snimka: format, frames, size_bytes, storage_ref, camera, duration_s" }
+    Assignment:
+      type: object
+      properties:
+        assignmentId: { type: string, format: uuid }
+        dueOn: { type: string, format: date, nullable: true }
+        requiredPasses: { type: integer }
+        passes: { type: integer }
+        completed: { type: boolean }
+        scenario: { type: object, properties: { id: { type: string }, version: { type: string }, title: { type: string }, category: { type: string }, difficulty: { type: integer } } }
+        ruleset: { type: object, properties: { id: { type: string }, version: { type: string }, official: { type: boolean }, failAtPoints: { type: integer }, violations: { type: object } } }
   /public/student/learning/courses:
     get:
       tags: [learning]
@@ -219,7 +397,7 @@ paths:
   /public/student/learning/lessons/{lesson}/quiz:
     post:
       tags: [learning]
-      summary: Pokreće kratki kviz teme (pitanja iz banke škole u oblastima teme); odgovori se šalju na POST /public/student/test-attempts/{id}/answers, a položen kviz se upisuje u napredak teme
+      summary: Pokreće kratki kviz teme (pitanja iz banke škole u oblastima teme); odgovori idu na POST /public/student/test-attempts/{id}/answers, a položen kviz se upisuje u napredak teme
       parameters:
         - name: lesson
           in: path

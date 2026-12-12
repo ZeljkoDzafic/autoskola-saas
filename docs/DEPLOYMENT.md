@@ -73,3 +73,14 @@ Koraci za vlasnika. Ime servisa (`autoskola-*`), repozitorij i baza ostaju isti;
 4. **E-pošta za `vozacka.net`** (kod pružaoca SMTP-a dodaj domen i prepiši zapise koje on izda): `SPF` kao `TXT` na `@` (`v=spf1 include:<pružalac> ~all`), `DKIM` kao `TXT`/`CNAME` na selektoru koji izda pružalac, `DMARC` kao `TXT` na `_dmarc` (npr. `v=DMARC1; p=none; rua=mailto:dmarc@vozacka.net`, pooštri na `quarantine` nakon sedmicu bez grešaka). Zatim provjeri slanje na `noreply@vozacka.net`.
 5. **Provjere nakon prelaska**: `https://vozacka.net/up`, `/robots.txt`, `/sitemap.xml`, prijava osoblja i polaznika, `curl -I https://www.vozacka.net/` i `curl -I https://autoskola.technetis.net/` vraćaju 301 na `https://vozacka.net/`, zatim `php artisan deploy:check`.
 6. **Vanjski servisi**: u Monri/SMS/Viber/Telegram postavkama zamijeni callback URL-ove u obliku `https://vozacka.net/placanje/monri/{organizacija}/callback` i ažuriraj domenu u Sentry projektu.
+
+## Promjene od zadnjeg deploya (provjera main-a, 2026-12-12)
+
+Preporuka za ljudski pregled; nastalo poređenjem `config/*.php`, `routes/console.php` i migracija na main-u sa ovim dokumentom, bez pokretanja na živoj instanci.
+
+- Nove opcione env varijable (dodane u `platform/.env.production.example`, sve isključene/prazne): `OWNER_TOTP_REQUIRED`, `PLANS_UNSUBSCRIBED_PLAN`, `PLANS_SELF_SERVE_BILLING`, `PRIVACY_ERASURE_GRACE_DAYS`, `PRIVACY_ERASURE_CLEARS_REGISTER`, `PRIVACY_EXAM_MESSAGES_REQUIRE_CONSENT`, `REMINDER_HOURS_BEFORE`, `REMINDER_SEND_FROM_HOUR`, `REMINDER_SEND_UNTIL_HOUR`, `DEADLINE_ALERTS_ENABLED`, `DEADLINE_WARNING_DAYS`, `MONRI_*`, `PAYMENTS_REFUND_DRIVER`, `INFOBIP_*`, `TELEGRAM_*`, `VIBER_*`; fiskalizacijski `FISCALIZATION_<BA_FBIH|BA_SRP|RS|MK>_*` ključevi samo pri uključivanju zemlje. Nijedna nije obavezna za start.
+- Pažnja: u `.env` prazna vrijednost (`VAR=`) pregazi default iz koda; zato su varijable sa defaultom u primjeru zakomentarisane.
+- Migracije: seriju `0001_01_01_0000xx` do `…067` (smart top5, više odgovora i težinsko bodovanje, API ključevi, TOTP, mjere privatnosti, force RLS na legacy tabelama `…051`, registri, poruke, naplata, refund). Poseban oprez: `force_rls_on_legacy_tables` i `enable_rls_on_remaining_tenant_tables` mijenjaju RLS politike; poslije migracije obavezno `php artisan deploy:check`. Backup baze prije `migrate`.
+- Seederi: bez novih obaveznih; `DemoSeeder` ostaje isključen (`DEMO_SEED_ENABLED=false`).
+- Scheduler (`routes/console.php`): `lessons:send-reminders`, `reminders:send`, `plans:expire-trials`, `accounts:process-erasures`, `retention:review`, `vehicles:notify-alerts`, `demo:prune`, `deadlines:notify`. Servis `autoskola-scheduler` mora raditi.
+- Nije verifikovano: koje su migracije već izvršene na živoj instanci i stvarna vrijednost `.env` u Coolify-ju.

@@ -2,6 +2,8 @@
 
 use App\Domain\Integration\ApiKeyService;
 use App\Http\Controllers\Api\IntegrationController;
+use App\Http\Controllers\Api\SimulatorApiController;
+use App\Http\Controllers\Api\SimulatorStationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Public\ExamController;
 use App\Http\Controllers\Public\LearningController;
@@ -86,6 +88,23 @@ Route::middleware('throttle:public')->prefix('integration')->name('integration.'
 
 // Health check.
 Route::get('/up', [HealthController::class, 'check'])->name('up');
+
+// Simulator vožnje (ugovor vozacka-api.v1): web klijent (kratkotrajan token, samo ability `simulator`) i kokpit stanica (API kljuc skole, dozvola simulator:station).
+Route::prefix('simulator/v1')->name('simulator.')->group(function (): void {
+    Route::post('/token/exchange', [SimulatorApiController::class, 'exchange'])->middleware('throttle:20,1')->name('token.exchange');
+    Route::middleware(['auth:sanctum', 'ability:simulator', 'tenant:student', 'throttle:120,1'])->group(function (): void {
+        Route::get('/assignments', [SimulatorApiController::class, 'assignments'])->name('assignments');
+        Route::post('/sessions', [SimulatorApiController::class, 'storeSession'])->name('sessions.store');
+        Route::get('/appointments/{id}', [SimulatorApiController::class, 'appointment'])->whereUuid('id')->name('appointments.show');
+    });
+    Route::middleware('api.key:'.ApiKeyService::SCOPE_SIMULATOR_STATION)->prefix('station')->name('station.')->group(function (): void {
+        Route::get('/students', [SimulatorStationController::class, 'students'])->name('students');
+        Route::get('/students/{student}/assignments', [SimulatorStationController::class, 'assignments'])->whereUuid('student')->name('assignments');
+        Route::post('/launch', [SimulatorStationController::class, 'launch'])->name('launch');
+        Route::get('/appointments', [SimulatorStationController::class, 'appointments'])->name('appointments');
+        Route::post('/sessions', [SimulatorStationController::class, 'storeSessions'])->name('sessions.store');
+    });
+});
 
 Route::post('/simulator/v1/license/verify', VerifySimulatorLicense::class)->middleware('throttle:30,1')->name('simulator.license.verify');
 Route::get('/public/student/announcements', [Announcements::class, 'index'])

@@ -14,10 +14,13 @@ use App\Filament\Practice\Pages\SchoolDashboard;
 use App\Filament\Practice\Pages\SchoolProfile;
 use App\Filament\Practice\Pages\SchoolReports;
 use App\Filament\Practice\Pages\SchoolSubscription;
+use App\Filament\Practice\Pages\SimulatorConsole;
+use App\Filament\Practice\Pages\SimulatorResults;
 use App\Filament\Practice\Pages\VehicleCosts;
 use App\Filament\Practice\Pages\VehicleWeekBoard;
 use App\Filament\Practice\Pages\WeeklySchedule;
 use App\Filament\Practice\Resources\BookingSettings\BookingSettingResource;
+use App\Filament\Practice\Resources\DrivingSessions\DrivingSessionResource;
 use App\Filament\Practice\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Practice\Resources\ExamRequirementSettings\ExamRequirementSettingResource;
 use App\Filament\Practice\Resources\Exams\ExamResource;
@@ -35,8 +38,10 @@ use App\Filament\Practice\Resources\PriceItems\PriceItemResource;
 use App\Filament\Practice\Resources\QuestionBanks\QuestionBankResource;
 use App\Filament\Practice\Resources\QuestionOptions\QuestionOptionResource;
 use App\Filament\Practice\Resources\Questions\QuestionResource;
+use App\Filament\Practice\Resources\RealExamRecords\RealExamRecordResource;
 use App\Filament\Practice\Resources\RegisterEntries\RegisterEntryResource;
 use App\Filament\Practice\Resources\RegisterSettings\RegisterSettingResource;
+use App\Filament\Practice\Resources\SimulatorAssignments\SimulatorAssignmentResource;
 use App\Filament\Practice\Resources\StudentDeadlines\StudentDeadlineResource;
 use App\Filament\Practice\Resources\Students\StudentResource;
 use App\Filament\Practice\Resources\TheoryAttendees\TheoryAttendeeResource;
@@ -76,7 +81,7 @@ class PracticePanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class, LearningProgressReport::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class, SimulatorResults::class, SimulatorConsole::class, LearningProgressReport::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,
@@ -92,6 +97,9 @@ class PracticePanelProvider extends PanelProvider
                 StudentResource::class,
                 StudentDeadlineResource::class,
                 ExamRequirementSettingResource::class,
+                SimulatorAssignmentResource::class,
+                DrivingSessionResource::class,
+                RealExamRecordResource::class,
                 EnrollmentResource::class,
                 LessonResource::class,
                 LessonRequestResource::class,
