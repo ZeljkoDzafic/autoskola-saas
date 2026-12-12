@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Simulator;
 
+use App\Domain\Simulator\ScenarioCatalog;
 use App\Filament\Practice\Pages\SimulatorConsole;
+use App\Models\OrganizationMembership;
 use App\Models\SimulatorAssignment;
+use App\Models\User;
+use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Tests\Concerns\BuildsSchool;
 use Tests\DatabaseTestCase;
@@ -19,8 +23,8 @@ final class SimulatorConsoleTest extends DatabaseTestCase
         $this->school();
         $admin = $this->staff('admin');
         [$student] = $this->student();
-        $scenarioId = (string) app(\App\Domain\Simulator\ScenarioCatalog::class)->find('001-stop-semafor')?->id;
-        \Filament\Facades\Filament::setCurrentPanel('practice');
+        $scenarioId = (string) app(ScenarioCatalog::class)->find('001-stop-semafor')?->id;
+        Filament::setCurrentPanel('practice');
         $this->actingAs($admin)->withSession(['active_organization_id' => $this->org->id]);
 
         $component = Livewire::test(SimulatorConsole::class)->set('studentId', $student->id)->set('scenarioId', $scenarioId)->call('prepare');
@@ -41,8 +45,8 @@ final class SimulatorConsoleTest extends DatabaseTestCase
     public function test_instructor_without_lesson_permission_cannot_open_the_console(): void
     {
         $this->school();
-        $user = \App\Models\User::factory()->create();
-        \App\Models\OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $user->id, 'role' => 'receptionist', 'permissions' => ['billing.read']]);
+        $user = User::factory()->create();
+        OrganizationMembership::create(['organization_id' => $this->org->id, 'user_id' => $user->id, 'role' => 'receptionist', 'permissions' => ['billing.read']]);
 
         $this->actingAs($user)->withSession(['active_organization_id' => $this->org->id])->get('/practice/konzola-kokpita')->assertForbidden();
     }
