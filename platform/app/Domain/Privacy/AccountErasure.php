@@ -78,6 +78,11 @@ final class AccountErasure
                 DB::table('messaging_consents')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_deadlines')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_question_state')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                // Simulator: rezultati i dodjele se brisu (prekrsaji kaskadno); voznja i ispiti ostaju kao skolska evidencija, ali bez slobodnog teksta.
+                DB::table('simulator_assignments')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('simulator_sessions')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('driving_sessions')->where('organization_id', $organizationId)->where('student_id', $student->id)->update(['route_notes' => null, 'notes' => null]);
+                DB::table('real_exam_records')->where('organization_id', $organizationId)->where('student_id', $student->id)->update(['committee_ref' => null, 'note' => null]);
                 DB::table('messaging_link_codes')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('guardian_links')->where('organization_id', $organizationId)->where('student_id', $student->id)->update(['guardian_name' => '-', 'guardian_email' => null, 'revoked_at' => now()]);
                 DB::table('marketing_consents')->where('organization_id', $organizationId)->where('student_id', $student->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);

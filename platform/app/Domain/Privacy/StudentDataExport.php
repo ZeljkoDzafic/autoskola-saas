@@ -57,6 +57,13 @@ final class StudentDataExport
             'practice_tests' => $table('test_attempts')->where('student_id', $studentId)->get(['status', 'started_at', 'finished_at', 'score', 'max_score']),
             'deadlines' => $table('student_deadlines')->where('student_id', $studentId)->orderBy('due_on')->get(['kind', 'label', 'due_on', 'done_at']),
             'question_review' => $table('student_question_state')->where('student_id', $studentId)->get(['question_id', 'box', 'due_on', 'times_correct', 'times_wrong', 'last_answered_at']),
+            'simulator_sessions' => $table('simulator_sessions')->where('student_id', $studentId)->orderBy('started_at')->get(['id', 'source', 'scenario_key', 'ruleset_key', 'ruleset_version', 'started_at', 'duration_s', 'points', 'passed']),
+            'simulator_violations' => DB::table('simulator_violations')->join('simulator_sessions', 'simulator_sessions.id', '=', 'simulator_violations.session_id')
+                ->where('simulator_violations.organization_id', $organizationId)->where('simulator_sessions.organization_id', $organizationId)->where('simulator_sessions.student_id', $studentId)
+                ->orderBy('simulator_sessions.started_at')->get(['simulator_violations.session_id', 'simulator_violations.type', 'simulator_violations.t_s', 'simulator_violations.points']),
+            'simulator_assignments' => $table('simulator_assignments')->where('student_id', $studentId)->get(['scenario_id', 'due_on', 'required_passes', 'status', 'created_at']),
+            'driving_sessions' => $table('driving_sessions')->where('student_id', $studentId)->orderBy('driven_on')->get(['driven_on', 'duration_minutes', 'topics', 'skill_ratings', 'instructor_signed_at', 'student_signed_at']),
+            'real_exam_records' => $table('real_exam_records')->where('student_id', $studentId)->orderBy('taken_on')->get(['kind', 'attempt_no', 'taken_on', 'result', 'score']),
             'messaging_channels' => $table('messaging_consents')->where('student_id', $studentId)->get(['channel', 'address', 'opted_in_at', 'opted_out_at', 'source']),
             'marketing_consents' => $table('marketing_consents')->where('student_id', $studentId)->orderBy('granted_at')->get(['purpose', 'source', 'notice_version', 'granted_at', 'revoked_at']),
             'guardian_links' => $table('guardian_links')->where('student_id', $studentId)->get(['guardian_name', 'relationship', 'consent_basis', 'expires_at', 'revoked_at', 'created_at']),

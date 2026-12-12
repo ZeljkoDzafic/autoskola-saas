@@ -41,6 +41,14 @@
                 </ul>
             </section>
             <section class="feature-card">
+                <h2>{{ __('simulator.portal.title') }}</h2>
+                <ul class="portal-lines">
+                    <li>{{ $sim['sessions'] === 0 ? __('simulator.portal.no_sessions') : __('simulator.summary', ['sessions' => $sim['sessions'], 'passed' => $sim['passed'], 'minutes' => $sim['minutes']]) }}</li>
+                    <li>{{ __('simulator.driving.summary', ['sessions' => $driving['sessions'], 'minutes' => $driving['standalone_minutes'], 'unsigned' => $driving['unsigned']]) }}</li>
+                </ul>
+                <p class="directory-note">{{ __('simulator.disclaimer') }}</p>
+            </section>
+            <section class="feature-card">
                 <h2>{{ __('portal.exams') }}</h2>
                 <ul class="portal-lines">
                 @forelse ($exams as $exam)
