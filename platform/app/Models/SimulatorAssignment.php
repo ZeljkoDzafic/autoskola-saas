@@ -42,7 +42,7 @@ class SimulatorAssignment extends Model
     protected static function booted(): void
     {
         self::creating(function (self $assignment): void {
-            $assignment->assigned_by ??= auth()->id();
+            $assignment->assigned_by ??= auth()->id() === null ? null : (string) auth()->id();
             $assignment->status ??= 'active';
         });
     }

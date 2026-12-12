@@ -58,19 +58,27 @@ class DrivingSession extends Model
     {
         self::saving(function (self $session): void {
             // Samo poznate vjestine i teme, ocjene 1-5 (prazno = nije ocjenjivano).
+            /** @var list<string> $knownSkills */
+            $knownSkills = config()->array('simulator.skills', []);
+            /** @var list<string> $knownTopics */
+            $knownTopics = config()->array('simulator.driving_topics', []);
             $skills = [];
-            foreach ((array) $session->skill_ratings as $skill => $rating) {
-                if (in_array($skill, (array) config('simulator.skills', []), true) && is_numeric($rating) && (int) $rating >= 1 && (int) $rating <= 5) {
-                    $skills[(string) $skill] = (int) $rating;
+            /** @var array<string, mixed> $given */
+            $given = (array) $session->skill_ratings;
+            foreach ($given as $skill => $rating) {
+                if (in_array($skill, $knownSkills, true) && is_numeric($rating) && (int) $rating >= 1 && (int) $rating <= 5) {
+                    $skills[$skill] = (int) $rating;
                 }
             }
             $session->skill_ratings = $skills;
-            $session->topics = array_values(array_intersect((array) $session->topics, (array) config('simulator.driving_topics', [])));
+            /** @var list<string> $topics */
+            $topics = (array) $session->topics;
+            $session->topics = array_values(array_intersect($topics, $knownTopics));
 
             $organizationId = $session->organization_id;
             if ($session->enrollment_id === null) {
                 $active = DB::table('enrollments')->where('organization_id', $organizationId)->where('student_id', $session->student_id)->where('status', 'active')->pluck('id');
-                $session->enrollment_id = $active->count() === 1 ? (string) $active->first() : null;
+                $session->enrollment_id = $active->count() === 1 && is_string($active->first()) ? $active->first() : null;
             }
             if ($session->lesson_id !== null) {
                 $matches = DB::table('lessons')->join('enrollments', 'enrollments.id', '=', 'lessons.enrollment_id')->where('lessons.organization_id', $organizationId)
@@ -79,7 +87,7 @@ class DrivingSession extends Model
                     throw new InvalidArgumentException('Termin ne pripada polazniku.');
                 }
             }
-            $session->created_by ??= auth()->id();
+            $session->created_by ??= auth()->id() === null ? null : (string) auth()->id();
         });
     }
 

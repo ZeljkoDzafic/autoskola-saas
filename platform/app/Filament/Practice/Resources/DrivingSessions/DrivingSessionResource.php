@@ -77,11 +77,15 @@ class DrivingSessionResource extends PracticeResource
     public static function form(Schema $schema): Schema
     {
         $ratings = [];
-        foreach ((array) config('simulator.skills', []) as $skill) {
+        /** @var list<string> $skills */
+        $skills = config()->array('simulator.skills', []);
+        foreach ($skills as $skill) {
             $ratings[] = Select::make('skill_ratings.'.$skill)->label(__('simulator.skills.'.$skill))->options([1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'])->placeholder('-');
         }
         $topics = [];
-        foreach ((array) config('simulator.driving_topics', []) as $topic) {
+        /** @var list<string> $topicKeys */
+        $topicKeys = config()->array('simulator.driving_topics', []);
+        foreach ($topicKeys as $topic) {
             $topics[$topic] = __('simulator.driving_topics.'.$topic);
         }
 

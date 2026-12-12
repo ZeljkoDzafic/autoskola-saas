@@ -92,6 +92,7 @@ final class SimulatorStationController extends Controller
                 if (! $student instanceof Student) {
                     throw new SessionRejected('invalid', ['studentId' => ['unknown_student']]);
                 }
+                /** @var array<string, mixed> $item */
                 $result = $recorder->record($item, $student->id, 'cockpit');
                 $results[] = ['sessionId' => $key, 'status' => $result['status'], 'id' => $result['session']->id, 'points' => $result['session']->points, 'passed' => $result['session']->passed, 'adjusted' => $result['adjusted']];
             } catch (SessionRejected $e) {

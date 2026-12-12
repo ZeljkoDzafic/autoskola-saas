@@ -30,8 +30,8 @@ final class SimulatorApiController extends Controller
     {
         $code = $request->input('code');
         $payload = is_string($code) ? $codes->redeem('portal', $code) : null;
-        $user = is_array($payload) && is_string($payload['user_id'] ?? null) ? User::query()->find($payload['user_id']) : null;
-        if (! $user instanceof User || ! is_array($payload)) {
+        $user = $payload !== null && is_string($payload['user_id'] ?? null) ? User::query()->find($payload['user_id']) : null;
+        if (! $user instanceof User || $payload === null) {
             // Isti odgovor za nepostojeci, istekao i iskoristen kod.
             return response()->json(['message' => 'Invalid or expired code'], 401);
         }

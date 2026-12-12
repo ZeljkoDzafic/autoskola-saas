@@ -21,8 +21,10 @@ final class ScenarioCatalog
     {
         $organizationId = (string) $this->tenant->id();
         $existing = SimulatorScenario::query()->where('organization_id', $organizationId)->pluck('key')->all();
-        foreach ((array) config('simulator.default_scenarios', []) as $scenario) {
-            if (is_array($scenario) && is_string($scenario['key'] ?? null) && ! in_array($scenario['key'], $existing, true)) {
+        /** @var list<array<string, mixed>> $defaults */
+        $defaults = config()->array('simulator.default_scenarios', []);
+        foreach ($defaults as $scenario) {
+            if (is_string($scenario['key'] ?? null) && ! in_array($scenario['key'], $existing, true)) {
                 SimulatorScenario::create(['organization_id' => $organizationId, 'is_active' => true] + $scenario);
             }
         }

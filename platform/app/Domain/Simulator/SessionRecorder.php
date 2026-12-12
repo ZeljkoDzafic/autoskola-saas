@@ -57,7 +57,9 @@ final class SessionRecorder
             'replay' => ['nullable', 'array'],
         ]);
         if ($validator->fails()) {
-            throw new SessionRejected('invalid', $validator->errors()->toArray());
+            /** @var array<string, list<string>> $errors */
+            $errors = $validator->errors()->toArray();
+            throw new SessionRejected('invalid', $errors);
         }
 
         $started = CarbonImmutable::parse(Cast::str($input['startedAt']));
@@ -87,7 +89,7 @@ final class SessionRecorder
             $violations[] = ['type' => Cast::str($violation['type']), 't_s' => round(Cast::float($violation['t']), 2), 'z_m' => isset($violation['z']) ? round(Cast::float($violation['z']), 2) : null, 'points' => (int) $rule['points'], 'note' => $violation['note'] ?? null];
         }
         $passed = $points < $scenario->fail_at_points;
-        $adjusted = $points !== (int) $input['points'] || $passed !== filter_var($input['passed'], FILTER_VALIDATE_BOOLEAN);
+        $adjusted = $points !== Cast::int($input['points']) || $passed !== filter_var($input['passed'], FILTER_VALIDATE_BOOLEAN);
 
         $existing = SimulatorSession::query()->where('organization_id', $organizationId)->where('client_session_id', Cast::str($input['sessionId']))->first();
         if ($existing instanceof SimulatorSession) {

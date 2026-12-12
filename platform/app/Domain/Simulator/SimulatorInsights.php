@@ -41,7 +41,7 @@ final class SimulatorInsights
         $counts = DB::table('simulator_violations')->join('simulator_sessions', 'simulator_sessions.id', '=', 'simulator_violations.session_id')
             ->where('simulator_violations.organization_id', $org)->where('simulator_sessions.organization_id', $org)->where('simulator_sessions.student_id', $student->id)
             ->groupBy('simulator_violations.type')->selectRaw('simulator_violations.type as type, count(*) as c')->orderByDesc('c')->orderBy('type')->limit(5)->get();
-        $sum = max(1, (int) $counts->sum('c'));
+        $sum = max(1, Cast::int($counts->sum('c')));
 
         return [
             'sessions' => $total, 'passed' => $passed, 'minutes' => (int) ceil($seconds / 60), 'pass_rate' => $total === 0 ? null : (int) round($passed / $total * 100),

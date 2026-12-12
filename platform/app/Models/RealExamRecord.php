@@ -50,7 +50,7 @@ class RealExamRecord extends Model
                 $record->attempt_no = 1 + (int) DB::table('real_exam_records')->where('organization_id', $record->organization_id)
                     ->where('student_id', $record->student_id)->where('kind', $record->kind)->count();
             }
-            $record->recorded_by ??= auth()->id();
+            $record->recorded_by ??= auth()->id() === null ? null : (string) auth()->id();
         });
     }
 

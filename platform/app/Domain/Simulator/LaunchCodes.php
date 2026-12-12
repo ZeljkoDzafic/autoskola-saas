@@ -20,7 +20,7 @@ final class LaunchCodes
     public function issue(string $kind, array $payload): string
     {
         $code = Str::random(40);
-        Cache::put($this->key($kind, $code), $payload, now()->addSeconds(max(30, (int) config('simulator.launch_code_ttl_seconds', 300))));
+        Cache::put($this->key($kind, $code), $payload, now()->addSeconds(max(30, config()->integer('simulator.launch_code_ttl_seconds', 300))));
 
         return $code;
     }
@@ -33,7 +33,12 @@ final class LaunchCodes
         }
         $payload = Cache::pull($this->key($kind, $code));
 
-        return is_array($payload) ? $payload : null;
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $payload */
+        return $payload;
     }
 
     private function key(string $kind, string $code): string

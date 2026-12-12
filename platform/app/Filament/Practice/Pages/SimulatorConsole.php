@@ -72,7 +72,7 @@ final class SimulatorConsole extends Page
             ?? SimulatorAssignment::create(['organization_id' => $organizationId, 'student_id' => $student->id, 'scenario_id' => $scenario->id, 'required_passes' => 1]);
 
         $this->code = $codes->issue('station', ['organization_id' => $organizationId, 'student_id' => $student->id, 'assignment_id' => $assignment->id]);
-        $this->launchUrl = (string) config('simulator.cockpit_launch_url').'?code='.$this->code;
+        $this->launchUrl = config()->string('simulator.cockpit_launch_url').'?code='.$this->code;
         DB::table('access_audit_logs')->insert([
             'actor_user_id' => auth()->id(), 'acting_organization_id' => $organizationId, 'action' => 'simulator.console_launch_prepared', 'resource_type' => 'student', 'resource_id' => $student->id, 'result' => 'ok',
             'context' => json_encode(['scenario' => $scenario->key], JSON_THROW_ON_ERROR),

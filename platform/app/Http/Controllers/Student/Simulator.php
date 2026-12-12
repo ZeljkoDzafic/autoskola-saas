@@ -31,7 +31,7 @@ final class Simulator
     {
         $student = $this->student($request);
         $code = $codes->issue('portal', ['user_id' => $request->user()?->id, 'organization_id' => $student->organization_id]);
-        $base = (string) config('simulator.web_url');
+        $base = config()->string('simulator.web_url');
 
         return $this->render($request, $insights, $driving, $base.'#code='.$code);
     }
@@ -54,7 +54,7 @@ final class Simulator
         $student = $this->student($request);
         if ($launchUrl !== null) {
             // CSP stranice dopusta okvir samo za izvor web simulatora (lokalni build ili URL iz konfiguracije).
-            $request->attributes->set('csp_frame_src', self::frameSource((string) config('simulator.web_url')));
+            $request->attributes->set('csp_frame_src', self::frameSource(config()->string('simulator.web_url')));
         }
 
         return response()->view('student.simulator', [
