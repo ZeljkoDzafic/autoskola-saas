@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $school_notified_level
  * @property-read Student $student
  */
-final class StudentDeadline extends Model
+class StudentDeadline extends Model
 {
     use BelongsToTenant, HasUuids;
 

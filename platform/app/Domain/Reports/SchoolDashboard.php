@@ -6,6 +6,8 @@ namespace App\Domain\Reports;
 
 use App\Support\Cast;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,26 +35,26 @@ final class SchoolDashboard
     {
         $today ??= CarbonImmutable::today();
         $cfg = (array) config('training.dashboard', []);
-        $period = max(1, (int) ($cfg['period_days'] ?? 90));
+        $period = max(1, Cast::int($cfg['period_days'] ?? 90));
         $since = $today->subDays($period)->startOfDay();
 
         return [
             'period_days' => $period,
             'pass_rate' => $this->passRates->build($organizationId, $since, $today)['total'],
-            'weak_areas' => $this->weakAreas($organizationId, $since, max(1, (int) ($cfg['min_area_answers'] ?? 20)), max(1, (int) ($cfg['list_limit'] ?? 10))),
-            'hard_questions' => $this->hardQuestions($organizationId, $since, max(1, (int) ($cfg['min_question_answers'] ?? 10)), max(1, (int) ($cfg['list_limit'] ?? 10))),
-            'inactive' => $this->inactive($organizationId, $today, max(1, (int) ($cfg['inactive_days'] ?? 14)), max(1, (int) ($cfg['exam_horizon_days'] ?? 30)), max(1, (int) ($cfg['list_limit'] ?? 10)) * 3),
-            'declining' => $this->declining($organizationId, max(1, (int) ($cfg['trend_drop_points'] ?? 10)), max(1, (int) ($cfg['list_limit'] ?? 10)) * 3),
-            'occupancy' => $this->occupancy($organizationId, $today, max(1, (int) ($cfg['occupancy_days'] ?? 14))),
+            'weak_areas' => $this->weakAreas($organizationId, $since, max(1, Cast::int($cfg['min_area_answers'] ?? 20)), max(1, Cast::int($cfg['list_limit'] ?? 10))),
+            'hard_questions' => $this->hardQuestions($organizationId, $since, max(1, Cast::int($cfg['min_question_answers'] ?? 10)), max(1, Cast::int($cfg['list_limit'] ?? 10))),
+            'inactive' => $this->inactive($organizationId, $today, max(1, Cast::int($cfg['inactive_days'] ?? 14)), max(1, Cast::int($cfg['exam_horizon_days'] ?? 30)), max(1, Cast::int($cfg['list_limit'] ?? 10)) * 3),
+            'declining' => $this->declining($organizationId, max(1, Cast::int($cfg['trend_drop_points'] ?? 10)), max(1, Cast::int($cfg['list_limit'] ?? 10)) * 3),
+            'occupancy' => $this->occupancy($organizationId, $today, max(1, Cast::int($cfg['occupancy_days'] ?? 14))),
         ];
     }
 
     /** @return list<array{area: string, answered: int, correct: int, percent: int, students: int}> */
     private function weakAreas(string $org, CarbonImmutable $since, int $minAnswers, int $limit): array
     {
-        return DB::table('test_answers')
-            ->join('test_attempts', fn ($j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
-            ->join('questions', fn ($j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
+        $rows = DB::table('test_answers')
+            ->join('test_attempts', fn (JoinClause $j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
+            ->join('questions', fn (JoinClause $j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
             ->where('test_answers.organization_id', $org)->where('test_attempts.organization_id', $org)->where('questions.organization_id', $org)
             ->where('test_attempts.finished_at', '>=', $since)->groupBy('questions.area')
             ->havingRaw('count(*) >= ?', [$minAnswers])
@@ -60,15 +62,17 @@ final class SchoolDashboard
             ->get()->map(fn (object $r): array => [
                 'area' => Cast::str($r->area), 'answered' => Cast::int($r->answered), 'correct' => Cast::int($r->correct),
                 'percent' => (int) round(Cast::int($r->correct) / max(1, Cast::int($r->answered)) * 100), 'students' => Cast::int($r->students),
-            ])->sortBy('percent')->take($limit)->values()->all();
+            ])->sortBy('percent')->take($limit)->all();
+
+        return array_values($rows);
     }
 
     /** @return list<array{id: string, text: string, area: string, answered: int, wrong_percent: int}> */
     private function hardQuestions(string $org, CarbonImmutable $since, int $minAnswers, int $limit): array
     {
-        return DB::table('test_answers')
-            ->join('test_attempts', fn ($j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
-            ->join('questions', fn ($j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
+        $rows = DB::table('test_answers')
+            ->join('test_attempts', fn (JoinClause $j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
+            ->join('questions', fn (JoinClause $j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
             ->where('test_answers.organization_id', $org)->where('test_attempts.organization_id', $org)->where('questions.organization_id', $org)
             ->where('test_attempts.finished_at', '>=', $since)->groupBy('questions.id', 'questions.question_text', 'questions.area')
             ->havingRaw('count(*) >= ?', [$minAnswers])
@@ -76,7 +80,9 @@ final class SchoolDashboard
             ->get()->map(fn (object $r): array => [
                 'id' => Cast::str($r->id), 'text' => mb_substr(Cast::str($r->text), 0, 140), 'area' => Cast::str($r->area), 'answered' => Cast::int($r->answered),
                 'wrong_percent' => (int) round(Cast::int($r->wrong) / max(1, Cast::int($r->answered)) * 100),
-            ])->sortByDesc('wrong_percent')->take($limit)->values()->all();
+            ])->sortByDesc('wrong_percent')->take($limit)->all();
+
+        return array_values($rows);
     }
 
     /**
@@ -88,7 +94,7 @@ final class SchoolDashboard
     {
         $cutoff = $today->subDays($days)->startOfDay();
         $rows = DB::table('students')
-            ->whereExists(fn ($q) => $q->selectRaw('1')->from('enrollments')->whereColumn('enrollments.student_id', 'students.id')->where('enrollments.organization_id', $org)->where('enrollments.status', 'active'))
+            ->whereExists(fn (Builder $q) => $q->selectRaw('1')->from('enrollments')->whereColumn('enrollments.student_id', 'students.id')->where('enrollments.organization_id', $org)->where('enrollments.status', 'active'))
             ->where('students.organization_id', $org)->whereNotNull('students.user_id')
             ->selectRaw("students.id, trim(students.first_name || ' ' || students.last_name) as name,
                 (select max(coalesce(t.finished_at, t.started_at)) from test_attempts t where t.organization_id = ? and t.student_id = students.id) as last_activity,
@@ -121,7 +127,7 @@ final class SchoolDashboard
      */
     private function declining(string $org, int $drop, int $limit): array
     {
-        $attempts = DB::table('test_attempts')->join('students', fn ($j) => $j->on('students.id', '=', 'test_attempts.student_id')->on('students.organization_id', '=', 'test_attempts.organization_id'))
+        $attempts = DB::table('test_attempts')->join('students', fn (JoinClause $j) => $j->on('students.id', '=', 'test_attempts.student_id')->on('students.organization_id', '=', 'test_attempts.organization_id'))
             ->where('test_attempts.organization_id', $org)->where('test_attempts.status', 'completed')->where('test_attempts.max_score', '>', 0)
             ->orderByDesc('test_attempts.finished_at')->limit(5000)
             ->get(['test_attempts.student_id', 'test_attempts.score', 'test_attempts.max_score', DB::raw("trim(students.first_name || ' ' || students.last_name) as name")]);
@@ -132,10 +138,10 @@ final class SchoolDashboard
                 continue;
             }
             $percents = $rows->take(6)->map(fn (object $a): float => Cast::int($a->score) / max(1, Cast::int($a->max_score)) * 100)->values();
-            $recent = (int) round($percents->take(3)->avg());
-            $previous = (int) round($percents->slice(3, 3)->avg());
+            $recent = (int) round((float) $percents->take(3)->avg());
+            $previous = (int) round((float) $percents->slice(3, 3)->avg());
             if ($previous - $recent >= $drop) {
-                $out[] = ['student_id' => (string) $studentId, 'name' => Cast::str($rows->first()->name), 'recent' => $recent, 'previous' => $previous];
+                $out[] = ['student_id' => (string) $studentId, 'name' => Cast::str($rows->first()?->name), 'recent' => $recent, 'previous' => $previous];
             }
         }
         usort($out, static fn (array $a, array $b): int => ($b['previous'] - $b['recent']) <=> ($a['previous'] - $a['recent']));
@@ -154,6 +160,7 @@ final class SchoolDashboard
             ->where('instructor_availabilities.organization_id', $org)->where('instructors.organization_id', $org)->where('instructors.status', 'active')
             ->get(['instructor_availabilities.instructor_id', 'instructors.display_name', 'instructor_availabilities.weekday', 'instructor_availabilities.starts_time', 'instructor_availabilities.ends_time']);
 
+        /** @var array<string, array{name: string, capacity_minutes: int, booked_minutes: int}> $perInstructor */
         $perInstructor = [];
         foreach ($windows as $window) {
             $minutes = (int) ((strtotime('1970-01-01 '.Cast::str($window->ends_time)) - strtotime('1970-01-01 '.Cast::str($window->starts_time))) / 60);
@@ -163,19 +170,18 @@ final class SchoolDashboard
                     $occurrences++;
                 }
             }
-            $row = &$perInstructor[Cast::str($window->instructor_id)];
-            $row ??= ['name' => Cast::str($window->display_name), 'capacity_minutes' => 0, 'booked_minutes' => 0];
+            $id = Cast::str($window->instructor_id);
+            $row = $perInstructor[$id] ?? ['name' => Cast::str($window->display_name), 'capacity_minutes' => 0, 'booked_minutes' => 0];
             $row['capacity_minutes'] += $minutes * $occurrences;
-            unset($row);
+            $perInstructor[$id] = $row;
         }
 
         $booked = DB::table('lessons')->where('organization_id', $org)->whereIn('lesson_status', ['scheduled', 'in_progress', 'completed'])
             ->where('starts_at', '>=', $today->startOfDay())->where('starts_at', '<', $today->addDays($days)->startOfDay())
             ->groupBy('instructor_id')->selectRaw('instructor_id, sum(ceil(extract(epoch from ends_at - starts_at) / 60)) as minutes')->pluck('minutes', 'instructor_id');
-        foreach ($perInstructor as $id => &$row) {
-            $row['booked_minutes'] = (int) ($booked[$id] ?? 0);
+        foreach ($perInstructor as $id => $row) {
+            $perInstructor[$id]['booked_minutes'] = Cast::int($booked[$id] ?? 0);
         }
-        unset($row);
 
         $percent = static fn (int $booked, int $capacity): ?int => $capacity > 0 ? (int) min(100, round($booked / $capacity * 100)) : null;
         $capacity = array_sum(array_column($perInstructor, 'capacity_minutes'));

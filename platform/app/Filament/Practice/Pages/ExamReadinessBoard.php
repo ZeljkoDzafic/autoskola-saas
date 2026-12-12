@@ -67,9 +67,6 @@ final class ExamReadinessBoard extends Page
         $rows = [];
         foreach (Enrollment::query()->where('organization_id', $organizationId)->where('status', 'active')->with('student')->orderBy('enrolled_on')->limit(self::LIMIT)->get() as $enrollment) {
             $student = $enrollment->student;
-            if ($student === null) {
-                continue;
-            }
             $rows[] = ['enrollment' => $enrollment, 'student' => $student, 'requirements' => $requirements->forEnrollment($enrollment), 'readiness' => $readiness->overall($student)];
         }
         DB::table('access_audit_logs')->insert([

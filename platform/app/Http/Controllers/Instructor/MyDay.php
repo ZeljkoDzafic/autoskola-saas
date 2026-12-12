@@ -54,7 +54,11 @@ final class MyDay
         // Indikator spremnosti za teorijski ispit uz polaznika (procjena na osnovu vjezbi, nije garancija); samo polaznici termina tog dana.
         $readiness = [];
         $readinessService = app(ExamReadiness::class);
-        foreach ($lessons->filter(fn ($l) => $l->starts_at->setTimezone($tz)->isSameDay($day))->pluck('enrollment.student')->filter()->unique('id')->take(30) as $student) {
+        foreach ($lessons as $lesson) {
+            $student = $lesson->enrollment->student;
+            if (count($readiness) >= 30 || ! $lesson->starts_at->setTimezone($tz)->isSameDay($day) || array_key_exists($student->id, $readiness)) {
+                continue;
+            }
             $readiness[$student->id] = $readinessService->overall($student);
         }
 

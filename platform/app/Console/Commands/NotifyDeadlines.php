@@ -7,9 +7,11 @@ namespace App\Console\Commands;
 use App\Domain\Deadlines\DeadlineService;
 use App\Models\Organization;
 use App\Support\Brand;
+use App\Support\Cast;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Command;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -62,14 +64,14 @@ final class NotifyDeadlines extends Command
         foreach ($notices as $notice) {
             $deadline = $notice['deadline'];
             $kind = DeadlineService::isSensitive($deadline->kind) ? __('smart.deadline.generic') : __('smart.deadline.kind.'.$deadline->kind);
-            $lines[] = ($deadline->student?->full_name ?? '-').': '.$kind.' ('.__('smart.deadline.level.'.$notice['level']).' '.$deadline->due_on->format('d.m.Y.').')';
+            $lines[] = $deadline->student->full_name.': '.$kind.' ('.__('smart.deadline.level.'.$notice['level']).' '.$deadline->due_on->format('d.m.Y.').')';
         }
 
         $emails = DB::table('organization_memberships')->join('users', 'users.id', '=', 'organization_memberships.user_id')
             ->where('organization_memberships.organization_id', $organizationId)->where('organization_memberships.role', 'school_admin')
             ->whereNotNull('users.email')->pluck('users.email')->unique();
         foreach ($emails as $email) {
-            Mail::raw($school."\n\n".implode("\n", $lines)."\n\n".__('smart.deadline.mail_footer').Brand::signature(), static fn ($m) => $m->to($email)->subject((string) __('smart.deadline.mail_subject')));
+            Mail::raw($school."\n\n".implode("\n", $lines)."\n\n".__('smart.deadline.mail_footer').Brand::signature(), static fn (Message $m) => $m->to(Cast::str($email))->subject((string) __('smart.deadline.mail_subject')));
         }
         $deadlines->markSchoolNotified($notices);
 

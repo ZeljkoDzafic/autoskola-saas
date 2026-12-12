@@ -99,7 +99,9 @@ final class PracticeTest
             ])->values()->all();
 
         if ($questions === []) {
-            throw ValidationException::withMessages(['bank' => __(match ($mode) { 'mistakes' => 'training.no_mistakes', 'due' => 'training.nothing_due', default => 'training.no_questions' })]);
+            throw ValidationException::withMessages(['bank' => __(match ($mode) {
+                'mistakes' => 'training.no_mistakes', 'due' => 'training.nothing_due', default => 'training.no_questions'
+            })]);
         }
 
         return TestAttempt::create([
@@ -224,7 +226,9 @@ final class PracticeTest
         foreach ($questions as $question) {
             $max += (int) ($question['points'] ?? 1);
         }
-        $this->review->record($attempt->organization_id, $attempt->student_id, array_map(static fn (array $record): bool => (bool) $record['is_correct'], $records));
+        /** @var array<string, bool> $results */
+        $results = array_map(static fn (array $record): bool => (bool) $record['is_correct'], $records);
+        $this->review->record($attempt->organization_id, $attempt->student_id, $results);
         $attempt->update([
             'status' => 'completed', 'score' => $score, 'max_score' => $max, 'finished_at' => now(), 'timed_out' => $timedOut,
             'passed' => $attempt->pass_percent !== null ? $score * 100 >= $attempt->pass_percent * $max : null,

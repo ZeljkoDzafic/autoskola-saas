@@ -6,6 +6,7 @@ namespace App\Domain\Billing\Installments;
 
 use App\Domain\Messaging\StudentMessenger;
 use App\Models\Student;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
 
 /**
@@ -21,10 +22,10 @@ final class InstallmentReminders
 
     public function sendDue(string $organizationId, CarbonImmutable $now): int
     {
-        $today = $now->setTimezone((string) config('app.timezone'))->startOfDay();
+        $today = $now->setTimezone(config()->string('app.timezone'))->startOfDay();
         $before = $this->windows('before_days');
         $after = $this->windows('overdue_after_days');
-        $maxDays = (int) config('reminders.installments.overdue_notice_max_days', 30);
+        $maxDays = Cast::config('reminders.installments.overdue_notice_max_days', 30);
         $students = [];
         $sent = 0;
 
@@ -41,7 +42,8 @@ final class InstallmentReminders
             }
             $sent += (int) $this->messenger->send(
                 $student, $template, ['date' => $item['due_on']->format('d.m.Y.'), 'url' => route('student.invoices.index')],
-                'installment:'.$item['invoice_id'].':'.$item['ref'].':'.$item['due_on']->toDateString().':'.$template.':'.$window,
+                // dedupe_key je varchar(120): hash stavke (racun + rata + datum + vrsta + prozor).
+                'installment:'.sha1($item['invoice_id'].'|'.$item['ref'].'|'.$item['due_on']->toDateString().'|'.$template.'|'.$window),
             );
         }
 
@@ -51,7 +53,7 @@ final class InstallmentReminders
     /** @return list<int> rastuci prozori */
     private function windows(string $key): array
     {
-        $values = array_values(array_filter(array_map('intval', (array) config('reminders.installments.'.$key, [])), static fn (int $d): bool => $d >= 0));
+        $values = Cast::configInts('reminders.installments.'.$key);
         sort($values);
 
         return $values;

@@ -6,6 +6,7 @@ namespace App\Domain\Requirements;
 
 use App\Models\Enrollment;
 use App\Models\ExamRequirementSetting;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,7 +44,7 @@ final class ExamRequirements
             $seconds = (float) DB::table('theory_class_attendees')->join('theory_classes', 'theory_classes.id', '=', 'theory_class_attendees.theory_class_id')
                 ->where('theory_class_attendees.organization_id', $org)->where('theory_classes.organization_id', $org)
                 ->where('theory_class_attendees.student_id', $enrollment->student_id)->where('theory_classes.category', $enrollment->category)
-                ->where(fn ($q) => $q->where('theory_class_attendees.attended', true)->orWhere('theory_class_attendees.attendance_status', 'present'))
+                ->where(fn (Builder $q) => $q->where('theory_class_attendees.attended', true)->orWhere('theory_class_attendees.attendance_status', 'present'))
                 ->sum(DB::raw('extract(epoch from theory_classes.ends_at - theory_classes.starts_at)'));
             $conditions[] = $this->condition('theory_hours', round($seconds / 3600, 1), (float) $setting->min_theory_hours);
         }

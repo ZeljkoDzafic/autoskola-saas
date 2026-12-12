@@ -6,6 +6,7 @@ namespace App\Domain\Billing\Installments;
 
 use App\Models\Invoice;
 use App\Models\InvoiceInstallment;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -69,17 +70,17 @@ final class OverdueReport
      */
     public function byStudent(string $organizationId, ?CarbonImmutable $today = null): array
     {
+        /** @var array<string, array{student_id: string, name: string, items: int, oldest_days: int, totals: array<string, numeric-string>}> $rows */
         $rows = [];
         foreach ($this->items($organizationId, $today) as $item) {
             if ($item['days_overdue'] < 1) {
                 continue;
             }
-            $row = &$rows[$item['student_id']];
-            $row ??= ['student_id' => $item['student_id'], 'name' => '', 'items' => 0, 'oldest_days' => 0, 'totals' => []];
+            $row = $rows[$item['student_id']] ?? ['student_id' => $item['student_id'], 'name' => '', 'items' => 0, 'oldest_days' => 0, 'totals' => []];
             $row['items']++;
             $row['oldest_days'] = max($row['oldest_days'], $item['days_overdue']);
             $row['totals'][$item['currency']] = bcadd($row['totals'][$item['currency']] ?? '0.00', $item['outstanding'], 2);
-            unset($row);
+            $rows[$item['student_id']] = $row;
         }
         if ($rows === []) {
             return [];
@@ -87,16 +88,19 @@ final class OverdueReport
 
         $names = DB::table('students')->where('organization_id', $organizationId)->whereIn('id', array_keys($rows))
             ->selectRaw("id, trim(first_name || ' ' || last_name) as name")->pluck('name', 'id');
-        foreach ($rows as $id => &$row) {
-            $row['name'] = (string) ($names[$id] ?? '-');
+        foreach ($rows as $id => $row) {
+            $rows[$id]['name'] = Cast::str($names[$id] ?? '-');
         }
-        unset($row);
-        usort($rows, static fn (array $a, array $b): int => $b['oldest_days'] <=> $a['oldest_days']);
+        $list = array_values($rows);
+        usort($list, static fn (array $a, array $b): int => $b['oldest_days'] <=> $a['oldest_days']);
 
-        return array_values($rows);
+        return $list;
     }
 
-    /** @return array{student_id: string, invoice_id: string, ref: string, due_on: CarbonImmutable, outstanding: numeric-string, currency: string, days_overdue: int, days_left: int} */
+    /**
+     * @param  numeric-string  $outstanding
+     * @return array{student_id: string, invoice_id: string, ref: string, due_on: CarbonImmutable, outstanding: numeric-string, currency: string, days_overdue: int, days_left: int}
+     */
     private function item(Invoice $invoice, string $ref, CarbonImmutable $due, string $outstanding, string $currency, CarbonImmutable $today): array
     {
         $days = (int) $due->diffInDays($today, false);

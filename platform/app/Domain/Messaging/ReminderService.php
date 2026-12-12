@@ -11,6 +11,7 @@ use App\Models\Lesson;
 use App\Models\MarketingConsent;
 use App\Models\Student;
 use App\Models\TheoryClassAttendee;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
 
 /**
@@ -26,8 +27,8 @@ final class ReminderService
     public function sendDue(string $organizationId, ?CarbonImmutable $now = null): int
     {
         $now ??= CarbonImmutable::now();
-        $until = $now->addHours((int) config('messaging.reminder_hours_before', 24));
-        $tz = (string) config('app.timezone');
+        $until = $now->addHours(Cast::config('messaging.reminder_hours_before', 24));
+        $tz = config()->string('app.timezone');
         $format = static fn (CarbonImmutable $t): string => $t->setTimezone($tz)->format('d.m.Y. H:i');
         $sent = 0;
 
@@ -65,8 +66,8 @@ final class ReminderService
 
     private function inSendingWindow(CarbonImmutable $now): bool
     {
-        $hour = (int) $now->setTimezone((string) config('app.timezone'))->format('G');
+        $hour = (int) $now->setTimezone(config()->string('app.timezone'))->format('G');
 
-        return $hour >= (int) config('reminders.send_from_hour', 8) && $hour < (int) config('reminders.send_until_hour', 20);
+        return $hour >= Cast::config('reminders.send_from_hour', 8) && $hour < Cast::config('reminders.send_until_hour', 20);
     }
 }

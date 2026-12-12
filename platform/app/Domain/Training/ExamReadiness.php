@@ -25,20 +25,20 @@ final class ExamReadiness
 {
     /**
      * @return array{
-     *   bank_id: string, bank: string, level: 'ready'|'almost'|'practice'|'insufficient', attempts: int, needed_attempts: int,
+     *   bank_id: string, bank: string, level: string, attempts: int, needed_attempts: int,
      *   criteria: list<array{key: string, met: bool|null, value: int|null, target: int, detail: string|null}>
      * }
      */
     public function forBank(Student $student, QuestionBank $bank): array
     {
         $cfg = (array) config('training.readiness', []);
-        $considered = max(1, (int) ($cfg['attempts_considered'] ?? 5));
-        $minAttempts = max(1, (int) ($cfg['min_attempts'] ?? 3));
-        $margin = (int) ($cfg['margin_points'] ?? 5);
-        $minArea = (int) ($cfg['min_area_percent'] ?? 70);
-        $minAreaAnswers = max(1, (int) ($cfg['min_area_answers'] ?? 5));
-        $minCoverage = (int) ($cfg['min_coverage_percent'] ?? 80);
-        $almostMax = max(0, (int) ($cfg['almost_max_unmet'] ?? 1));
+        $considered = max(1, Cast::int($cfg['attempts_considered'] ?? 5));
+        $minAttempts = max(1, Cast::int($cfg['min_attempts'] ?? 3));
+        $margin = Cast::int($cfg['margin_points'] ?? 5);
+        $minArea = Cast::int($cfg['min_area_percent'] ?? 70);
+        $minAreaAnswers = max(1, Cast::int($cfg['min_area_answers'] ?? 5));
+        $minCoverage = Cast::int($cfg['min_coverage_percent'] ?? 80);
+        $almostMax = max(0, Cast::int($cfg['almost_max_unmet'] ?? 1));
         $org = $student->organization_id;
 
         $percents = DB::table('test_attempts')->where('organization_id', $org)->where('student_id', $student->id)->where('question_bank_id', $bank->id)
@@ -88,7 +88,7 @@ final class ExamReadiness
     /**
      * Spremnost po aktivnim bankama polaznika; ako ima aktivne upise, samo banke njihovih kategorija (inace sve aktivne banke).
      *
-     * @return list<array{bank_id: string, bank: string, level: 'ready'|'almost'|'practice'|'insufficient', attempts: int, needed_attempts: int, criteria: list<array{key: string, met: bool|null, value: int|null, target: int, detail: string|null}>}>
+     * @return list<array{bank_id: string, bank: string, level: string, attempts: int, needed_attempts: int, criteria: list<array{key: string, met: bool|null, value: int|null, target: int, detail: string|null}>}>
      */
     public function forStudent(Student $student): array
     {
@@ -97,7 +97,7 @@ final class ExamReadiness
         $banks = QuestionBank::query()->where('organization_id', $org)->where('is_active', true)
             ->when($categories !== [], fn ($query) => $query->whereIn('category', $categories))->orderBy('category')->orderBy('name')->get();
 
-        return $banks->map(fn (QuestionBank $bank): array => $this->forBank($student, $bank))->values()->all();
+        return array_values($banks->map(fn (QuestionBank $bank): array => $this->forBank($student, $bank))->all());
     }
 
     /** Najslabiji ishod po bankama (za jednu oznaku uz polaznika); null kad nema banke. */

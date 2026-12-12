@@ -7,6 +7,7 @@ namespace App\Domain\Deadlines;
 use App\Domain\Messaging\StudentMessenger;
 use App\Models\Student;
 use App\Models\StudentDeadline;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,7 +26,7 @@ final class DeadlineService
 
     public static function warningDays(): int
     {
-        return max(1, (int) config('reminders.deadlines.warning_days', 30));
+        return max(1, Cast::config('reminders.deadlines.warning_days', 30));
     }
 
     /** @return 'done'|'expired'|'soon'|'ok' */
@@ -87,12 +88,12 @@ final class DeadlineService
      */
     public function remindStudents(string $organizationId, CarbonImmutable $now): int
     {
-        $windows = array_values(array_filter(array_map('intval', (array) config('reminders.deadlines.student_reminder_days', [])), static fn (int $d): bool => $d >= 0));
+        $windows = Cast::configInts('reminders.deadlines.student_reminder_days');
         if ($windows === []) {
             return 0;
         }
         sort($windows);
-        $today = $now->setTimezone((string) config('app.timezone'))->startOfDay();
+        $today = $now->setTimezone(config()->string('app.timezone'))->startOfDay();
         $sent = 0;
         $deadlines = StudentDeadline::query()->where('organization_id', $organizationId)->whereNull('done_at')
             ->where('due_on', '>=', $today->toDateString())->where('due_on', '<=', $today->addDays(max($windows))->toDateString())
@@ -108,7 +109,7 @@ final class DeadlineService
                 }
             }
             $student = $deadline->student;
-            if ($window === null || $student === null) {
+            if ($window === null) {
                 continue;
             }
             $sent += (int) $this->messenger->send(

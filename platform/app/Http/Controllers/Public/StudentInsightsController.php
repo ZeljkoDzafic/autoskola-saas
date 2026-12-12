@@ -43,6 +43,6 @@ final class StudentInsightsController extends Controller
     private function student(Request $request): Student
     {
         return Student::query()->where('organization_id', app(TenantContext::class)->id())
-            ->where('user_id', $request->user()->id)->firstOrFail();
+            ->where('user_id', $request->user()?->id)->firstOrFail();
     }
 }

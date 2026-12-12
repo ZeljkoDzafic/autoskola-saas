@@ -11,6 +11,7 @@ use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\StudentDeadline;
+use App\Support\Cast;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -59,7 +60,7 @@ class StudentDeadlineResource extends PracticeResource
     {
         $options = [];
         foreach ((array) config('reminders.deadlines.kinds', []) as $kind) {
-            $options[(string) $kind] = (string) __('smart.deadline.kind.'.$kind);
+            $options[Cast::str($kind)] = __('smart.deadline.kind.'.Cast::str($kind));
         }
 
         return $options;
@@ -82,7 +83,7 @@ class StudentDeadlineResource extends PracticeResource
         return static::editable($table)->columns([
             TextColumn::make('due_on')->label(__('smart.deadline.due_on'))->date('d.m.Y.')->sortable(),
             TextColumn::make('student.full_name')->label(__('practice.fields.student_id')),
-            TextColumn::make('kind')->label(__('smart.deadline.kind_label'))->formatStateUsing(fn (string $state, StudentDeadline $record): string => $record->label ?: (string) __('smart.deadline.kind.'.$state)),
+            TextColumn::make('kind')->label(__('smart.deadline.kind_label'))->formatStateUsing(fn (StudentDeadline $record): string => $record->label ?: (string) __('smart.deadline.kind.'.$record->kind)),
             TextColumn::make('status')->label(__('smart.deadline.status_label'))->state(fn (StudentDeadline $record): string => (string) __('smart.deadline.status.'.DeadlineService::status($record)))
                 ->badge()->color(fn (StudentDeadline $record): string => match (DeadlineService::status($record)) {
                     'expired' => 'danger', 'soon' => 'warning', 'done' => 'gray', default => 'success',

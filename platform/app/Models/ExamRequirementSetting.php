@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $require_signoff
  * @property string|null $note
  */
-final class ExamRequirementSetting extends Model
+class ExamRequirementSetting extends Model
 {
     use BelongsToTenant, HasUuids;
 

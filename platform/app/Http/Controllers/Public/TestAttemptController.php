@@ -20,7 +20,7 @@ final class TestAttemptController extends Controller
             'mode' => ['nullable', 'string', 'in:'.implode(',', PracticeTest::MODES)],
             'area' => ['nullable', 'string', 'max:255'],
         ]);
-        $attempt = $tests->start($this->student($request), $data['question_bank_id'], $data['mode'] ?? 'exam', $data['area'] ?? null);
+        $attempt = $tests->start($this->student($request), $data['question_bank_id'], is_string($data['mode'] ?? null) ? $data['mode'] : 'exam', is_string($data['area'] ?? null) ? $data['area'] : null);
 
         return response()->json(['data' => [
             'attempt' => $attempt,
