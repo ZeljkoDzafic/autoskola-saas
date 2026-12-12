@@ -14,6 +14,7 @@ use App\Domain\Payments\RefundGateway;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\BookingSetting;
+use App\Models\DrivingSession;
 use App\Models\Enrollment;
 use App\Models\EnrollmentRegisterEntry;
 use App\Models\Exam;
@@ -35,9 +36,11 @@ use App\Models\PriceItem;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\QuestionOption;
+use App\Models\RealExamRecord;
 use App\Models\RegisterSetting;
 use App\Models\SchoolReview;
 use App\Models\Simulator;
+use App\Models\SimulatorAssignment;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
 use App\Models\StudentDeadline;
@@ -54,6 +57,7 @@ use App\Models\VehicleFuelRecord;
 use App\Models\VehicleServiceRecord;
 use App\Policies\AccessAuditLogPolicy;
 use App\Policies\BookingSettingPolicy;
+use App\Policies\DrivingSessionPolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\EnrollmentRegisterEntryPolicy;
 use App\Policies\ExamPolicy;
@@ -70,8 +74,10 @@ use App\Policies\PaymentPolicy;
 use App\Policies\PriceItemPolicy;
 use App\Policies\QuestionBankPolicy;
 use App\Policies\QuestionPolicy;
+use App\Policies\RealExamRecordPolicy;
 use App\Policies\RegisterSettingPolicy;
 use App\Policies\SchoolReviewPolicy;
+use App\Policies\SimulatorAssignmentPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
 use App\Policies\StudentDeadlinePolicy;
@@ -141,6 +147,9 @@ class AppServiceProvider extends ServiceProvider
         PaymentIntent::class,
         StudentDeadline::class,
         ExamRequirementSetting::class,
+        SimulatorAssignment::class,
+        DrivingSession::class,
+        RealExamRecord::class,
     ];
 
     private static function isCancelled(mixed $status): bool
@@ -237,6 +246,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
         Gate::policy(StudentDeadline::class, StudentDeadlinePolicy::class);
         Gate::policy(ExamRequirementSetting::class, ExamRequirementSettingPolicy::class);
+        Gate::policy(SimulatorAssignment::class, SimulatorAssignmentPolicy::class);
+        Gate::policy(DrivingSession::class, DrivingSessionPolicy::class);
+        Gate::policy(RealExamRecord::class, RealExamRecordPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)

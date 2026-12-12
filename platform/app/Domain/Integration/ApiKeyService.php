@@ -24,8 +24,14 @@ final class ApiKeyService
 
     public const string SCOPE_VEHICLES = 'vehicles:read';
 
+    /** Kokpit stanica simulatora (jedan kljuc po stanici): polaznici (skracena imena), dodjele, termini i prijem rezultata sesija. */
+    public const string SCOPE_SIMULATOR_STATION = 'simulator:station';
+
     /** @var list<string> */
-    public const array SCOPES = [self::SCOPE_LESSONS, self::SCOPE_VEHICLES];
+    public const array SCOPES = [self::SCOPE_LESSONS, self::SCOPE_VEHICLES, self::SCOPE_SIMULATOR_STATION];
+
+    /** Dozvole koje su zadano oznacene pri izdavanju (stanica se ukljucuje izricito). */
+    public const array DEFAULT_SCOPES = [self::SCOPE_LESSONS, self::SCOPE_VEHICLES];
 
     public const int MAX_LIFETIME_DAYS = 365;
 

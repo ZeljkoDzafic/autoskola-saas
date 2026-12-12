@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Filament\Practice\Pages;
 
+use App\Domain\Driving\DrivingLog;
 use App\Domain\Requirements\ExamRequirements;
+use App\Domain\Simulator\SimulatorInsights;
 use App\Domain\Training\ExamReadiness;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\Enrollment;
@@ -63,11 +65,13 @@ final class ExamReadinessBoard extends Page
         $organizationId = (string) app(TenantContext::class)->id();
         $requirements = app(ExamRequirements::class);
         $readiness = app(ExamReadiness::class);
+        $simulator = app(SimulatorInsights::class);
+        $driving = app(DrivingLog::class);
 
         $rows = [];
         foreach (Enrollment::query()->where('organization_id', $organizationId)->where('status', 'active')->with('student')->orderBy('enrolled_on')->limit(self::LIMIT)->get() as $enrollment) {
             $student = $enrollment->student;
-            $rows[] = ['enrollment' => $enrollment, 'student' => $student, 'requirements' => $requirements->forEnrollment($enrollment), 'readiness' => $readiness->overall($student)];
+            $rows[] = ['enrollment' => $enrollment, 'student' => $student, 'requirements' => $requirements->forEnrollment($enrollment), 'readiness' => $readiness->overall($student), 'sim' => $simulator->readinessSnapshot($student), 'driving' => $driving->summary($student)];
         }
         DB::table('access_audit_logs')->insert([
             'actor_user_id' => auth()->id(), 'acting_organization_id' => $organizationId,

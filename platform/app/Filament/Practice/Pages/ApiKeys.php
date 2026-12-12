@@ -65,7 +65,7 @@ final class ApiKeys extends Page
                 ->schema([
                     TextInput::make('name')->label(__('apikeys.name'))->required()->maxLength(80),
                     CheckboxList::make('scopes')->label(__('apikeys.scopes'))->options(collect(ApiKeyService::SCOPES)->mapWithKeys(fn (string $s): array => [$s => $s])->all())
-                        ->default(ApiKeyService::SCOPES)->required(),
+                        ->default(ApiKeyService::DEFAULT_SCOPES)->required(),
                     Select::make('lifetime')->label(__('apikeys.lifetime'))->options([30 => '30', 90 => '90', 180 => '180', 365 => '365'])->default(ApiKeyService::DEFAULT_LIFETIME_DAYS)->required(),
                 ])
                 ->action(function (array $data): void {

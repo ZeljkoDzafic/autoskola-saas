@@ -2,6 +2,12 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Integracija simulatora i evidencija vožnje (grana `feat/simulator-integration`, nespojeno)
+- API za simulator (`/simulator/v1`): jednokratni kod iz portala -> token samo za simulator; dodijeljeni scenariji sa pravilima; rezultat sesije idempotentno po `sessionId` sa serverskim bodovima i `passed`; kokpit stanica sa API ključem škole (`simulator:station`) i offline sinhronizacijom. Ugovor u OpenAPI-ju i `/api-docs`; v1 ugovor kopiran u repo simulatora (lokalna grana).
+- Šest novih tabela (migracija 080, FORCE RLS): katalog scenarija, dodjele, sesije, prekršaji, vožnja u stvarnom autu (ocjene vještina, potpisi), evidencija pravog ispita (školska evidencija, ne službeni dokument).
+- Panel: dodjele, rezultati po polazniku (grafikon, najčešći prekršaji, preporuke), vožnje, pravi ispiti, konzola kokpita; spremnost za ispit proširena simulatorom i vožnjom. Portal: web simulator u okviru sa CSP `frame-src`, moje sesije, preporuke, potvrda vožnje.
+- Detalji i otvorene stavke: [spec](../.specify/specs/002-simulator-integration/spec.md), [tasks](../.specify/specs/002-simulator-integration/tasks.md).
+
 ## Pametne dorade TOP 5 (grana `feat/smart-top5`, nespojeno)
 - Rokovi polaznika i podsjetnici (polaznik, škola), podsjetnici na rate i pregled dospjelih uplata.
 - Školski dashboard, razmaknuto ponavljanje grešaka ("Za danas"), interni uslovi za ispit sa potpisom, indikator spremnosti za teorijski ispit; migracija 067 (tri nove tabele, FORCE RLS); tri nove API rute u OpenAPI ugovoru.

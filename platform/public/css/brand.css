@@ -255,3 +255,16 @@ h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: .92; }
 .badge-verified { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .55rem; border-radius: 999px; background: color-mix(in srgb, #15803d 12%, transparent); color: #15803d; font-size: .75rem; font-weight: 700; }
 .divider { margin-block: clamp(1.5rem, 4vw, 2.5rem); }
 .road-progress { width: 100%; }
+
+/* Simulator vozaca: okvir web simulatora i grafikon rezultata (oblik tacke nosi znacenje i bez boje: krug = polozeno, kvadrat = palo). */
+.sim-frame { width: 100%; aspect-ratio: 16 / 10; min-height: 22rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.sim-chart { width: 100%; max-width: 38rem; height: auto; color: var(--ink-2); }
+.sim-chart .axis { stroke: var(--line-strong); stroke-width: 1; }
+.sim-chart .line { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.sim-chart .dot-ok { fill: var(--ok); }
+.sim-chart .dot-fail { fill: var(--amber-text); }
+.sim-chart text { fill: currentColor; font-size: 11px; }
+.sim-meter { display: inline-block; width: 6rem; height: .5rem; margin-inline: .4rem; border-radius: 99px; background: var(--line); vertical-align: middle; overflow: hidden; }
+.sim-meter > span { display: block; height: 100%; background: var(--ok); }
+.sim-list { display: grid; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; width: 100%; }
+.sim-list li { display: flex; flex-wrap: wrap; gap: .4rem .8rem; justify-content: space-between; align-items: center; }
