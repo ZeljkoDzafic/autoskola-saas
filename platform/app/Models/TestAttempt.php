@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool|null $passed
  * @property bool $timed_out
  * @property string|null $area_filter
+ * @property string|null $learning_lesson_id
  * @property CarbonImmutable $started_at
  * @property CarbonImmutable|null $finished_at
  * @property-read Organization $organization
@@ -47,7 +48,7 @@ final class TestAttempt extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'student_id', 'question_bank_id', 'status', 'score', 'max_score', 'started_at', 'finished_at', 'question_snapshot',
-        'mode', 'time_limit_seconds', 'pass_percent', 'passed', 'timed_out', 'area_filter',
+        'mode', 'time_limit_seconds', 'pass_percent', 'passed', 'timed_out', 'area_filter', 'learning_lesson_id',
     ];
 
     protected $hidden = ['question_snapshot'];
