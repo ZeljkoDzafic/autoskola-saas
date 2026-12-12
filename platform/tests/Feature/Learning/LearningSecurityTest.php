@@ -33,6 +33,7 @@ final class LearningSecurityTest extends DatabaseTestCase
             $draftCourse = LearningCourse::withoutGlobalScopes()->where('slug', 'paket-nacrt')->firstOrFail();
             LearningLesson::withoutGlobalScopes()->create(['organization_id' => null, 'course_id' => $draftCourse->id, 'slug' => 'nacrt-tema', 'title' => 'Nacrt tema', 'status' => 'awaiting_review']);
         });
+        DB::selectOne("select set_config('autoskola.platform_operations', '', true)");
 
         $seen = $this->asRestrictedRole(function () use ($a): array {
             DB::statement("SELECT set_config('autoskola.organization_id', '', true)");

@@ -21,7 +21,7 @@ final class LearningApiTest extends DatabaseTestCase
         [$student, , $user] = $this->student();
         $course = $this->publishedCourse($org, 'api', 'B', 2);
         $lessons = LearningLesson::query()->where('course_id', $course->id)->orderBy('sort_order')->get();
-        $lessons[0]->update(['blocks' => [['type' => 'text', 'data' => ['body' => 'Tekst']], ['type' => 'verify', 'data' => ['note' => '[PROVJERA] interno']], ['type' => 'sign', 'data' => ['key' => 'priority.stop']]]]);
+        DB::table('learning_lessons')->where('id', $lessons[0]->id)->update(['blocks' => json_encode([['type' => 'text', 'data' => ['body' => 'Tekst']], ['type' => 'verify', 'data' => ['note' => '[PROVJERA] interno']], ['type' => 'sign', 'data' => ['key' => 'priority.stop']]])]);
         $this->questionsIn($org, 'Saobracajni znakovi', 5);
         $this->selectOrganization($org->id);
         $token = $user->createToken('t', ['student'])->plainTextToken;

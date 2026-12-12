@@ -42,6 +42,8 @@ trait BuildsLearning
                 DB::selectOne("select set_config('autoskola.platform_operations', 'enabled', true)");
                 $course = $make();
             });
+            // u testu je vanjska transakcija, pa bi lokalna oznaka platforme ostala do kraja testa
+            DB::selectOne("select set_config('autoskola.platform_operations', '', true)");
 
             return $course;
         }
