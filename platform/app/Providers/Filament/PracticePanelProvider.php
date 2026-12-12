@@ -6,6 +6,7 @@ use App\Filament\Practice\Pages\ApiKeys;
 use App\Filament\Practice\Pages\DailyOperations;
 use App\Filament\Practice\Pages\EnrollmentRegister;
 use App\Filament\Practice\Pages\ExamReadinessBoard;
+use App\Filament\Practice\Pages\LearningProgressReport;
 use App\Filament\Practice\Pages\OverduePayments;
 use App\Filament\Practice\Pages\PassRates;
 use App\Filament\Practice\Pages\Registers;
@@ -25,6 +26,9 @@ use App\Filament\Practice\Resources\Instructors\InstructorResource;
 use App\Filament\Practice\Resources\Invoices\InvoiceResource;
 use App\Filament\Practice\Resources\LessonRequests\LessonRequestResource;
 use App\Filament\Practice\Resources\Lessons\LessonResource;
+use App\Filament\Practice\Resources\LearningAssignments\LearningAssignmentResource;
+use App\Filament\Practice\Resources\LearningCourses\LearningCourseResource;
+use App\Filament\Practice\Resources\LearningLessons\LearningLessonResource;
 use App\Filament\Practice\Resources\Locations\LocationResource;
 use App\Filament\Practice\Resources\Payments\PaymentResource;
 use App\Filament\Practice\Resources\PriceItems\PriceItemResource;
@@ -72,7 +76,7 @@ class PracticePanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class, LearningProgressReport::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,
@@ -105,6 +109,9 @@ class PracticePanelProvider extends PanelProvider
                 InvoiceResource::class,
                 PaymentResource::class,
                 PriceItemResource::class,
+                LearningCourseResource::class,
+                LearningLessonResource::class,
+                LearningAssignmentResource::class,
             ]);
     }
 }

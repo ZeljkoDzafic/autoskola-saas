@@ -36,3 +36,11 @@
 .smart-wrap { white-space: normal !important; min-width: 12rem; }
 .smart-conditions { display: grid; gap: .25rem; margin-top: .4rem; padding: 0; list-style: none; }
 .practice-register-table meter { width: 6rem; max-width: 100%; vertical-align: middle; }
+
+/* Izvjestaj ucenja: tabela se na uskim ekranima skroluje unutar omotaca, ne cijela stranica. */
+.learning-report-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.learning-report-filter select { max-width: 100%; min-height: 40px; padding: .4rem .6rem; border: 1px solid var(--line-strong, #ccc); border-radius: 8px; background: transparent; color: inherit; }
+.learning-report-wrap { max-width: 100%; overflow-x: auto; }
+.learning-report { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.learning-report th, .learning-report td { padding: .5rem .6rem; border-bottom: 1px solid rgb(128 128 128 / 25%); text-align: left; vertical-align: top; }
+.learning-report progress { width: 5rem; height: 8px; vertical-align: middle; }

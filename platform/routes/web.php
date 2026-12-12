@@ -10,6 +10,7 @@ use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
 use App\Http\Controllers\Practice\ExportFinance;
+use App\Http\Controllers\Practice\ExportLearningReport;
 use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\ExportQuestionBank;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
@@ -173,6 +174,9 @@ Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
 Route::get('/practice/pitanja/izvoz/{bank}.{format}', ExportQuestionBank::class)
     ->whereUuid('bank')->whereIn('format', ['csv', 'json'])
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.question-banks.export');
+
+Route::get('/practice/ucenje/izvjestaj.csv', ExportLearningReport::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.learning.report');
 
 Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');
