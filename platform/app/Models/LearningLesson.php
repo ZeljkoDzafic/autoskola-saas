@@ -47,6 +47,9 @@ final class LearningLesson extends Model
 
     protected $keyType = 'string';
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['version' => 1, 'status' => 'draft', 'sort_order' => 0];
+
     /** Izmjena ovih polja je izmjena sadrzaja: verzija raste, snimak ide u historiju, a objavljena tema se vraca na nacrt. */
     public const array CONTENT_FIELDS = ['title', 'summary', 'blocks', 'question_areas'];
 

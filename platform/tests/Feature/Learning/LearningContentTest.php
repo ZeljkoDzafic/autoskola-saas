@@ -17,12 +17,13 @@ use App\Models\User;
 use App\Support\SafeSvg;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\BuildsLearning;
 use Tests\Concerns\BuildsSchool;
 use Tests\DatabaseTestCase;
 
 final class LearningContentTest extends DatabaseTestCase
 {
-    use BuildsSchool;
+    use BuildsLearning, BuildsSchool;
 
     private function platform(callable $work): mixed
     {
@@ -149,8 +150,7 @@ final class LearningContentTest extends DatabaseTestCase
         }
 
         $lesson->refresh()->update(['blocks' => [['type' => 'text', 'data' => ['body' => 'Opšte pravilo bez oznake.']]]]);
-        $this->assertSame('draft', $lesson->fresh()->status, 'izmjena sadržaja vraća na nacrt');
-        $flow->submit($lesson->fresh(), $author);
+        $this->assertSame('awaiting_review', $lesson->fresh()->status, 'izmjena teme koja čeka pregled ostaje na čekanju');
         $flow->approve($lesson->fresh(), $reviewer, 'Pregledano');
         $fresh = $lesson->fresh();
         $this->assertSame('reviewed', $fresh->status);

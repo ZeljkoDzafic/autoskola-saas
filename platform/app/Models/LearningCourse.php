@@ -38,6 +38,9 @@ final class LearningCourse extends Model
 
     protected $keyType = 'string';
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['version' => 1, 'status' => 'draft', 'sort_order' => 0];
+
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'slug', 'category', 'title', 'summary', 'translations', 'sort_order', 'status', 'version',

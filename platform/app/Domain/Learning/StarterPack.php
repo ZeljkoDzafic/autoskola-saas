@@ -85,8 +85,9 @@ final class StarterPack
                 $existing = LearningLesson::create(['organization_id' => null, 'course_id' => $course->id, 'slug' => $slug, 'status' => ContentStatus::AwaitingReview->value] + $content + $structure);
                 $stats['lessons_created']++;
             } elseif (in_array($existing->status, [ContentStatus::Draft->value, ContentStatus::AwaitingReview->value], true)) {
+                $before = self::canonical($existing->only(array_keys($content + $structure)));
                 $existing->fill($content + $structure);
-                if ($existing->isDirty()) {
+                if (self::canonical($existing->only(array_keys($content + $structure))) !== $before) {
                     $existing->save();
                     $stats['lessons_updated']++;
                 }
@@ -106,5 +107,23 @@ final class StarterPack
             }
             LearningLesson::withoutGlobalScopes()->whereKey($lessonIds[$slug])->whereIn('status', [ContentStatus::Draft->value, ContentStatus::AwaitingReview->value])->update(['prerequisite_ids' => json_encode($ids, JSON_THROW_ON_ERROR)]);
         }
+    }
+
+    /** Poredak kljuceva jsonb kolona nije stabilan, pa se sadrzaj poredi u kanonskom obliku. */
+    private static function canonical(mixed $value): string
+    {
+        $sort = function (mixed $v) use (&$sort): mixed {
+            if (! is_array($v)) {
+                return $v;
+            }
+            $v = array_map($sort, $v);
+            if (! array_is_list($v)) {
+                ksort($v);
+            }
+
+            return $v;
+        };
+
+        return json_encode($sort($value), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 }
