@@ -78,6 +78,8 @@ final class AccountErasure
                 DB::table('messaging_consents')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_deadlines')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_question_state')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('learning_progress')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('learning_assignments')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('messaging_link_codes')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('guardian_links')->where('organization_id', $organizationId)->where('student_id', $student->id)->update(['guardian_name' => '-', 'guardian_email' => null, 'revoked_at' => now()]);
                 DB::table('marketing_consents')->where('organization_id', $organizationId)->where('student_id', $student->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);

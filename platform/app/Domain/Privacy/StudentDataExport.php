@@ -57,6 +57,8 @@ final class StudentDataExport
             'practice_tests' => $table('test_attempts')->where('student_id', $studentId)->get(['status', 'started_at', 'finished_at', 'score', 'max_score']),
             'deadlines' => $table('student_deadlines')->where('student_id', $studentId)->orderBy('due_on')->get(['kind', 'label', 'due_on', 'done_at']),
             'question_review' => $table('student_question_state')->where('student_id', $studentId)->get(['question_id', 'box', 'due_on', 'times_correct', 'times_wrong', 'last_answered_at']),
+            'learning_progress' => $table('learning_progress')->where('student_id', $studentId)->get(['lesson_id', 'lesson_version', 'started_at', 'last_opened_at', 'read_at', 'quiz_attempts', 'quiz_best_percent', 'quiz_passed_at']),
+            'learning_assignments' => $table('learning_assignments')->where('student_id', $studentId)->get(['lesson_id', 'due_on', 'note', 'created_at']),
             'messaging_channels' => $table('messaging_consents')->where('student_id', $studentId)->get(['channel', 'address', 'opted_in_at', 'opted_out_at', 'source']),
             'marketing_consents' => $table('marketing_consents')->where('student_id', $studentId)->orderBy('granted_at')->get(['purpose', 'source', 'notice_version', 'granted_at', 'revoked_at']),
             'guardian_links' => $table('guardian_links')->where('student_id', $studentId)->get(['guardian_name', 'relationship', 'consent_basis', 'expires_at', 'revoked_at', 'created_at']),
