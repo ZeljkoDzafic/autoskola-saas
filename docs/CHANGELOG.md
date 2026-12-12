@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Pametne dorade TOP 5 (grana `feat/smart-top5`, nespojeno)
+- Rokovi polaznika i podsjetnici (polaznik, škola), podsjetnici na rate i pregled dospjelih uplata.
+- Školski dashboard, razmaknuto ponavljanje grešaka ("Za danas"), interni uslovi za ispit sa potpisom, indikator spremnosti za teorijski ispit; migracija 067 (tri nove tabele, FORCE RLS); tri nove API rute u OpenAPI ugovoru.
+- Detalji i otvorene stavke: [tasks.md](../.specify/specs/001-competitive-parity/tasks.md) (S-01 do S-10).
+
 ## Preostali kodni zadaci (grana `feat/remaining-code-tasks`, nespojeno)
 - Imenik: galerija škole (do 8 slika, ponovno kodiranje, RLS, javna ruta) i javne cijene (`show_public`); migracija 062.
 - 360 px: popravljen vodoravni skrol u Practice panelu; skripta `scripts/check-360px.mjs`.
