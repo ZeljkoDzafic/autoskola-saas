@@ -19,6 +19,8 @@ return [
         'student_reminder_days' => [7, 1],
         // Dnevna e-posta skolskim administratorima (isto pravilo kao VEHICLE_ALERTS_ENABLED).
         'school_emails' => (bool) env('DEADLINE_ALERTS_ENABLED', false),
+        // E-posta skrbniku maloljetnog polaznika, samo uz pristanak zabiljezen pri izdavanju roditeljske veze.
+        'guardian_emails' => (bool) env('DEADLINE_GUARDIAN_EMAILS_ENABLED', false),
     ],
 
     'installments' => [

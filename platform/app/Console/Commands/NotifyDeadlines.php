@@ -10,6 +10,7 @@ use App\Support\Brand;
 use App\Support\Cast;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ final class NotifyDeadlines extends Command
 
     public function handle(TenantContext $tenant, SetsPostgresTenantVariable $postgres, DeadlineService $deadlines): int
     {
-        if (! config('reminders.deadlines.school_emails') || in_array(config('mail.default'), ['log', 'array'], true)) {
+        if (! (config('reminders.deadlines.school_emails') || config('reminders.deadlines.guardian_emails')) || in_array(config('mail.default'), ['log', 'array'], true)) {
             $this->line('Deadline e-mails are disabled or no real mailer is configured.');
 
             return self::SUCCESS;
@@ -55,9 +56,11 @@ final class NotifyDeadlines extends Command
 
     private function notify(DeadlineService $deadlines, string $organizationId, string $school): int
     {
-        $notices = $deadlines->pendingSchoolNotices($organizationId);
+        // Obavijest skrbniku (uz zabiljezen pristanak) ima svoju zastavicu; obavijest skoli svoju.
+        $guardians = config('reminders.deadlines.guardian_emails') ? $deadlines->notifyGuardians($organizationId, CarbonImmutable::now()) : 0;
+        $notices = config('reminders.deadlines.school_emails') ? $deadlines->pendingSchoolNotices($organizationId) : [];
         if ($notices === []) {
-            return 0;
+            return $guardians;
         }
 
         $lines = [];
@@ -75,6 +78,6 @@ final class NotifyDeadlines extends Command
         }
         $deadlines->markSchoolNotified($notices);
 
-        return count($lines);
+        return count($lines) + $guardians;
     }
 }

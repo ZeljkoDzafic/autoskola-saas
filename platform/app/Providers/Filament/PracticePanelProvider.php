@@ -6,6 +6,7 @@ use App\Filament\Practice\Pages\ApiKeys;
 use App\Filament\Practice\Pages\DailyOperations;
 use App\Filament\Practice\Pages\EnrollmentRegister;
 use App\Filament\Practice\Pages\ExamReadinessBoard;
+use App\Filament\Practice\Pages\LessonSeriesPage;
 use App\Filament\Practice\Pages\OverduePayments;
 use App\Filament\Practice\Pages\PassRates;
 use App\Filament\Practice\Pages\Registers;
@@ -72,7 +73,7 @@ class PracticePanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class])
+            ->pages([Dashboard::class, DailyOperations::class, WeeklySchedule::class, VehicleWeekBoard::class, ApiKeys::class, SchoolProfile::class, SchoolSubscription::class, SchoolReports::class, EnrollmentRegister::class, Registers::class, PassRates::class, VehicleCosts::class, SchoolDashboard::class, OverduePayments::class, ExamReadinessBoard::class, LessonSeriesPage::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,

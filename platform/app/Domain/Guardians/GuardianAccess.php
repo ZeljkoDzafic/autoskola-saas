@@ -32,7 +32,7 @@ final class GuardianAccess
     public function __construct(private readonly AuditLogger $audit) {}
 
     /** @return string pun token ('<organization>.<tajna>'), prikazuje se jednom */
-    public function issue(Student $student, string $name, string $relationship, string $basis, ?string $email, User $actor, int $days = self::DEFAULT_DAYS): string
+    public function issue(Student $student, string $name, string $relationship, string $basis, ?string $email, User $actor, int $days = self::DEFAULT_DAYS, bool $notifyDeadlines = false): string
     {
         Gate::forUser($actor)->authorize('update', $student);
         app(EntitlementService::class)->assertFeature($student->organization_id, 'parent_access');
@@ -42,15 +42,19 @@ final class GuardianAccess
         if (! self::isMinor($student)) {
             throw new GuardianAccessRejected('not_minor');
         }
+        // Obavijesti o rokovima idu samo na e-mail skrbnika koji je upisan uz zabiljezen pristanak.
+        if ($notifyDeadlines && ($email === null || filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+            throw new GuardianAccessRejected('email_required');
+        }
 
         $secret = Str::random(40);
         $link = GuardianLink::create([
             'organization_id' => $student->organization_id, 'student_id' => $student->id, 'guardian_name' => mb_substr(trim($name), 0, 120),
             'guardian_email' => $email !== null && $email !== '' ? mb_substr($email, 0, 255) : null, 'relationship' => $relationship,
-            'consent_basis' => $basis, 'notice_version' => self::NOTICE_VERSION, 'consent_recorded_by' => $actor->id,
+            'consent_basis' => $basis, 'notify_deadlines' => $notifyDeadlines, 'notice_version' => self::NOTICE_VERSION, 'consent_recorded_by' => $actor->id,
             'token_hash' => hash('sha256', $secret), 'expires_at' => CarbonImmutable::now()->addDays(max(1, min(self::MAX_DAYS, $days))),
         ]);
-        $this->record('guardian.link_created', $link, $actor->id, ['basis' => $basis, 'relationship' => $relationship, 'expires_at' => $link->expires_at->toIso8601String()]);
+        $this->record('guardian.link_created', $link, $actor->id, ['basis' => $basis, 'notify_deadlines' => $notifyDeadlines, 'relationship' => $relationship, 'expires_at' => $link->expires_at->toIso8601String()]);
 
         return $student->organization_id.'.'.$secret;
     }

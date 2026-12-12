@@ -6,6 +6,7 @@ namespace App\Domain\Messaging;
 
 use App\Domain\Billing\Installments\InstallmentReminders;
 use App\Domain\Deadlines\DeadlineService;
+use App\Domain\Training\ReviewReminders;
 use App\Models\Exam;
 use App\Models\Lesson;
 use App\Models\MarketingConsent;
@@ -22,7 +23,7 @@ use Carbon\CarbonImmutable;
  */
 final class ReminderService
 {
-    public function __construct(private readonly StudentMessenger $messenger, private readonly DeadlineService $deadlines, private readonly InstallmentReminders $installments) {}
+    public function __construct(private readonly StudentMessenger $messenger, private readonly DeadlineService $deadlines, private readonly InstallmentReminders $installments, private readonly ReviewReminders $reviews) {}
 
     public function sendDue(string $organizationId, ?CarbonImmutable $now = null): int
     {
@@ -59,6 +60,7 @@ final class ReminderService
         if ($this->inSendingWindow($now)) {
             $sent += $this->deadlines->remindStudents($organizationId, $now);
             $sent += $this->installments->sendDue($organizationId, $now);
+            $sent += $this->reviews->sendDue($organizationId, $now);
         }
 
         return $sent;

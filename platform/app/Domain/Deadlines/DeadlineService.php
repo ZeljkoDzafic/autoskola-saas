@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Deadlines;
 
+use App\Domain\Guardians\GuardianAccess;
 use App\Domain\Messaging\StudentMessenger;
+use App\Http\Middleware\SetUiLocale;
+use App\Mail\GuardianDeadlineNotice;
+use App\Models\GuardianLink;
 use App\Models\Student;
 use App\Models\StudentDeadline;
 use App\Support\Cast;
@@ -12,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Rokovi polaznika: stanje roka, nadzorna lista "istice uskoro" i podsjetnici.
@@ -116,6 +121,46 @@ final class DeadlineService
                 $student, 'deadline_due', ['date' => $deadline->due_on->format('d.m.Y.'), 'days' => (string) $left, 'url' => route('student.portal')],
                 'deadline:'.$deadline->id.':'.$deadline->due_on->toDateString().':'.$window,
             );
+        }
+
+        return $sent;
+    }
+
+    /**
+     * Obavijest skrbniku maloljetnog polaznika: samo za aktivnu vezu sa zabiljezenim pristankom (`notify_deadlines`) i upisanom e-mail
+     * adresom, i samo dok je polaznik jos maloljetan. Jednom po roku i datumu (`guardian_notified_at`), kad rok upadne u najmanji prozor
+     * podsjetnika. Poruka je neutralna: bez vrste roka (zdravstveni podatak), samo ime polaznika i datum.
+     *
+     * @return int broj poslanih e-poruka
+     */
+    public function notifyGuardians(string $organizationId, CarbonImmutable $now): int
+    {
+        $windows = Cast::configInts('reminders.deadlines.student_reminder_days');
+        if ($windows === []) {
+            return 0;
+        }
+        $today = $now->setTimezone(config()->string('app.timezone'))->startOfDay();
+        $deadlines = StudentDeadline::query()->where('organization_id', $organizationId)->whereNull('done_at')->whereNull('guardian_notified_at')
+            ->where('due_on', '>=', $today->toDateString())->where('due_on', '<=', $today->addDays(max($windows))->toDateString())
+            ->with('student')->limit(1000)->get();
+
+        $sent = 0;
+        foreach ($deadlines as $deadline) {
+            $student = $deadline->student;
+            if (! GuardianAccess::isMinor($student)) {
+                continue;
+            }
+            $links = GuardianLink::query()->where('organization_id', $organizationId)->where('student_id', $student->id)->where('notify_deadlines', true)
+                ->whereNull('revoked_at')->where('expires_at', '>', $now)->whereNotNull('guardian_email')->get();
+            if ($links->isEmpty()) {
+                continue;
+            }
+            $locale = in_array($student->locale, SetUiLocale::SUPPORTED, true) ? $student->locale : SetUiLocale::DEFAULT;
+            foreach ($links as $link) {
+                Mail::to((string) $link->guardian_email)->send(new GuardianDeadlineNotice($student->first_name, $deadline->due_on->format('d.m.Y.'), $locale));
+                $sent++;
+            }
+            $deadline->forceFill(['guardian_notified_at' => $now])->save();
         }
 
         return $sent;

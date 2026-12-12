@@ -82,13 +82,14 @@ class StudentResource extends PracticeResource
                         ->options(['parent' => __('guardian.staff.parent'), 'legal_guardian' => __('guardian.staff.legal_guardian')]),
                     Select::make('basis')->label(__('guardian.staff.basis'))->required()->default('written_on_file')
                         ->options(['written_on_file' => __('guardian.staff.written_on_file'), 'in_person' => __('guardian.staff.in_person')]),
+                    Checkbox::make('notify_deadlines')->label(__('guardian.staff.notify_deadlines'))->helperText(__('guardian.staff.notify_deadlines_hint')),
                     Checkbox::make('consent')->label(__('guardian.staff.consent'))->accepted(),
                 ])
                 ->action(function (Student $record, array $data, GuardianAccess $access): void {
                     try {
                         $actor = auth()->user();
                         abort_unless($actor instanceof User, 403);
-                        $token = $access->issue($record, is_string($data['name']) ? $data['name'] : '', is_string($data['relationship']) ? $data['relationship'] : '', is_string($data['basis']) ? $data['basis'] : '', is_string($data['email'] ?? null) ? $data['email'] : null, $actor);
+                        $token = $access->issue($record, is_string($data['name']) ? $data['name'] : '', is_string($data['relationship']) ? $data['relationship'] : '', is_string($data['basis']) ? $data['basis'] : '', is_string($data['email'] ?? null) ? $data['email'] : null, $actor, notifyDeadlines: (bool) ($data['notify_deadlines'] ?? false));
                     } catch (GuardianAccessRejected $e) {
                         Notification::make()->danger()->title(__('guardian.staff.rejected.'.$e->reason))->send();
 

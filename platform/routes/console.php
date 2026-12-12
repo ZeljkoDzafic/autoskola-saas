@@ -18,3 +18,5 @@ Schedule::command('vehicles:notify-alerts')->dailyAt('07:00')->withoutOverlappin
 Schedule::command('demo:prune')->dailyAt('03:40')->withoutOverlapping(30);
 
 Schedule::command('deadlines:notify')->dailyAt('07:10')->withoutOverlapping(30);
+
+Schedule::command('instructors:notify-risk')->weeklyOn(1, '07:30')->withoutOverlapping(30);
