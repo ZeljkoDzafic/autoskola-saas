@@ -119,7 +119,7 @@ final class Leaderboard
             ->where('test_answers.organization_id', $orgId)->where('test_attempts.organization_id', $orgId)->where('test_attempts.status', 'completed')
             ->whereIn('test_attempts.student_id', $participants->pluck('student_id'))->where('test_answers.is_correct', true)
             ->where('test_attempts.finished_at', '>=', $weekStart)->where('test_attempts.finished_at', '<', $weekStart->addWeek())
-            ->selectRaw("test_attempts.student_id, (test_attempts.finished_at AT TIME ZONE ?)::date as day, count(*) as correct", [$tz])
+            ->selectRaw('test_attempts.student_id, (test_attempts.finished_at AT TIME ZONE ?)::date as day, count(*) as correct', [$tz])
             ->groupBy('test_attempts.student_id', 'day')->get();
 
         $totals = [];

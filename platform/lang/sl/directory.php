@@ -22,7 +22,7 @@ return [
     'found' => 'Najdenih avtošol: :count',
     'empty' => 'Ni avtošol za izbrane filtre.',
     'school' => 'Avtošola',
-    'sorts' => ['rating' => 'Najbolje ocenjene', 'pass_rate' => 'Najvišja uspešnost', 'name' => 'Ime', 'city' => 'Mesto', 'price' => 'Najnižja cena'],
+    'sorts' => ['rating' => 'Najbolje ocenjene', 'pass_rate' => 'Najvišja uspešnost', 'name' => 'Ime', 'city' => 'Mesto', 'price' => 'Najnižja cena', 'distance' => 'Najbližje meni'],
     'review' => [
         'title' => 'Ocenite svojo avtošolo',
         'intro' => 'Vaša ocena pomaga prihodnjim kandidatom. Prikaže se brez vašega imena.',
@@ -39,4 +39,10 @@ return [
     'price_from' => 'Cene od :price',
     'city_title' => 'Avtošole: :city',
     'city_description' => 'Avtošole v kraju :city: ocene tečajnikov, uspešnost in javno objavljene cene. Prikazano: :count.',
+    'near_me' => 'V moji bližini',
+    'distance_km' => 'Razdalja: :km km (zračna črta)',
+    'open_map' => 'Odpri na zemljevidu',
+    'latitude' => 'Zemljepisna širina',
+    'longitude' => 'Zemljepisna dolžina',
+    'coordinates_hint' => 'Neobvezno; prikazano v imeniku s povezavo na zemljevid. Vnesite obe vrednosti.',
 ];

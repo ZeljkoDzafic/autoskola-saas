@@ -9,6 +9,7 @@ return [
         'theory' => 'Podsjetnik iz :school: predavanje ":title" je :time.',
         'waitlist_slot' => 'Novost iz :school: oslobodio se termin vožnje (:time). Zakaži ga u portalu.',
         'deadline_due' => 'Podsjetnik iz :school: približava se rok u tvom upisu (:date). Detalje pogledaj u portalu: :url',
+        'review_due' => 'Podsjetnik iz :school: danas imaš pitanja za ponavljanje. Otvori portal: :url',
         'installment_due' => 'Podsjetnik iz :school: približava se rok plaćanja (:date). Pregled računa: :url',
         'installment_overdue' => 'Obavijest iz :school: rok plaćanja (:date) je prošao. Pregled računa: :url',
     ],

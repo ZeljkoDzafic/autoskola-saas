@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Support\Cast;
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -46,9 +45,9 @@ class StudentDeadline extends Model
         // Rok vezan za konkretan ispit uvijek prati datum tog ispita (datum se ne unosi dvaput).
         self::saving(function (self $deadline): void {
             if ($deadline->exam_id !== null && ($deadline->isDirty('exam_id') || ! $deadline->exists)) {
-                $scheduled = Exam::query()->where('organization_id', $deadline->organization_id)->whereKey($deadline->exam_id)->value('scheduled_at');
-                if ($scheduled !== null) {
-                    $deadline->due_on = CarbonImmutable::parse(Cast::str($scheduled))->setTimezone(config()->string('app.timezone'))->startOfDay();
+                $exam = Exam::query()->where('organization_id', $deadline->organization_id)->find($deadline->exam_id);
+                if ($exam !== null) {
+                    $deadline->due_on = $exam->scheduled_at->setTimezone(config()->string('app.timezone'))->startOfDay();
                 }
             }
         });

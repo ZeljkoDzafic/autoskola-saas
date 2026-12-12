@@ -18,9 +18,9 @@ use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Database\QueryException;
 
 /**
  * Serija termina voznje ("utorak i cetvrtak u 17:00 narednih 4 sedmice"): osoblje kreira seriju u jednom koraku; svaki termin se

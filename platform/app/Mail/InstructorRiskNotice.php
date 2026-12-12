@@ -13,9 +13,7 @@ use Illuminate\Mail\Mailables\Envelope;
 final class InstructorRiskNotice extends Mailable
 {
     /** @param list<array{name: string, reason: string}> $students */
-    public function __construct(public readonly string $instructorName, public readonly array $students)
-    {
-    }
+    public function __construct(public readonly string $instructorName, public readonly array $students) {}
 
     public function envelope(): Envelope
     {

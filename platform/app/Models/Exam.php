@@ -73,7 +73,7 @@ class Exam extends Model
 
         // Rokovi vezani za ovaj ispit prate njegov datum; odrzan ispit (polozen, pao, nije dosao) zatvara rok.
         static::saved(function (Exam $exam): void {
-            if ($exam->wasRecentlyCreated || (! $exam->wasChanged('scheduled_at') && ! $exam->wasChanged('exam_status'))) {
+            if (! $exam->wasChanged('scheduled_at') && ! $exam->wasChanged('exam_status')) {
                 return;
             }
             $held = in_array($exam->exam_status, [ExamStatus::Passed, ExamStatus::Failed, ExamStatus::NoShow], true);

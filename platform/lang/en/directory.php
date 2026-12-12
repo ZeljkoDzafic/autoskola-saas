@@ -22,7 +22,7 @@ return [
     'found' => 'Schools found: :count',
     'empty' => 'No schools match these filters.',
     'school' => 'School',
-    'sorts' => ['rating' => 'Top rated', 'pass_rate' => 'Highest pass rate', 'name' => 'Name', 'city' => 'City', 'price' => 'Lowest price'],
+    'sorts' => ['rating' => 'Top rated', 'pass_rate' => 'Highest pass rate', 'name' => 'Name', 'city' => 'City', 'price' => 'Lowest price', 'distance' => 'Nearest to me'],
     'review' => [
         'title' => 'Rate your driving school',
         'intro' => 'Your rating helps future learners. It is shown without your name.',
@@ -39,4 +39,10 @@ return [
     'price_from' => 'Prices from :price',
     'city_title' => 'Driving schools: :city',
     'city_description' => 'Driving schools in :city: learner ratings, pass rates and publicly listed prices. Shown: :count.',
+    'near_me' => 'Near me',
+    'distance_km' => 'Distance: :km km (straight line)',
+    'open_map' => 'Open on map',
+    'latitude' => 'Latitude',
+    'longitude' => 'Longitude',
+    'coordinates_hint' => 'Optional; shown in the directory with a link to a map. Enter both values.',
 ];
