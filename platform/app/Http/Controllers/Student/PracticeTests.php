@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Student;
 
+use App\Domain\Training\ExamReadiness;
 use App\Domain\Training\PracticeTest;
 use App\Domain\Training\ProgressStats;
+use App\Domain\Training\SpacedRepetition;
 use App\Models\QuestionBank;
 use App\Models\Student;
 use App\Models\TestAttempt;
@@ -15,7 +17,7 @@ use Illuminate\Http\Request;
 
 final class PracticeTests
 {
-    public function index(Request $request, PracticeTest $tests, ProgressStats $progress)
+    public function index(Request $request, PracticeTest $tests, ProgressStats $progress, SpacedRepetition $review, ExamReadiness $readiness)
     {
         $student = $this->student($request);
         $banks = QuestionBank::query()->where('organization_id', $student->organization_id)->where('is_active', true)
@@ -26,7 +28,10 @@ final class PracticeTests
         $areas = $banks->mapWithKeys(fn (QuestionBank $bank): array => [$bank->id => $tests->areas($bank)])->all();
         $stats = $progress->forStudent($student);
 
-        return view('student.practice-tests', compact('banks', 'attempts', 'areas', 'stats'));
+        $reviewSummary = $review->summary($student);
+        $readinessList = $readiness->forStudent($student);
+
+        return view('student.practice-tests', compact('banks', 'attempts', 'areas', 'stats', 'reviewSummary', 'readinessList'));
     }
 
     public function start(Request $request, PracticeTest $tests)

@@ -63,6 +63,16 @@ Do potvrde, proizvod ne tvrdi da je matična knjiga službena ni da je fiskaliza
 - NFR-05 Pint, PHPStan i testovi zeleni; CI mora raditi (Z1).
 - NFR-06 Lični podaci (JMBG, ljekarsko uvjerenje) tek nakon pregleda advokata (Z4).
 
+## Pametne dorade (TOP 5, Vozačka)
+
+Scenario / autorizacija / model / audit / test / migracija po funkciji:
+- Rokovi polaznika i podsjetnici: osoblje sa `student.write` unosi rok; polaznik vidi svoje; model `student_deadlines`; audit kroz `ChangeAuditObserver`; `StudentDeadlinesTest`; migr. 067. Poruke su neutralne i idu samo kroz opt-in kanale.
+- Podsjetnici na rate i dospjele uplate: `billing.read`; izvedeno iz rata i uplata; `message_log` dedupe; audit `overdue.viewed`; `InstallmentRemindersTest`.
+- Školski dashboard: samo osoblje škole (ne instruktor ograničen na svoje); agregati sa minimalnim uzorkom; audit `dashboard.viewed`; `SchoolDashboardTest`.
+- Razmaknuto ponavljanje: polaznik, samo vlastito stanje (`student_question_state`); brisanje i izvoz naloga; `SpacedRepetitionTest`.
+- Uslovi za ispit: `exam_requirement_settings` po kategoriji, potpis na upisu sa auditom `enrollment.requirements_signed_off`; interna evidencija, ne službeni propis; `ExamRequirementsTest`.
+- Indikator spremnosti: transparentna heuristika (konfigurabilni pragovi), uvijek sa napomenom "procjena na osnovu vježbi, ne garancija ispita"; `ExamReadinessTest`.
+
 ## Kriteriji prihvatanja
 
 - Landing i portal na svih šest jezika ne sadrže zabranjene tvrdnje (automatski test).

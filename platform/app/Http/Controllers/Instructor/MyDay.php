@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Instructor;
 
+use App\Domain\Training\ExamReadiness;
 use App\Models\Exam;
 use App\Models\Lesson;
 use App\Models\TheoryClass;
@@ -50,7 +51,18 @@ final class MyDay
             'resource_type' => 'instructor', 'resource_id' => $instructorId, 'context' => json_encode(['date' => $day->toDateString()], JSON_THROW_ON_ERROR),
         ]);
 
-        return view('instructor.day', compact('day', 'weekStart', 'lessons', 'classes', 'attendees', 'exams', 'tz'));
+        // Indikator spremnosti za teorijski ispit uz polaznika (procjena na osnovu vjezbi, nije garancija); samo polaznici termina tog dana.
+        $readiness = [];
+        $readinessService = app(ExamReadiness::class);
+        foreach ($lessons as $lesson) {
+            $student = $lesson->enrollment->student;
+            if (count($readiness) >= 30 || ! $lesson->starts_at->setTimezone($tz)->isSameDay($day) || array_key_exists($student->id, $readiness)) {
+                continue;
+            }
+            $readiness[$student->id] = $readinessService->overall($student);
+        }
+
+        return view('instructor.day', compact('day', 'weekStart', 'lessons', 'classes', 'attendees', 'exams', 'tz', 'readiness'));
     }
 
     public function recordLesson(Request $request, string $lesson): RedirectResponse

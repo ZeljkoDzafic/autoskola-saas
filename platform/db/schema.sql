@@ -1294,3 +1294,67 @@ ALTER TABLE question_banks ADD COLUMN allow_multiple_correct boolean NOT NULL DE
 ALTER TABLE question_banks ADD COLUMN weighted_scoring boolean NOT NULL DEFAULT false;
 ALTER TABLE questions ADD COLUMN points smallint NOT NULL DEFAULT 1 CHECK (points BETWEEN 1 AND 5);
 ALTER TABLE test_answers ADD COLUMN selected_option_ids jsonb;
+
+-- Sekcija 67: TOP 5 pametnih dorada (vidi migraciju 067): rokovi polaznika, razmaknuto ponavljanje pitanja, interni uslovi skole za ispit.
+-- Sve tri tabele: RLS + FORCE RLS + politika po organization_id.
+CREATE TABLE student_deadlines (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  enrollment_id uuid REFERENCES enrollments(id) ON DELETE SET NULL,
+  kind varchar(30) NOT NULL,
+  label varchar(80),
+  due_on date NOT NULL,
+  note varchar(200),
+  done_at timestamptz,
+  school_notified_level varchar(10) CHECK (school_notified_level IN ('soon', 'expired')),
+  school_notified_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX student_deadlines_open ON student_deadlines (organization_id, due_on) WHERE done_at IS NULL;
+CREATE INDEX student_deadlines_student ON student_deadlines (organization_id, student_id);
+
+CREATE TABLE student_question_state (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  question_id uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  box smallint NOT NULL DEFAULT 1 CHECK (box BETWEEN 1 AND 10),
+  due_on date NOT NULL,
+  times_correct integer NOT NULL DEFAULT 0 CHECK (times_correct >= 0),
+  times_wrong integer NOT NULL DEFAULT 0 CHECK (times_wrong >= 0),
+  last_correct boolean NOT NULL,
+  last_answered_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id, question_id)
+);
+CREATE INDEX student_question_state_due ON student_question_state (organization_id, student_id, due_on);
+
+CREATE TABLE exam_requirement_settings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  category varchar(10) NOT NULL,
+  min_driving_minutes integer CHECK (min_driving_minutes >= 0),
+  min_theory_hours numeric(5,1) CHECK (min_theory_hours >= 0),
+  min_simulator_minutes integer CHECK (min_simulator_minutes >= 0),
+  min_passed_practice_tests integer CHECK (min_passed_practice_tests >= 0),
+  require_signoff boolean NOT NULL DEFAULT false,
+  note varchar(300),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, category)
+);
+
+ALTER TABLE student_deadlines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE student_deadlines FORCE ROW LEVEL SECURITY;
+CREATE POLICY student_deadlines_tenant_isolation ON student_deadlines USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE student_question_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE student_question_state FORCE ROW LEVEL SECURITY;
+CREATE POLICY student_question_state_tenant_isolation ON student_question_state USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE exam_requirement_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE exam_requirement_settings FORCE ROW LEVEL SECURITY;
+CREATE POLICY exam_requirement_settings_tenant_isolation ON exam_requirement_settings USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
+-- Potpis uslova na upisu i rezim testa "Za danas".
+ALTER TABLE enrollments ADD COLUMN requirements_signed_off_at timestamptz;
+ALTER TABLE enrollments ADD COLUMN requirements_signed_off_by uuid REFERENCES users(id);
+ALTER TABLE test_attempts DROP CONSTRAINT test_attempts_mode_check;
+ALTER TABLE test_attempts ADD CONSTRAINT test_attempts_mode_check CHECK (mode IN ('exam', 'practice', 'random', 'mistakes', 'due'));

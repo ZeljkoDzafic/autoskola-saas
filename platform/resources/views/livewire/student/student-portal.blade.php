@@ -75,6 +75,28 @@
                 @endforelse
             </section>
         </div>
+        @if (count($deadlines) > 0)
+            <section class="feature-card" aria-labelledby="deadlines-heading">
+                <h2 id="deadlines-heading">{{ __('smart.deadline.portal_title') }}</h2>
+                <ul class="portal-lines">
+                    @foreach ($deadlines as $deadline)
+                        @php($state = \App\Domain\Deadlines\DeadlineService::status($deadline))
+                        <li><span>{{ $deadline->due_on->format('d.m.Y.') }} · {{ $deadline->label ?: __('smart.deadline.kind.'.$deadline->kind) }}</span><x-sign :tone="['expired' => 'stop', 'soon' => 'warn', 'done' => 'ok', 'ok' => 'info'][$state]">{{ __('smart.deadline.status.'.$state) }}</x-sign></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @foreach ($requirements as $requirement)
+            <section class="feature-card" aria-labelledby="req-heading-{{ $loop->index }}">
+                <h2 id="req-heading-{{ $loop->index }}">{{ __('smart.requirements.portal_title') }} · {{ $requirement['category'] }}</h2>
+                <ul class="portal-lines">
+                    @foreach ($requirement['conditions'] as $c)
+                        <li><span>{{ __('smart.requirements.cond.'.$c['key']) }}@if ($c['key'] !== 'signoff'): {{ $c['current'] }} / {{ $c['required'] }}@endif</span><x-sign :tone="$c['met'] ? 'ok' : 'warn'">{{ $c['met'] ? __('smart.board.met') : __('smart.board.not_met') }}</x-sign></li>
+                    @endforeach
+                </ul>
+                <p class="directory-note">{{ __('smart.requirements.disclaimer') }}</p>
+            </section>
+        @endforeach
         <section class="feature-card school-review" aria-labelledby="review-heading">
             <h2 id="review-heading">{{ __('directory.review.title') }}</h2>
             @if (session('status'))<p role="status">{{ session('status') }}</p>@endif

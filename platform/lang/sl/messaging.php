@@ -8,6 +8,9 @@ return [
         'exam_practical' => 'Opomnik iz :school: praktični izpit je :time.',
         'theory' => 'Opomnik iz :school: predavanje ":title" je :time.',
         'waitlist_slot' => 'Novica iz :school: sprostil se je termin vožnje (:time). Rezerviraj ga v portalu.',
+        'deadline_due' => 'Opomnik iz :school: bliža se rok v tvojem vpisu (:date). Podrobnosti poglej v portalu: :url',
+        'installment_due' => 'Opomnik iz :school: bliža se rok plačila (:date). Pregled računov: :url',
+        'installment_overdue' => 'Obvestilo iz :school: rok plačila (:date) je potekel. Pregled računov: :url',
     ],
     'prefs' => [
         'title' => 'Kanali za opomnike',

@@ -77,5 +77,5 @@ async function demoFlow() {
 }
 if(!process.argv[2]) await demoFlow();
 if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '@attempt']);
-await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
+await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/pregled-skole', '/practice/dospjele-uplate', '/practice/spremnost-za-ispit', '/practice/rokovi-polaznika', '/practice/uslovi-za-ispit', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
 await b.close();

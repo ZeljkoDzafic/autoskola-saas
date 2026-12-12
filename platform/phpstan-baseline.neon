@@ -217,18 +217,6 @@ parameters:
 			path: app/Domain/Messaging/Channels/ViberChannel.php
 
 		-
-			message: '#^Cannot cast mixed to int\.$#'
-			identifier: cast.int
-			count: 1
-			path: app/Domain/Messaging/ReminderService.php
-
-		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: app/Domain/Messaging/ReminderService.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between App\\Models\\Student and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1

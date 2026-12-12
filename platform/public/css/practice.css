@@ -27,3 +27,12 @@
 .practice-register-table table { width: 100%; text-align: start; }
 .practice-register-table th, .practice-register-table td { padding: .8rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .practice-period select { min-height: 2.5rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface); }
+
+/* Pametne dorade: skolski dashboard, uslovi za ispit, dospjele uplate (360 px: mreze se lome, tabele se skrolaju unutar sebe). */
+.smart-note { max-width: 70ch; color: var(--ink-2); font-size: .9rem; }
+.smart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
+.smart-card { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: .95rem; background: var(--surface); text-align: center; }
+.smart-card h2 { margin-bottom: .6rem; font-weight: 700; font-size: 1rem; }
+.smart-wrap { white-space: normal !important; min-width: 12rem; }
+.smart-conditions { display: grid; gap: .25rem; margin-top: .4rem; padding: 0; list-style: none; }
+.practice-register-table meter { width: 6rem; max-width: 100%; vertical-align: middle; }

@@ -8,6 +8,9 @@ return [
         'exam_practical' => 'Reminder from :school: your practical exam is at :time.',
         'theory' => 'Reminder from :school: theory class ":title" is at :time.',
         'waitlist_slot' => 'News from :school: a driving slot was freed (:time). Book it in the portal.',
+        'deadline_due' => 'Reminder from :school: a deadline in your enrollment is approaching (:date). See details in the portal: :url',
+        'installment_due' => 'Reminder from :school: a payment deadline is approaching (:date). View your invoices: :url',
+        'installment_overdue' => 'Notice from :school: a payment deadline (:date) has passed. View your invoices: :url',
     ],
     'prefs' => [
         'title' => 'Reminder channels',

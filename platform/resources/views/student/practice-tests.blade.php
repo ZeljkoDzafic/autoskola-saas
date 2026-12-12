@@ -45,6 +45,43 @@
             @endif
         </section>
 
+        <section class="feature-card" aria-labelledby="review-title">
+            <h2 id="review-title">{{ __('smart.review.title') }}</h2>
+            <p>{{ __('smart.review.explain') }}</p>
+            @if ($reviewSummary['tracked'] === 0)
+                <p class="portal-empty">{{ __('smart.review.empty') }}</p>
+            @else
+                <p><strong>{{ __('smart.review.mastered', ['mastered' => $reviewSummary['mastered'], 'tracked' => $reviewSummary['tracked']]) }}</strong></p>
+                <progress max="{{ $reviewSummary['tracked'] }}" value="{{ $reviewSummary['mastered'] }}" aria-label="{{ __('smart.review.mastered', ['mastered' => $reviewSummary['mastered'], 'tracked' => $reviewSummary['tracked']]) }}"></progress>
+                <p><x-sign :tone="$reviewSummary['due'] > 0 ? 'warn' : 'ok'">{{ __('smart.review.due_today', ['count' => $reviewSummary['due']]) }}</x-sign></p>
+            @endif
+        </section>
+
+        @if ($readinessList !== [])
+            <section class="feature-card" aria-labelledby="readiness-title">
+                <h2 id="readiness-title">{{ __('smart.readiness.title') }}</h2>
+                @foreach ($readinessList as $item)
+                    <div class="readiness-item">
+                        <h3>{{ $item['bank'] }}
+                            <x-sign :tone="['ready' => 'ok', 'almost' => 'info', 'practice' => 'warn', 'insufficient' => 'neutral'][$item['level']]">{{ __('smart.readiness.level.'.$item['level']) }}</x-sign>
+                        </h3>
+                        @if ($item['level'] === 'insufficient')
+                            <p>{{ __('smart.readiness.insufficient', ['have' => $item['attempts'], 'need' => $item['needed_attempts']]) }}</p>
+                        @endif
+                        <ul class="portal-lines">
+                            @foreach ($item['criteria'] as $c)
+                                <li>
+                                    <span>{{ __('smart.readiness.criteria.'.$c['key'], ['target' => $c['target'], 'area' => $c['detail'] ?? '-']) }}@if ($c['value'] !== null): {{ $c['value'] }} %@endif</span>
+                                    <x-sign :tone="$c['met'] === null ? 'neutral' : ($c['met'] ? 'ok' : 'warn')">{{ $c['met'] === null ? __('smart.readiness.no_data') : ($c['met'] ? __('smart.board.met') : __('smart.board.not_met')) }}</x-sign>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+                <p class="directory-note">{{ __('smart.readiness.disclaimer') }}</p>
+            </section>
+        @endif
+
         <div class="portal-grid">
             @forelse ($banks as $bank)
                 <article class="feature-card training-bank">
@@ -57,6 +94,7 @@
                         <small>{{ __('training.modes.exam_hint', ['count' => $bank->exam_question_count, 'minutes' => $bank->exam_minutes, 'percent' => $bank->pass_percent]) }}</small>
                         <button class="button button-outline" type="submit" name="mode" value="random">{{ __('training.modes.random') }}</button>
                         <button class="button button-outline" type="submit" name="mode" value="mistakes">{{ __('training.modes.mistakes') }}</button>
+                        @if ($reviewSummary['due'] > 0)<button class="button button-accent" type="submit" name="mode" value="due">{{ __('training.modes.due') }} ({{ $reviewSummary['due'] }})</button>@endif
                     </form>
                     @if (($areas[$bank->id] ?? []) !== [])
                         <form method="post" action="{{ route('student.tests.start') }}" class="training-mode-form">
