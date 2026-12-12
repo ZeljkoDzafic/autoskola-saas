@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Support\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Voznja u stvarnom autu: datum, trajanje, instruktor, vozilo, rute/teme, ocjene vjestina 1-5, napomene i potpisi.
+ * Ako je vezana za termin (`lesson_id`), minute vec broji termin pa se ne dupliraju u uslovima za ispit.
+ *
+ * @property string $id
+ * @property string $organization_id
+ * @property string $student_id
+ * @property string|null $enrollment_id
+ * @property string|null $instructor_id
+ * @property string|null $vehicle_id
+ * @property string|null $lesson_id
+ * @property CarbonImmutable $driven_on
+ * @property int $duration_minutes
+ * @property string|null $route_notes
+ * @property list<string> $topics
+ * @property array<string, int> $skill_ratings
+ * @property string|null $notes
+ * @property CarbonImmutable|null $instructor_signed_at
+ * @property string|null $instructor_signed_by
+ * @property string|null $signature_hash
+ * @property CarbonImmutable|null $student_signed_at
+ * @property string|null $student_signed_by
+ * @property-read Student $student
+ * @property-read Instructor|null $instructor
+ * @property-read Vehicle|null $vehicle
+ */
+class DrivingSession extends Model
+{
+    use BelongsToTenant, HasUuids;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    public $timestamps = false;
+
+    /** @var list<string> */
+    protected $fillable = [
+        'organization_id', 'student_id', 'enrollment_id', 'instructor_id', 'vehicle_id', 'lesson_id', 'driven_on', 'duration_minutes', 'route_notes', 'topics', 'skill_ratings', 'notes',
+        'instructor_signed_at', 'instructor_signed_by', 'signature_hash', 'student_signed_at', 'student_signed_by', 'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'driven_on' => 'immutable_date', 'duration_minutes' => 'integer', 'topics' => 'array', 'skill_ratings' => 'array',
+            'instructor_signed_at' => 'immutable_datetime', 'student_signed_at' => 'immutable_datetime',
+        ];
+    }
+
+    public function isSigned(): bool
+    {
+        return $this->instructor_signed_at !== null;
+    }
+
+    /** Prosjek ocjena vjestina (null kad nema ocjena). */
+    public function averageRating(): ?float
+    {
+        $ratings = array_values($this->skill_ratings);
+
+        return $ratings === [] ? null : round(array_sum($ratings) / count($ratings), 1);
+    }
+
+    /** @return BelongsTo<Student, $this> */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    /** @return BelongsTo<Instructor, $this> */
+    public function instructor(): BelongsTo
+    {
+        return $this->belongsTo(Instructor::class);
+    }
+
+    /** @return BelongsTo<Vehicle, $this> */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+}

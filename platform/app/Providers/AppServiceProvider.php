@@ -40,6 +40,9 @@ use App\Models\SchoolReview;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
+use App\Models\RealExamRecord;
+use App\Models\DrivingSession;
+use App\Models\SimulatorAssignment;
 use App\Models\StudentDeadline;
 use App\Models\StudentProgress;
 use App\Models\TestAnswer;
@@ -75,6 +78,9 @@ use App\Policies\SchoolReviewPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
 use App\Policies\StudentDeadlinePolicy;
+use App\Policies\RealExamRecordPolicy;
+use App\Policies\DrivingSessionPolicy;
+use App\Policies\SimulatorAssignmentPolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\StudentProgressPolicy;
 use App\Policies\TestAnswerPolicy;
@@ -141,6 +147,9 @@ class AppServiceProvider extends ServiceProvider
         PaymentIntent::class,
         StudentDeadline::class,
         ExamRequirementSetting::class,
+        SimulatorAssignment::class,
+        DrivingSession::class,
+        RealExamRecord::class,
     ];
 
     private static function isCancelled(mixed $status): bool
@@ -237,6 +246,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
         Gate::policy(StudentDeadline::class, StudentDeadlinePolicy::class);
         Gate::policy(ExamRequirementSetting::class, ExamRequirementSettingPolicy::class);
+        Gate::policy(SimulatorAssignment::class, SimulatorAssignmentPolicy::class);
+        Gate::policy(DrivingSession::class, DrivingSessionPolicy::class);
+        Gate::policy(RealExamRecord::class, RealExamRecordPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)

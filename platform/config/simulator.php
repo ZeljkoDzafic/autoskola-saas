@@ -1,0 +1,56 @@
+<?php
+
+// Integracija simulatora vozaca (spec 002-simulator-integration). Pravila bodovanja su ILUSTRATIVNA dok ih skola/strucnjak ne potvrdi;
+// ne tvrdi se da simulator zamjenjuje obavezne casove ni da rezultat garantuje prolaz ispita.
+return [
+    // URL web simulatora u portalu polaznika: lokalni build u public/simulator ili vanjski HTTPS izvor. CSP stranice dopusta samo taj izvor.
+    'web_url' => env('SIMULATOR_WEB_URL', '/simulator/index.html'),
+
+    // Protokol/URL pokretaca kokpit stanice (instruktorska konzola prikazuje poveznicu i kod; stanica ga razmjenjuje za token).
+    'cockpit_launch_url' => env('SIMULATOR_COCKPIT_LAUNCH_URL', 'vozacka-cockpit://start'),
+
+    // Jednokratni kod za SSO (portal polaznika / konzola instruktora) i kratkotrajan token simulatora (samo ability `simulator`).
+    'launch_code_ttl_seconds' => 300,
+    'token_ttl_minutes' => 120,
+
+    // Granice ulaza: klijentu se ne vjeruje. Tijelo zahtjeva je ograniceno i na nivou rute.
+    'limits' => [
+        'max_violations' => 200,
+        'max_duration_s' => 7200,
+        'max_body_bytes' => 65536,
+        'max_batch' => 50,
+        'max_future_skew_minutes' => 10,
+        'max_age_days' => 90,
+    ],
+
+    // Dozvoljeni kljucevi metapodataka snimka (bez videa; samo opis i referenca).
+    'replay_meta_keys' => ['format', 'frames', 'size_bytes', 'storage_ref', 'camera', 'duration_s'],
+
+    // Pocetni katalog (ogledalo shared/scenarios i shared/rulesets iz repoa simulatora). Skola dobija kopiju pri prvoj upotrebi i moze je mijenjati.
+    'default_scenarios' => [
+        [
+            'key' => '001-stop-semafor', 'version' => '0.1.0', 'title' => 'STOP znak i semafor', 'category' => 'intersections', 'difficulty' => 1,
+            'description' => 'Zaustavljanje ispred znaka STOP i postupanje na semaforu.',
+            'ruleset_key' => 'ilustrativni-b', 'ruleset_version' => '0.1.0', 'ruleset_official' => false, 'fail_at_points' => 5,
+            'violation_rules' => [
+                'stop_not_made' => ['points' => 5, 'critical' => true],
+                'red_light' => ['points' => 5, 'critical' => true],
+                'speeding' => ['points' => 3, 'critical' => false],
+                'off_road' => ['points' => 2, 'critical' => false],
+            ],
+        ],
+    ],
+
+    // Grupe prekrsaja za preporuke ("vjezbaj raskrsnice"): tip prekrsaja -> tema.
+    'violation_topics' => [
+        'intersections' => ['stop_not_made', 'red_light', 'priority_not_given', 'yield_not_given'],
+        'speed' => ['speeding'],
+        'lane' => ['off_road', 'wrong_lane'],
+    ],
+    // Preporuka se daje tek kad je u zadnjih `window` sesija bar `min_count` prekrsaja teme.
+    'recommendation' => ['window' => 10, 'min_count' => 3],
+
+    // Vjestine za ocjenjivanje voznje u stvarnom autu (1-5) i teme voznje; kodovi se prevode u lang/*/simulator.php.
+    'skills' => ['vehicle_control', 'observation', 'speed_adaptation', 'intersections', 'priority', 'parking', 'lane_keeping', 'communication'],
+    'driving_topics' => ['city', 'intersections', 'roundabout', 'parking', 'hill_start', 'highway', 'night', 'maneuvers'],
+];

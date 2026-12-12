@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $min_driving_minutes
  * @property numeric-string|null $min_theory_hours
  * @property int|null $min_simulator_minutes
+ * @property int|null $min_simulator_passed_sessions
  * @property int|null $min_passed_practice_tests
  * @property bool $require_signoff
  * @property string|null $note
@@ -32,12 +33,12 @@ class ExamRequirementSetting extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'category', 'min_driving_minutes', 'min_theory_hours', 'min_simulator_minutes', 'min_passed_practice_tests', 'require_signoff', 'note'];
+    protected $fillable = ['organization_id', 'category', 'min_driving_minutes', 'min_theory_hours', 'min_simulator_minutes', 'min_simulator_passed_sessions', 'min_passed_practice_tests', 'require_signoff', 'note'];
 
     protected function casts(): array
     {
         return [
-            'min_driving_minutes' => 'integer', 'min_theory_hours' => 'decimal:1', 'min_simulator_minutes' => 'integer',
+            'min_driving_minutes' => 'integer', 'min_theory_hours' => 'decimal:1', 'min_simulator_minutes' => 'integer', 'min_simulator_passed_sessions' => 'integer',
             'min_passed_practice_tests' => 'integer', 'require_signoff' => 'boolean',
         ];
     }
