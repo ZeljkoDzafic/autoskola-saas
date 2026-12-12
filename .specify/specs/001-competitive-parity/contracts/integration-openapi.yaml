@@ -253,42 +253,6 @@ paths:
           description: Isti sessionId sa drugačijim sadržajem
         '422':
           description: Neispravna sesija
-components:
-  schemas:
-    SessionResult:
-      type: object
-      required: [sessionId, client, scenarioId, scenarioVersion, rulesetId, rulesetVersion, startedAt, durationS, points, passed, violations, contentHash]
-      properties:
-        sessionId: { type: string, description: "Identifikator sesije generisan na klijentu (client_session_id), 8-64 znaka" }
-        client: { type: string, enum: [web, cockpit] }
-        studentId: { type: string, format: uuid, description: "Samo za stanicu (station/sessions); web token već određuje polaznika" }
-        stationId: { type: string, description: "Obavezno za cockpit; oznaka stanice/uređaja" }
-        appointmentId: { type: string, format: uuid, nullable: true }
-        scenarioId: { type: string }
-        scenarioVersion: { type: string }
-        rulesetId: { type: string }
-        rulesetVersion: { type: string }
-        startedAt: { type: string, format: date-time }
-        durationS: { type: number, maximum: 7200 }
-        points: { type: integer, description: "Server preračunava iz prekršaja; razlika se javlja kao adjusted" }
-        passed: { type: boolean, description: "Server određuje prema pragu pravila (points manje od failAtPoints)" }
-        contentHash: { type: string, description: "SHA-256 (hex) sadržaja sesije; isti sessionId sa drugim hashom je sukob" }
-        violations:
-          type: array
-          maxItems: 200
-          items: { type: object, required: [type, t], properties: { type: { type: string }, t: { type: number }, z: { type: number }, note: { type: string, maxLength: 200 } } }
-        replayRef: { type: string, nullable: true, description: "Referenca na snimak (bez videa u Vozačka)" }
-        replay: { type: object, description: "Metapodaci snimka: format, frames, size_bytes, storage_ref, camera, duration_s" }
-    Assignment:
-      type: object
-      properties:
-        assignmentId: { type: string, format: uuid }
-        dueOn: { type: string, format: date, nullable: true }
-        requiredPasses: { type: integer }
-        passes: { type: integer }
-        completed: { type: boolean }
-        scenario: { type: object, properties: { id: { type: string }, version: { type: string }, title: { type: string }, category: { type: string }, difficulty: { type: integer } } }
-        ruleset: { type: object, properties: { id: { type: string }, version: { type: string }, official: { type: boolean }, failAtPoints: { type: integer }, violations: { type: object } } }
   /public/student/learning/courses:
     get:
       tags: [learning]
@@ -414,3 +378,39 @@ components:
           description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
         '404':
           description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+components:
+  schemas:
+    SessionResult:
+      type: object
+      required: [sessionId, client, scenarioId, scenarioVersion, rulesetId, rulesetVersion, startedAt, durationS, points, passed, violations, contentHash]
+      properties:
+        sessionId: { type: string, description: "Identifikator sesije generisan na klijentu (client_session_id), 8-64 znaka" }
+        client: { type: string, enum: [web, cockpit] }
+        studentId: { type: string, format: uuid, description: "Samo za stanicu (station/sessions); web token već određuje polaznika" }
+        stationId: { type: string, description: "Obavezno za cockpit; oznaka stanice/uređaja" }
+        appointmentId: { type: string, format: uuid, nullable: true }
+        scenarioId: { type: string }
+        scenarioVersion: { type: string }
+        rulesetId: { type: string }
+        rulesetVersion: { type: string }
+        startedAt: { type: string, format: date-time }
+        durationS: { type: number, maximum: 7200 }
+        points: { type: integer, description: "Server preračunava iz prekršaja; razlika se javlja kao adjusted" }
+        passed: { type: boolean, description: "Server određuje prema pragu pravila (points manje od failAtPoints)" }
+        contentHash: { type: string, description: "SHA-256 (hex) sadržaja sesije; isti sessionId sa drugim hashom je sukob" }
+        violations:
+          type: array
+          maxItems: 200
+          items: { type: object, required: [type, t], properties: { type: { type: string }, t: { type: number }, z: { type: number }, note: { type: string, maxLength: 200 } } }
+        replayRef: { type: string, nullable: true, description: "Referenca na snimak (bez videa u Vozačka)" }
+        replay: { type: object, description: "Metapodaci snimka: format, frames, size_bytes, storage_ref, camera, duration_s" }
+    Assignment:
+      type: object
+      properties:
+        assignmentId: { type: string, format: uuid }
+        dueOn: { type: string, format: date, nullable: true }
+        requiredPasses: { type: integer }
+        passes: { type: integer }
+        completed: { type: boolean }
+        scenario: { type: object, properties: { id: { type: string }, version: { type: string }, title: { type: string }, category: { type: string }, difficulty: { type: integer } } }
+        ruleset: { type: object, properties: { id: { type: string }, version: { type: string }, official: { type: boolean }, failAtPoints: { type: integer }, violations: { type: object } } }
