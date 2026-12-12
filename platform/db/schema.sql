@@ -1367,6 +1367,8 @@ ALTER TABLE student_deadlines ADD COLUMN guardian_notified_at timestamptz;
 CREATE INDEX student_deadlines_exam ON student_deadlines (organization_id, exam_id) WHERE exam_id IS NOT NULL;
 ALTER TABLE guardian_links ADD COLUMN notify_deadlines boolean NOT NULL DEFAULT false;
 ALTER TABLE students ADD COLUMN review_reminder_opt_in boolean NOT NULL DEFAULT false;
+ALTER TABLE organizations ADD COLUMN latitude numeric(8,5) CHECK (latitude BETWEEN -90 AND 90);
+ALTER TABLE organizations ADD COLUMN longitude numeric(8,5) CHECK (longitude BETWEEN -180 AND 180);
 
 CREATE TABLE instructor_risk_notices (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

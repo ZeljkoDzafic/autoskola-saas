@@ -86,6 +86,17 @@
                         <label>{{ __('registers.lesson.km_start') }} <input type="number" name="km_start" min="0" inputmode="numeric" value="{{ $lesson->km_start }}"></label>
                         <label>{{ __('registers.lesson.km_end') }} <input type="number" name="km_end" min="0" inputmode="numeric" value="{{ $lesson->km_end }}"></label>
                         <label>{{ __('practice.fields.notes') }} <textarea name="notes" maxlength="4000">{{ $lesson->notes }}</textarea></label>
+                        <fieldset class="skill-rating">
+                            <legend>{{ __('wave4.skills.rate') }}</legend>
+                            @foreach (\App\Domain\Skills\SkillRatings::skillsFor($lesson->enrollment->category) as $skill)
+                                <label>{{ __('wave4.skills.names.'.$skill) }}
+                                    <select name="skills[{{ $skill }}]">
+                                        <option value="">-</option>
+                                        @foreach ([0, 1, 2] as $level) <option value="{{ $level }}" @selected(($skillLevels[$lesson->id][$skill] ?? null) === $level)>{{ __('wave4.skills.level.'.$level) }}</option> @endforeach
+                                    </select>
+                                </label>
+                            @endforeach
+                        </fieldset>
                         <button class="button button-accent" type="submit">{{ __('instructor.record') }}</button>
                     </form>
                 @endif

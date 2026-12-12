@@ -7,6 +7,7 @@
             <div><dt>{{ __('hybrid.phone') }}</dt><dd>{{ $school->contact_phone ?? '—' }}</dd></div>
             <div><dt>{{ __('hybrid.email') }}</dt><dd>{{ $school->contact_email ?? '—' }}</dd></div>
             <div><dt>{{ __('hybrid.hours') }}</dt><dd>{{ $school->opening_hours ?? '—' }}</dd></div>
+            <div><dt>{{ __('directory.latitude') }} / {{ __('directory.longitude') }}</dt><dd>{{ $school->latitude !== null ? $school->latitude.' / '.$school->longitude : '—' }}</dd></div>
         </dl>
         <p><small>{{ __('hybrid.profile.help') }}</small></p>
     </x-filament::section>

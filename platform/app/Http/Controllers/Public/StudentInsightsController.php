@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Deadlines\DeadlineService;
+use App\Domain\Leaderboard\Leaderboard;
+use App\Domain\Skills\SkillRatings;
 use App\Domain\Training\ExamReadiness;
 use App\Domain\Training\SpacedRepetition;
 use App\Http\Controllers\Controller;
@@ -38,6 +40,30 @@ final class StudentInsightsController extends Controller
     public function review(Request $request, SpacedRepetition $review): JsonResponse
     {
         return response()->json(['data' => $review->summary($this->student($request))]);
+    }
+
+    /** Mapa vjestina voznje po kategoriji (zadnja ocjena instruktora; null = nije ocijenjeno). Interna evidencija skole. */
+    public function skills(Request $request, SkillRatings $skills): JsonResponse
+    {
+        $student = $this->student($request);
+        $data = [];
+        foreach ($skills->categoriesOf($student) as $category) {
+            $data[] = ['category' => $category, 'skills' => $skills->mapFor($student, $category)];
+        }
+
+        return response()->json(['data' => $data]);
+    }
+
+    /** Serija dana, znacke i (samo ako je polaznik sam usao) sedmicna rang lista pod pseudonimom. */
+    public function leaderboard(Request $request, Leaderboard $board): JsonResponse
+    {
+        $student = $this->student($request);
+        $joined = $board->participant($student);
+
+        return response()->json(['data' => [
+            'streak_days' => $board->streak($student), 'badges' => $board->badges($student),
+            'participating' => $joined !== null, 'pseudonym' => $joined?->pseudonym, 'weekly' => $joined === null ? null : $board->weekly($student),
+        ]]);
     }
 
     private function student(Request $request): Student

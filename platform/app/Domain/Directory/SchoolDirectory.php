@@ -23,12 +23,12 @@ final class SchoolDirectory
     public const int MIN_EXAMS = 5;
 
     /** @var list<string> */
-    public const array SORTS = ['rating', 'pass_rate', 'name', 'city', 'price'];
+    public const array SORTS = ['rating', 'pass_rate', 'name', 'city', 'price', 'distance'];
 
     /**
      * @return Collection<int, SchoolListing>
      */
-    public function search(?string $city = null, ?string $category = null, string $sort = 'rating', ?string $query = null, ?float $maxPrice = null): Collection
+    public function search(?string $city = null, ?string $category = null, string $sort = 'rating', ?string $query = null, ?float $maxPrice = null, ?float $nearLat = null, ?float $nearLng = null): Collection
     {
         $needle = $query === null ? '' : mb_strtolower(trim($query));
         // Najniza javno objavljena cijena po skoli (u kategoriji ako je izabrana); skole bez objavljene cijene nemaju `price_from`.
@@ -62,13 +62,16 @@ final class SchoolDirectory
         $schools = DB::table('organizations')->where('status', 'active')
             ->when($city !== null && $city !== '', fn ($q) => $q->whereRaw('lower(city) = lower(?)', [$city]))
             ->when($needle !== '', fn ($q) => $q->whereRaw('lower(public_name) like ?', ['%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $needle).'%']))
-            ->select('id', 'legal_name', 'public_name', 'country_code', 'city', 'created_at', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'verified_at')
+            ->select('id', 'legal_name', 'public_name', 'country_code', 'city', 'created_at', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'verified_at', 'latitude', 'longitude')
             ->get()
-            ->map(function (object $row) use ($ratings, $stats, $prices): SchoolListing {
+            ->map(function (object $row) use ($ratings, $stats, $prices, $nearLat, $nearLng): SchoolListing {
                 $id = self::str($row, 'id');
                 ['count' => $count, 'sum' => $sum] = $ratings[$id] ?? ['count' => 0, 'sum' => 0];
                 ['categories' => $categories, 'passed' => $passed, 'failed' => $failed] = $stats[$id] ?? ['categories' => [], 'passed' => 0, 'failed' => 0];
                 $exams = $passed + $failed;
+                $lat = isset($row->latitude) && is_numeric($row->latitude) ? (float) $row->latitude : null;
+                $lng = isset($row->longitude) && is_numeric($row->longitude) ? (float) $row->longitude : null;
+                $distance = $lat !== null && $lng !== null && $nearLat !== null && $nearLng !== null ? self::distanceKm($nearLat, $nearLng, $lat, $lng) : null;
                 $city = isset($row->city) && is_string($row->city) && $row->city !== '' ? $row->city : null;
 
                 return new SchoolListing(
@@ -91,6 +94,7 @@ final class SchoolDirectory
                     verified: self::nullable($row, 'verified_at') !== null,
                     price_from: $prices[$id]['amount'] ?? null,
                     price_currency: $prices[$id]['currency'] ?? null,
+                    latitude: $lat, longitude: $lng, distance_km: $distance,
                 );
             })
             ->when($category !== null && $category !== '', fn (Collection $c) => $c->filter(fn (SchoolListing $s): bool => in_array($category, $s->categories, true)))
@@ -100,6 +104,7 @@ final class SchoolDirectory
         $sorted = match (in_array($sort, self::SORTS, true) ? $sort : 'rating') {
             'pass_rate' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::desc($a->pass_rate, $b->pass_rate) ?: self::desc($a->score, $b->score) ?: $byName($a, $b)),
             'price' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::asc($a->price_from, $b->price_from) ?: self::desc($a->score, $b->score) ?: $byName($a, $b)),
+            'distance' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::asc($a->distance_km, $b->distance_km) ?: self::desc($a->score, $b->score) ?: $byName($a, $b)),
             'name' => $schools->sort($byName),
             'city' => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => strcasecmp($a->city ?? "\u{FFFF}", $b->city ?? "\u{FFFF}") ?: $byName($a, $b)),
             default => $schools->sort(fn (SchoolListing $a, SchoolListing $b): int => self::desc($a->score, $b->score) ?: self::desc($a->pass_rate, $b->pass_rate) ?: $byName($a, $b)),
@@ -133,6 +138,16 @@ final class SchoolDirectory
     {
         return DB::table('price_items')->where('organization_id', $organizationId)->where('show_public', true)->where('active', true)
             ->orderBy('category')->orderBy('name')->get(['name', 'category', 'amount', 'currency']);
+    }
+
+    /** Udaljenost zracnom linijom u km (haversine), zaokruzena na 0,1; racuna se bez vanjskog provajdera. */
+    public static function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return round(6371.0 * 2 * asin(min(1.0, sqrt($a))), 1);
     }
 
     /** Rastuce, sa praznim vrijednostima (bez objavljene cijene) na kraju. */

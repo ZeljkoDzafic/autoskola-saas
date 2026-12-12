@@ -108,13 +108,15 @@ final class SchoolProfile extends Page
                     }
                 }),
             Action::make('edit')->modalDescription(__('hybrid.profile.help'))
-                ->fillForm(fn (): array => (array) DB::table('organizations')->where('id', app(TenantContext::class)->id())->first(['city', 'description', 'contact_phone', 'contact_email', 'opening_hours']))
+                ->fillForm(fn (): array => (array) DB::table('organizations')->where('id', app(TenantContext::class)->id())->first(['city', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'latitude', 'longitude']))
                 ->schema([
                     TextInput::make('city')->label(__('directory.city'))->maxLength(80),
                     Textarea::make('description')->label(__('hybrid.about'))->maxLength(2000),
                     TextInput::make('contact_phone')->label(__('hybrid.phone'))->tel()->maxLength(40),
                     TextInput::make('contact_email')->label(__('hybrid.email'))->email()->maxLength(254),
                     TextInput::make('opening_hours')->label(__('hybrid.hours'))->maxLength(300),
+                    TextInput::make('latitude')->label(__('directory.latitude'))->numeric()->minValue(-90)->maxValue(90)->helperText(__('directory.coordinates_hint')),
+                    TextInput::make('longitude')->label(__('directory.longitude'))->numeric()->minValue(-180)->maxValue(180),
                 ])
                 ->action(function (array $data): void {
                     abort_unless(self::canAccess(), 403);
@@ -124,6 +126,11 @@ final class SchoolProfile extends Page
                         $value = is_string($data[$key] ?? null) ? trim($data[$key]) : '';
                         $clean[$key] = $value === '' ? null : $value;
                     }
+                    // Koordinate su opcione (obje ili nijedna); zaokruzuju se na 5 decimala (oko 1 m).
+                    $lat = is_numeric($data['latitude'] ?? null) ? round((float) $data['latitude'], 5) : null;
+                    $lng = is_numeric($data['longitude'] ?? null) ? round((float) $data['longitude'], 5) : null;
+                    $clean['latitude'] = $lat !== null && $lng !== null ? $lat : null;
+                    $clean['longitude'] = $lat !== null && $lng !== null ? $lng : null;
                     DB::table('organizations')->where('id', $organizationId)->update($clean);
                     DB::table('access_audit_logs')->insert([
                         'actor_user_id' => auth()->id(), 'acting_organization_id' => $organizationId, 'action' => 'school.profile_updated',

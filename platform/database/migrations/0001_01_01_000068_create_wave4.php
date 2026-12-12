@@ -74,6 +74,11 @@ return new class extends Migration
             UNIQUE (organization_id, pseudonym)
         )');
 
+        // Opcione koordinate skole za udaljenost u imeniku (unosi skola; bez vanjskog provajdera mape).
+        DB::statement('ALTER TABLE organizations
+            ADD COLUMN latitude numeric(8,5) CHECK (latitude BETWEEN -90 AND 90),
+            ADD COLUMN longitude numeric(8,5) CHECK (longitude BETWEEN -180 AND 180)');
+
         foreach (self::TABLES as $table) {
             DB::statement("ALTER TABLE {$table} ENABLE ROW LEVEL SECURITY");
             DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
@@ -89,6 +94,7 @@ return new class extends Migration
             }
             DB::statement("DROP TABLE IF EXISTS {$table}");
         }
+        DB::statement('ALTER TABLE organizations DROP COLUMN longitude, DROP COLUMN latitude');
         DB::statement('ALTER TABLE students DROP COLUMN review_reminder_opt_in');
         DB::statement('ALTER TABLE guardian_links DROP COLUMN notify_deadlines');
         DB::statement('ALTER TABLE student_deadlines DROP COLUMN guardian_notified_at, DROP COLUMN exam_id');

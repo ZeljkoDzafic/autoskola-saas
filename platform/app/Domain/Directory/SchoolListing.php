@@ -28,5 +28,8 @@ final class SchoolListing
         public readonly bool $verified = false,
         public readonly ?float $price_from = null,
         public readonly ?string $price_currency = null,
+        public readonly ?float $latitude = null,
+        public readonly ?float $longitude = null,
+        public readonly ?float $distance_km = null,
     ) {}
 }
