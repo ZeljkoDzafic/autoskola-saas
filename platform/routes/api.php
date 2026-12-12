@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SimulatorController;
 use App\Http\Controllers\Public\StudentAuthController;
 use App\Http\Controllers\Public\StudentController;
+use App\Http\Controllers\Public\StudentInsightsController;
 use App\Http\Controllers\Public\TestAttemptController;
 use App\Http\Controllers\Public\TheoryClassController;
 use App\Http\Controllers\Public\VerifySimulatorLicense;
@@ -61,6 +62,11 @@ Route::middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->group(
 
     // Progres.
     Route::get('/public/student/progress', [ProgressController::class, 'show'])->name('public.student.progress');
+
+    // Pametne dorade: rokovi, indikator spremnosti za teorijski ispit, stanje ponavljanja gresaka (ugovor: contracts/integration-openapi.yaml).
+    Route::get('/public/student/deadlines', [StudentInsightsController::class, 'deadlines'])->name('public.student.deadlines');
+    Route::get('/public/student/exam-readiness', [StudentInsightsController::class, 'readiness'])->name('public.student.exam-readiness');
+    Route::get('/public/student/review', [StudentInsightsController::class, 'review'])->name('public.student.review');
 });
 
 // Integracioni API skole (B4): autentikacija API kljucem skole, ne Sanctum tokenom ni sesijom. Ugovor: contracts/integration-openapi.yaml.

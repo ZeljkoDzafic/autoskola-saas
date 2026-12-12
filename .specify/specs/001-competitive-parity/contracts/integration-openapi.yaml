@@ -10,6 +10,8 @@ tags:
     description: Javni imenik škola, bez ključa (ograničenje 60 zahtjeva u minuti po IP adresi). Podaci su informativni; cijene potvrđuje škola
   - name: integration
     description: Autentikacija API ključem škole (Authorization Bearer vzk.ORGANIZATION.KEY.SECRET ili zaglavlje X-Api-Key)
+  - name: student
+    description: Autentikacija Sanctum tokenom polaznika (ability student); samo vlastiti podaci. Pametne dorade - rokovi, spremnost za teorijski ispit, ponavljanje grešaka
 paths:
   /public/schools:
     get:
@@ -74,3 +76,36 @@ paths:
           description: Ključ nema dozvolu ili plan škole ne uključuje API
         '429':
           description: Prekoračeno ograničenje zahtjeva po ključu
+  /public/student/deadlines:
+    get:
+      tags: [student]
+      summary: Moji rokovi (vrsta, datum, stanje done/expired/soon/ok i preostali dani). Bilješka osoblja se ne vraća
+      responses:
+        '200':
+          description: "Objekat { data: lista rokova }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student
+  /public/student/exam-readiness:
+    get:
+      tags: [student]
+      summary: Indikator spremnosti za teorijski ispit po aktivnim bankama pitanja (ready, almost, practice, insufficient) sa uslovima i vrijednostima. Procjena na osnovu vježbi, ne garancija ispita
+      responses:
+        '200':
+          description: "Objekat { data: lista banki sa criteria, meta: { disclaimer } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student
+  /public/student/review:
+    get:
+      tags: [student]
+      summary: Stanje razmaknutog ponavljanja grešaka (praćena, savladana i za danas dospjela pitanja)
+      responses:
+        '200':
+          description: "Objekat { data: { tracked, mastered, due } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student

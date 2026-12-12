@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Student;
 
+use App\Domain\Deadlines\DeadlineService;
 use App\Domain\Directory\SchoolReviewEligibility;
+use App\Domain\Requirements\ExamRequirements;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Lesson;
@@ -34,7 +36,19 @@ class StudentPortal extends Component
         $review = $student ? DB::table('school_reviews')->where('organization_id', $organizationId)
             ->where('student_id', $student->id)->first(['rating', 'body']) : null;
 
+        $requirements = [];
+        if ($student !== null) {
+            foreach (Enrollment::query()->where('organization_id', $organizationId)->where('student_id', $student->id)->where('status', 'active')->orderBy('enrolled_on')->limit(5)->get() as $enrollment) {
+                $result = app(ExamRequirements::class)->forEnrollment($enrollment);
+                if ($result['configured'] && $result['conditions'] !== []) {
+                    $requirements[] = ['category' => $enrollment->category] + $result;
+                }
+            }
+        }
+
         return view('livewire.student.student-portal', [
+            'deadlines' => $student !== null ? app(DeadlineService::class)->forStudent($student, 10) : [],
+            'requirements' => $requirements,
             'student' => $student,
             'review' => $review,
             'canReview' => $student !== null && $organizationId !== null && app(SchoolReviewEligibility::class)->canReview($organizationId, $student->id),

@@ -71,6 +71,8 @@
             <article class="feature-card">
                 <strong>{{ $lesson->starts_at->setTimezone($tz)->format('H:i') }} - {{ $lesson->ends_at->setTimezone($tz)->format('H:i') }}</strong>
                 · {{ $lesson->enrollment?->student?->full_name }} · {{ $lesson->vehicle?->license_plate }}
+                @php($level = $readiness[$lesson->enrollment?->student_id] ?? null)
+                @if ($level)<x-sign :tone="['ready' => 'ok', 'almost' => 'info', 'practice' => 'warn', 'insufficient' => 'neutral'][$level]" title="{{ __('smart.readiness.disclaimer') }}">{{ __('smart.readiness.short') }}: {{ __('smart.readiness.level.'.$level) }}</x-sign>@endif
                 <small>({{ __('portal.status.'.$lesson->lesson_status->value) }}@if ($lesson->attendance_status !== 'pending'), {{ __('practice.attendance.'.$lesson->attendance_status) }}@endif)</small>
                 @if ($lesson->starts_at <= now() && in_array($lesson->lesson_status->value, ['scheduled', 'in_progress', 'completed', 'no_show'], true))
                     <form method="post" action="{{ route('instructor.lesson.record', $lesson->id) }}" class="learner-login">

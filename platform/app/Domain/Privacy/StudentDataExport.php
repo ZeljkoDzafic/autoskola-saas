@@ -10,7 +10,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Izvoz podataka polaznika (B1) kao JSON: profil, upisi, termini, ispiti, racuni i uplate, testovi, kanali poruka, pristanci, roditeljske veze.
+ * Izvoz podataka polaznika (B1) kao JSON: profil, upisi, termini, ispiti, racuni i uplate, testovi, rokovi, stanje ponavljanja pitanja, kanali poruka, pristanci, roditeljske veze.
  * Bez tajni (hashevi, tokeni), bez podataka drugih osoba i bez internih biljeski osoblja. Skup podataka je preporuka za pravni pregled.
  */
 final class StudentDataExport
@@ -55,6 +55,8 @@ final class StudentDataExport
             'invoices' => $table('invoices')->where('student_id', $studentId)->orderBy('issued_on')->get(['invoice_number', 'invoice_status', 'issued_on', 'due_on', 'amount', 'currency']),
             'payments' => $table('payments')->whereIn('invoice_id', $invoiceIds)->orderBy('paid_on')->get(['payment_status', 'amount', 'paid_on', 'reference']),
             'practice_tests' => $table('test_attempts')->where('student_id', $studentId)->get(['status', 'started_at', 'finished_at', 'score', 'max_score']),
+            'deadlines' => $table('student_deadlines')->where('student_id', $studentId)->orderBy('due_on')->get(['kind', 'label', 'due_on', 'done_at']),
+            'question_review' => $table('student_question_state')->where('student_id', $studentId)->get(['question_id', 'box', 'due_on', 'times_correct', 'times_wrong', 'last_answered_at']),
             'messaging_channels' => $table('messaging_consents')->where('student_id', $studentId)->get(['channel', 'address', 'opted_in_at', 'opted_out_at', 'source']),
             'marketing_consents' => $table('marketing_consents')->where('student_id', $studentId)->orderBy('granted_at')->get(['purpose', 'source', 'notice_version', 'granted_at', 'revoked_at']),
             'guardian_links' => $table('guardian_links')->where('student_id', $studentId)->get(['guardian_name', 'relationship', 'consent_basis', 'expires_at', 'revoked_at', 'created_at']),

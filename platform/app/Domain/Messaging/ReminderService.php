@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Messaging;
 
+use App\Domain\Billing\Installments\InstallmentReminders;
+use App\Domain\Deadlines\DeadlineService;
 use App\Models\Exam;
 use App\Models\Lesson;
 use App\Models\MarketingConsent;
@@ -12,14 +14,14 @@ use App\Models\TheoryClassAttendee;
 use Carbon\CarbonImmutable;
 
 /**
- * Podsjetnici na termin vožnje, ispit i predavanje kroz opt-in kanale. Idempotentno: dedupe_key sprjecava
+ * Podsjetnici na termin vožnje, ispit, predavanje, rokove polaznika i rate kroz opt-in kanale. Idempotentno: dedupe_key sprjecava
  * dvostruko slanje za isti termin i vrijeme (pomjeren termin dobija novi podsjetnik).
  * E-mail podsjetnik za termine vožnje salje postojeca komanda `lessons:send-reminders`, pa se ovdje preskace.
  * Poziva se unutar tenant konteksta (RLS varijabla postavljena).
  */
 final class ReminderService
 {
-    public function __construct(private readonly StudentMessenger $messenger) {}
+    public function __construct(private readonly StudentMessenger $messenger, private readonly DeadlineService $deadlines, private readonly InstallmentReminders $installments) {}
 
     public function sendDue(string $organizationId, ?CarbonImmutable $now = null): int
     {
@@ -52,6 +54,19 @@ final class ReminderService
             $sent += (int) ($student !== null && $this->messenger->send($student, 'theory', ['time' => $format($class->starts_at), 'title' => $class->title], 'theory:'.$class->id.':'.$student->id.':'.$class->starts_at->timestamp));
         }
 
+        // Rokovi polaznika i rate: samo u dnevnom satnom prozoru (config reminders.send_*_hour), kroz iste kanale i pristanke.
+        if ($this->inSendingWindow($now)) {
+            $sent += $this->deadlines->remindStudents($organizationId, $now);
+            $sent += $this->installments->sendDue($organizationId, $now);
+        }
+
         return $sent;
+    }
+
+    private function inSendingWindow(CarbonImmutable $now): bool
+    {
+        $hour = (int) $now->setTimezone((string) config('app.timezone'))->format('G');
+
+        return $hour >= (int) config('reminders.send_from_hour', 8) && $hour < (int) config('reminders.send_until_hour', 20);
     }
 }

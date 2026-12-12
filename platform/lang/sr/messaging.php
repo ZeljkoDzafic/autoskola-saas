@@ -8,6 +8,9 @@ return [
         'exam_practical' => 'Podsjetnik iz :school: praktični ispit je :time.',
         'theory' => 'Podsjetnik iz :school: predavanje ":title" je :time.',
         'waitlist_slot' => 'Novost iz :school: oslobodio se termin vožnje (:time). Zakaži ga u portalu.',
+        'deadline_due' => 'Podsetnik iz :school: približava se rok u tvom upisu (:date). Detalje pogledaj u portalu: :url',
+        'installment_due' => 'Podsetnik iz :school: približava se rok plaćanja (:date). Pregled računa: :url',
+        'installment_overdue' => 'Obaveštenje iz :school: rok plaćanja (:date) je prošao. Pregled računa: :url',
     ],
     'prefs' => [
         'title' => 'Kanali za podsjetnike',

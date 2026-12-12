@@ -15,8 +15,12 @@ final class TestAttemptController extends Controller
 {
     public function start(Request $request, PracticeTest $tests)
     {
-        $data = $request->validate(['question_bank_id' => ['required', 'uuid']]);
-        $attempt = $tests->start($this->student($request), $data['question_bank_id']);
+        $data = $request->validate([
+            'question_bank_id' => ['required', 'uuid'],
+            'mode' => ['nullable', 'string', 'in:'.implode(',', PracticeTest::MODES)],
+            'area' => ['nullable', 'string', 'max:255'],
+        ]);
+        $attempt = $tests->start($this->student($request), $data['question_bank_id'], $data['mode'] ?? 'exam', $data['area'] ?? null);
 
         return response()->json(['data' => [
             'attempt' => $attempt,

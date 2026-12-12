@@ -18,12 +18,13 @@ use Illuminate\Validation\ValidationException;
  *  - exam: nasumicna pitanja iz banke, mjerenje vremena i prag prolaska (postavke banke);
  *  - practice: vjezba po oblasti (bez vremena, provjera odgovora pitanje po pitanje);
  *  - random: 10 nasumicnih pitanja;
- *  - mistakes: pitanja na kojima je polaznik ranije pogrijesio.
+ *  - mistakes: pitanja na kojima je polaznik ranije pogrijesio;
+ *  - due ("Za danas"): pitanja kojima je dosao rok razmaknutog ponavljanja (SpacedRepetition), najstarija prva.
  * Pitanja koja su skinuta iz objave (is_published = false) se nikad ne koriste.
  */
 final class PracticeTest
 {
-    public const array MODES = ['exam', 'practice', 'random', 'mistakes'];
+    public const array MODES = ['exam', 'practice', 'random', 'mistakes', 'due'];
 
     public const int RANDOM_COUNT = 10;
 
@@ -34,6 +35,8 @@ final class PracticeTest
     /** Sekunde tolerancije na predaju poslije isteka vremena (mreza, sat uredjaja). */
     public const int GRACE_SECONDS = 30;
 
+    public function __construct(private readonly SpacedRepetition $review) {}
+
     public function start(Student $student, string $bankId, string $mode = 'exam', ?string $area = null): TestAttempt
     {
         abort_unless(in_array($mode, self::MODES, true), 422);
@@ -42,10 +45,12 @@ final class PracticeTest
             ->where('is_active', true)->findOrFail($bankId);
 
         $query = $this->usable($bank);
+        $dueIds = [];
         $limit = match ($mode) {
             'exam' => $bank->exam_question_count,
             'random' => self::RANDOM_COUNT,
             'mistakes' => self::MISTAKES_MAX,
+            'due' => SpacedRepetition::dueMax(),
             default => self::PRACTICE_MAX,
         };
 
@@ -55,6 +60,11 @@ final class PracticeTest
                 throw ValidationException::withMessages(['area' => __('training.area_required')]);
             }
             $query->where('area', $area)->orderBy('id');
+        } elseif ($mode === 'due') {
+            $this->review->backfill($student);
+            $dueIds = $this->review->dueQuestionIds($student);
+            $query->whereIn('questions.id', $dueIds === [] ? ['00000000-0000-0000-0000-000000000000'] : $dueIds);
+            $area = null;
         } elseif ($mode === 'mistakes') {
             $wrong = DB::table('test_answers')->join('test_attempts', 'test_attempts.id', '=', 'test_answers.test_attempt_id')
                 ->where('test_answers.organization_id', $organizationId)->where('test_attempts.organization_id', $organizationId)
@@ -67,7 +77,12 @@ final class PracticeTest
             $area = null;
         }
 
-        $questions = $query->limit($limit)->get()
+        $picked = $query->limit($limit)->get();
+        if ($mode === 'due') {
+            $order = array_flip($dueIds);
+            $picked = $picked->sortBy(fn (Question $question): int => $order[$question->id] ?? PHP_INT_MAX)->values();
+        }
+        $questions = $picked
             ->filter(fn (Question $question): bool => $this->eligible($question, $bank))
             ->map(fn (Question $question): array => [
                 'id' => $question->id,
@@ -84,7 +99,7 @@ final class PracticeTest
             ])->values()->all();
 
         if ($questions === []) {
-            throw ValidationException::withMessages(['bank' => __($mode === 'mistakes' ? 'training.no_mistakes' : 'training.no_questions')]);
+            throw ValidationException::withMessages(['bank' => __(match ($mode) { 'mistakes' => 'training.no_mistakes', 'due' => 'training.nothing_due', default => 'training.no_questions' })]);
         }
 
         return TestAttempt::create([
@@ -209,6 +224,7 @@ final class PracticeTest
         foreach ($questions as $question) {
             $max += (int) ($question['points'] ?? 1);
         }
+        $this->review->record($attempt->organization_id, $attempt->student_id, array_map(static fn (array $record): bool => (bool) $record['is_correct'], $records));
         $attempt->update([
             'status' => 'completed', 'score' => $score, 'max_score' => $max, 'finished_at' => now(), 'timed_out' => $timedOut,
             'passed' => $attempt->pass_percent !== null ? $score * 100 >= $attempt->pass_percent * $max : null,

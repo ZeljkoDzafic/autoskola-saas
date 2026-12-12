@@ -17,6 +17,7 @@ use App\Models\BookingSetting;
 use App\Models\Enrollment;
 use App\Models\EnrollmentRegisterEntry;
 use App\Models\Exam;
+use App\Models\ExamRequirementSetting;
 use App\Models\Instructor;
 use App\Models\InstructorAvailability;
 use App\Models\Invoice;
@@ -39,6 +40,7 @@ use App\Models\SchoolReview;
 use App\Models\Simulator;
 use App\Models\SimulatorBooking;
 use App\Models\Student;
+use App\Models\StudentDeadline;
 use App\Models\StudentProgress;
 use App\Models\TestAnswer;
 use App\Models\TestAttempt;
@@ -55,6 +57,7 @@ use App\Policies\BookingSettingPolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\EnrollmentRegisterEntryPolicy;
 use App\Policies\ExamPolicy;
+use App\Policies\ExamRequirementSettingPolicy;
 use App\Policies\InstructorAvailabilityPolicy;
 use App\Policies\InstructorPolicy;
 use App\Policies\InvoicePolicy;
@@ -71,6 +74,7 @@ use App\Policies\RegisterSettingPolicy;
 use App\Policies\SchoolReviewPolicy;
 use App\Policies\SimulatorBookingPolicy;
 use App\Policies\SimulatorPolicy;
+use App\Policies\StudentDeadlinePolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\StudentProgressPolicy;
 use App\Policies\TestAnswerPolicy;
@@ -135,6 +139,8 @@ class AppServiceProvider extends ServiceProvider
         VehicleServiceRecord::class,
         VehicleFuelRecord::class,
         PaymentIntent::class,
+        StudentDeadline::class,
+        ExamRequirementSetting::class,
     ];
 
     private static function isCancelled(mixed $status): bool
@@ -229,6 +235,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(RegisterSetting::class, RegisterSettingPolicy::class);
         Gate::policy(VehicleServiceRecord::class, VehicleServiceRecordPolicy::class);
         Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
+        Gate::policy(StudentDeadline::class, StudentDeadlinePolicy::class);
+        Gate::policy(ExamRequirementSetting::class, ExamRequirementSettingPolicy::class);
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)

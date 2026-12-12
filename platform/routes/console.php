@@ -16,3 +16,5 @@ Schedule::command('retention:review')->weeklyOn(1, '04:00')->withoutOverlapping(
 Schedule::command('vehicles:notify-alerts')->dailyAt('07:00')->withoutOverlapping(30);
 
 Schedule::command('demo:prune')->dailyAt('03:40')->withoutOverlapping(30);
+
+Schedule::command('deadlines:notify')->dailyAt('07:10')->withoutOverlapping(30);

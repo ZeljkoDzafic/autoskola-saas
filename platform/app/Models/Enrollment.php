@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
  * @property string $category
  * @property string $status
  * @property CarbonImmutable $enrolled_on
+ * @property CarbonImmutable|null $requirements_signed_off_at
  * @property-read Organization $organization
  * @property-read Student $student
  * @property-read HasMany<int, Lesson> $lessons
@@ -52,7 +53,7 @@ class Enrollment extends Model
 
     protected function casts(): array
     {
-        return ['enrolled_on' => 'immutable_datetime', 'training_minutes' => 'integer', 'consumed_minutes' => 'integer'];
+        return ['enrolled_on' => 'immutable_datetime', 'training_minutes' => 'integer', 'consumed_minutes' => 'integer', 'requirements_signed_off_at' => 'immutable_datetime'];
     }
 
     public function scopeWithTrainingBalance(Builder $query, string $organizationId): Builder
