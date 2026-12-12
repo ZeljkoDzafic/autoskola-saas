@@ -9,6 +9,7 @@ use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\LearningProgress;
 use App\Models\Organization;
+use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsLearning;
@@ -102,7 +103,7 @@ final class LearningSecurityTest extends DatabaseTestCase
     {
         $a = Organization::factory()->create();
         $this->publishedCourse($a, 'a', lessons: 0);
-        app(\App\Support\Tenancy\TenantContext::class)->forget();
+        app(TenantContext::class)->forget();
         $this->assertSame(0, LearningCourse::query()->count());
     }
 }

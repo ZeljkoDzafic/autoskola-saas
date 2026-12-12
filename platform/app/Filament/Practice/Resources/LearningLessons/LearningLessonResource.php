@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\LearningLessons;
 
 use App\Domain\Learning\ContentStatus;
+use App\Filament\Practice\Resources\LearningCourses\LearningCourseResource;
 use App\Filament\Practice\Resources\LearningLessons\Pages\CreateLearningLesson;
 use App\Filament\Practice\Resources\LearningLessons\Pages\EditLearningLesson;
 use App\Filament\Practice\Resources\LearningLessons\Pages\ListLearningLessons;
@@ -21,8 +22,8 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -116,7 +117,7 @@ final class LearningLessonResource extends PracticeResource
                         Textarea::make('translations.'.$locale.'.summary')->label(__('learning.fields.summary'))->rows(2)->maxLength(1000),
                         LessonBlocksField::make('translations.'.$locale.'.blocks')->collapsed(),
                     ]),
-                    array_keys(\App\Filament\Practice\Resources\LearningCourses\LearningCourseResource::localeTabs()), array_values(\App\Filament\Practice\Resources\LearningCourses\LearningCourseResource::localeTabs()),
+                    array_keys(LearningCourseResource::localeTabs()), array_values(LearningCourseResource::localeTabs()),
                 )),
             ]),
         ]);

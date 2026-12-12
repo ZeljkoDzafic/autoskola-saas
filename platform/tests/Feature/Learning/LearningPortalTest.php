@@ -7,7 +7,6 @@ namespace Tests\Feature\Learning;
 use App\Domain\Learning\LearningAssignments;
 use App\Domain\Learning\LearningCatalog;
 use App\Domain\Learning\LearningRecommendations;
-use App\Models\Enrollment;
 use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\LearningProgress;

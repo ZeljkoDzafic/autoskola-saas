@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Learning;
 
 use App\Models\LearningAssignment;
+use App\Models\LearningChapter;
 use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\LearningProgress;
@@ -69,7 +70,7 @@ final class LearningCatalog
     /**
      * Kurs po poglavljima sa stanjem svake teme.
      *
-     * @return array{course: LearningCourse, total: int, done: int, read: int, percent: int, next: LearningLesson|null, chapters: list<array{chapter: \App\Models\LearningChapter|null, lessons: list<array<string, mixed>>}>}
+     * @return array{course: LearningCourse, total: int, done: int, read: int, percent: int, next: LearningLesson|null, chapters: list<array{chapter: LearningChapter|null, lessons: list<array<string, mixed>>}>}
      */
     public function course(Student $student, LearningCourse $course): array
     {

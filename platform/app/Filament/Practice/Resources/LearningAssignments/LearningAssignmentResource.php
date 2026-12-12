@@ -72,7 +72,7 @@ final class LearningAssignmentResource extends PracticeResource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            static::tenantSelect('student_id', Student::class, 'full_name')->required(),
+            self::tenantSelect('student_id', Student::class, 'full_name')->required(),
             Select::make('lesson_id')->label(__('learning.assign.lesson'))->options(fn (): array => self::lessonOptions())->searchable()->required(),
             DatePicker::make('due_on')->label(__('learning.assign.due_on')),
             TextInput::make('note')->label(__('learning.assign.note'))->maxLength(200),
@@ -97,7 +97,7 @@ final class LearningAssignmentResource extends PracticeResource
             }),
             Action::make('assignCourse')->label(__('learning.assign.course_action'))->icon(Heroicon::OutlinedRectangleStack)
                 ->schema([
-                    static::tenantSelect('student_id', Student::class, 'full_name')->required(),
+                    self::tenantSelect('student_id', Student::class, 'full_name')->required(),
                     Select::make('course_id')->label(__('learning.lesson.course'))->options(fn (): array => LearningScope::publishedCourses()->pluck('title', 'id')->all())->required(),
                     DatePicker::make('due_on')->label(__('learning.assign.due_on')),
                 ])->action(function (array $data): void {
