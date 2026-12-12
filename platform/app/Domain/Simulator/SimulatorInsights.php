@@ -45,8 +45,8 @@ final class SimulatorInsights
 
         return [
             'sessions' => $total, 'passed' => $passed, 'minutes' => (int) ceil($seconds / 60), 'pass_rate' => $total === 0 ? null : (int) round($passed / $total * 100),
-            'last_at' => is_string($lastAt) ? $lastAt : null, 'trend' => $trendRows,
-            'top_violations' => $counts->map(fn (object $r): array => ['type' => Cast::str($r->type), 'count' => Cast::int($r->c), 'share' => (int) round(Cast::int($r->c) / $sum * 100)])->all(),
+            'last_at' => is_string($lastAt) ? $lastAt : null, 'trend' => array_values($trendRows),
+            'top_violations' => array_values($counts->map(fn (object $r): array => ['type' => Cast::str($r->type), 'count' => Cast::int($r->c), 'share' => (int) round(Cast::int($r->c) / $sum * 100)])->all()),
         ];
     }
 

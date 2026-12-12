@@ -20,6 +20,7 @@ final class SimulatorConsoleTest extends DatabaseTestCase
         $admin = $this->staff('admin');
         [$student] = $this->student();
         $scenarioId = (string) app(\App\Domain\Simulator\ScenarioCatalog::class)->find('001-stop-semafor')?->id;
+        \Filament\Facades\Filament::setCurrentPanel('practice');
         $this->actingAs($admin)->withSession(['active_organization_id' => $this->org->id]);
 
         $component = Livewire::test(SimulatorConsole::class)->set('studentId', $student->id)->set('scenarioId', $scenarioId)->call('prepare');
