@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Opcioni dnevni podsjetnik za ponavljanje: samo polaznicima koji su ga sami ukljucili (`students.review_reminder_opt_in`) i samo
@@ -25,7 +26,7 @@ final class ReviewReminders
         $sent = 0;
 
         $students = Student::query()->where('organization_id', $organizationId)->where('review_reminder_opt_in', true)->whereNotNull('user_id')
-            ->whereExists(fn ($q) => $q->selectRaw('1')->from('student_question_state')->whereColumn('student_question_state.student_id', 'students.id')
+            ->whereExists(fn (Builder $q) => $q->selectRaw('1')->from('student_question_state')->whereColumn('student_question_state.student_id', 'students.id')
                 ->where('student_question_state.organization_id', $organizationId)->where('student_question_state.due_on', '<=', $today->toDateString()))
             ->limit(1000)->get();
 

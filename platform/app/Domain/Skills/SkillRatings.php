@@ -47,12 +47,12 @@ final class SkillRatings
         $allowed = self::skillsFor($lesson->enrollment->category);
         $saved = 0;
         foreach ($levels as $skill => $level) {
-            if (! in_array($skill, $allowed, true) || $level === null || $level === '' || ! in_array((int) $level, [0, 1, 2], true)) {
+            if (! in_array($skill, $allowed, true) || $level === null || $level === '' || ! in_array(Cast::int($level), [0, 1, 2], true)) {
                 continue;
             }
             LessonSkillRating::query()->updateOrCreate(
                 ['lesson_id' => $lesson->id, 'skill' => $skill],
-                ['organization_id' => $lesson->organization_id, 'student_id' => $lesson->enrollment->student_id, 'level' => (int) $level, 'rated_by' => $actorId, 'rated_at' => now()],
+                ['organization_id' => $lesson->organization_id, 'student_id' => $lesson->enrollment->student_id, 'level' => Cast::int($level), 'rated_by' => $actorId, 'rated_at' => now()],
             );
             $saved++;
         }
@@ -70,7 +70,12 @@ final class SkillRatings
     /** @return array<string, int> postojece ocjene termina (vjestina => nivo) */
     public function forLesson(Lesson $lesson): array
     {
-        return LessonSkillRating::query()->where('organization_id', $lesson->organization_id)->where('lesson_id', $lesson->id)->pluck('level', 'skill')->map(fn ($v): int => Cast::int($v))->all();
+        $out = [];
+        foreach (LessonSkillRating::query()->where('organization_id', $lesson->organization_id)->where('lesson_id', $lesson->id)->get() as $rating) {
+            $out[$rating->skill] = $rating->level;
+        }
+
+        return $out;
     }
 
     /**
@@ -80,20 +85,31 @@ final class SkillRatings
      */
     public function mapFor(Student $student, string $category): array
     {
-        $latest = DB::table('lesson_skill_ratings')->where('organization_id', $student->organization_id)->where('student_id', $student->id)
-            ->orderBy('rated_at')->get(['skill', 'level'])->pluck('level', 'skill');
+        $latest = [];
+        foreach (DB::table('lesson_skill_ratings')->where('organization_id', $student->organization_id)->where('student_id', $student->id)->orderBy('rated_at')->get(['skill', 'level']) as $row) {
+            $latest[Cast::str($row->skill)] = Cast::int($row->level);
+        }
         $map = [];
         foreach (self::skillsFor($category) as $skill) {
-            $map[] = ['skill' => $skill, 'level' => $latest->has($skill) ? Cast::int($latest->get($skill)) : null];
+            $map[] = ['skill' => $skill, 'level' => $latest[$skill] ?? null];
         }
 
         return $map;
     }
 
-    /** Kategorije aktivnih upisa polaznika (za izbor liste vjestina). @return list<string> */
+    /**
+     * Kategorije aktivnih upisa polaznika (za izbor liste vjestina).
+     *
+     * @return list<string>
+     */
     public function categoriesOf(Student $student): array
     {
-        return DB::table('enrollments')->where('organization_id', $student->organization_id)->where('student_id', $student->id)
-            ->where('status', 'active')->distinct()->orderBy('category')->pluck('category')->map(Cast::str(...))->all();
+        $categories = [];
+        foreach (DB::table('enrollments')->where('organization_id', $student->organization_id)->where('student_id', $student->id)
+            ->where('status', 'active')->distinct()->orderBy('category')->get(['category']) as $row) {
+            $categories[] = Cast::str($row->category);
+        }
+
+        return $categories;
     }
 }

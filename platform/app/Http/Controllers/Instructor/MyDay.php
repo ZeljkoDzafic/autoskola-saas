@@ -97,7 +97,9 @@ final class MyDay
             'training_unit' => $data['training_unit'] ?? null, 'km_start' => $data['km_start'] ?? null,
             'km_end' => $data['km_end'] ?? null, 'notes' => $data['notes'] ?? null,
         ])->save();
-        app(SkillRatings::class)->rate($record, (array) ($data['skills'] ?? []), $request->user()?->id);
+        /** @var array<string, mixed> $skills */
+        $skills = (array) ($data['skills'] ?? []);
+        app(SkillRatings::class)->rate($record, $skills, $request->user()?->id);
 
         return back(status: 303)->with('status', __('instructor.saved'));
     }

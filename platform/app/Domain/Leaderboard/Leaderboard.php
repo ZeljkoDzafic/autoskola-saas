@@ -10,6 +10,7 @@ use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
 use App\Support\Cast;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -58,8 +59,9 @@ final class Leaderboard
         if (! self::eligible($student)) {
             throw new LeaderboardRejected('not_eligible');
         }
-        if (($existing = $this->participant($student)) !== null) {
-            return $existing;
+        $current = $this->participant($student);
+        if ($current !== null) {
+            return $current;
         }
 
         for ($attempt = 0; $attempt < 20; $attempt++) {
@@ -115,7 +117,7 @@ final class Leaderboard
         }
 
         $points = DB::table('test_answers')
-            ->join('test_attempts', fn ($j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
+            ->join('test_attempts', fn (JoinClause $j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
             ->where('test_answers.organization_id', $orgId)->where('test_attempts.organization_id', $orgId)->where('test_attempts.status', 'completed')
             ->whereIn('test_attempts.student_id', $participants->pluck('student_id'))->where('test_answers.is_correct', true)
             ->where('test_attempts.finished_at', '>=', $weekStart)->where('test_attempts.finished_at', '<', $weekStart->addWeek())
@@ -174,8 +176,8 @@ final class Leaderboard
         $min = max(1, Cast::config('training.badges.min_answers', 20));
         $percent = max(1, Cast::config('training.badges.min_percent', 85));
         $rows = DB::table('test_answers')
-            ->join('test_attempts', fn ($j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
-            ->join('questions', fn ($j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
+            ->join('test_attempts', fn (JoinClause $j) => $j->on('test_attempts.id', '=', 'test_answers.test_attempt_id')->on('test_attempts.organization_id', '=', 'test_answers.organization_id'))
+            ->join('questions', fn (JoinClause $j) => $j->on('questions.id', '=', 'test_answers.question_id')->on('questions.organization_id', '=', 'test_answers.organization_id'))
             ->where('test_answers.organization_id', $student->organization_id)->where('test_attempts.organization_id', $student->organization_id)->where('questions.organization_id', $student->organization_id)
             ->where('test_attempts.student_id', $student->id)->where('test_attempts.status', 'completed')->groupBy('questions.area')
             ->havingRaw('count(*) >= ?', [$min])

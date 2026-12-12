@@ -80,7 +80,7 @@ class Exam extends Model
             StudentDeadline::query()->where('organization_id', $exam->organization_id)->where('exam_id', $exam->id)->get()->each(function (StudentDeadline $deadline) use ($exam, $held): void {
                 $deadline->due_on = $exam->scheduled_at->setTimezone(config()->string('app.timezone'))->startOfDay();
                 if ($held && $deadline->done_at === null) {
-                    $deadline->done_at = now();
+                    $deadline->done_at = CarbonImmutable::now();
                 }
                 $deadline->save();
             });

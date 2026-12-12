@@ -6,11 +6,13 @@ namespace Tests\Feature\Wave4;
 
 use App\Domain\Scheduling\LessonSeriesRejected;
 use App\Domain\Scheduling\LessonSeriesService;
+use App\Filament\Practice\Pages\LessonSeriesPage;
 use App\Models\Lesson;
 use App\Models\LessonSeries;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 use Tests\Concerns\BuildsSchool;
 use Tests\DatabaseTestCase;
 
@@ -136,7 +138,7 @@ final class LessonSeriesTest extends DatabaseTestCase
 
         $this->get('/practice/serije-termina')->assertOk()->assertSee(__('wave4.series.nav'));
 
-        \Livewire\Livewire::test(\App\Filament\Practice\Pages\LessonSeriesPage::class)
+        Livewire::test(LessonSeriesPage::class)
             ->set('enrollmentId', $enrollment->id)->set('instructorId', $instructor->id)->set('vehicleId', $vehicle->id)
             ->set('startDate', $this->nextMonday()->toDateString())->set('time', '18:00')->set('weeks', 2)->set('weekdays', ['1'])
             ->call('submit')->assertHasNoErrors();

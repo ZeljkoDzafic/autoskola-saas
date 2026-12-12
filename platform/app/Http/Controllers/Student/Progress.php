@@ -10,13 +10,14 @@ use App\Domain\Skills\SkillRatings;
 use App\Domain\Training\ReviewReminders;
 use App\Models\Student;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /** Napredak polaznika: mapa vjestina, serija dana i znacke, opt-in rang lista pod pseudonimom i podsjetnik za ponavljanje. */
 final class Progress
 {
-    public function skills(Request $request, SkillRatings $skills)
+    public function skills(Request $request, SkillRatings $skills): View
     {
         $student = $this->student($request);
         $maps = [];
@@ -27,7 +28,7 @@ final class Progress
         return view('student.skills', compact('maps'));
     }
 
-    public function leaderboard(Request $request, Leaderboard $board)
+    public function leaderboard(Request $request, Leaderboard $board): View
     {
         $student = $this->student($request);
 

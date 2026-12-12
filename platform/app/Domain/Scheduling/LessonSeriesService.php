@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Audit\AuditEvent;
 use App\Support\Audit\AuditLogger;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -85,11 +86,11 @@ final class LessonSeriesService
 
             $remaining = null;
             if ($enrollment->training_minutes !== null) {
-                $consumed = (int) Enrollment::query()->withTrainingBalance($organizationId)->whereKey($enrollment->id)->value('consumed_minutes');
-                $booked = (int) Lesson::query()->where('organization_id', $organizationId)->where('enrollment_id', $enrollment->id)
+                $consumed = Cast::int(Enrollment::query()->withTrainingBalance($organizationId)->whereKey($enrollment->id)->value('consumed_minutes'));
+                $booked = Cast::int(Lesson::query()->where('organization_id', $organizationId)->where('enrollment_id', $enrollment->id)
                     ->whereIn('lesson_status', ['scheduled', 'pending_approval'])->where('starts_at', '>', now())
-                    ->sum(DB::raw('ceil(extract(epoch from ends_at - starts_at) / 60)'));
-                $remaining = max(0, $enrollment->training_minutes - $consumed - $booked);
+                    ->sum(DB::raw('ceil(extract(epoch from ends_at - starts_at) / 60)')));
+                $remaining = max(0, Cast::int($enrollment->training_minutes) - $consumed - $booked);
             }
 
             $series = LessonSeries::create([
