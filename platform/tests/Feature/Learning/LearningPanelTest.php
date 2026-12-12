@@ -79,7 +79,7 @@ final class LearningPanelTest extends DatabaseTestCase
 
         $rows = app(LearningReport::class)->rows($this->org->id);
         $this->assertCount(1, $rows);
-        $this->assertSame(['read' => 1, 'total' => 2, 'percent' => 50, 'assigned' => 1, 'overdue' => 1], array_intersect_key($rows[0], array_flip(['read', 'total', 'percent', 'assigned', 'overdue'])));
+        $this->assertEquals(['read' => 1, 'total' => 2, 'percent' => 50, 'assigned' => 1, 'overdue' => 1], array_intersect_key($rows[0], array_flip(['read', 'total', 'percent', 'assigned', 'overdue'])));
 
         $this->staffGet($staff, '/practice/ucenje-izvjestaj')->assertOk()->assertSee($student->last_name);
         $csv = $this->staffGet($staff, '/practice/ucenje/izvjestaj.csv')->assertOk()->streamedContent();

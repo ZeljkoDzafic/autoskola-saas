@@ -52,6 +52,7 @@ final class LearningApiTest extends DatabaseTestCase
         [, , $secondUser] = $this->student();
         $second = $secondUser->createToken('t', ['student'])->plainTextToken;
         $this->selectOrganization($org->id);
+        $this->app['auth']->forgetGuards();
         $this->withToken($second)->getJson('/public/student/learning/courses/'.$course->id)->assertOk()->assertJsonPath('data.chapters.0.lessons.0.state', 'new');
         $this->assertSame(1, DB::table('learning_progress')->count());
     }
