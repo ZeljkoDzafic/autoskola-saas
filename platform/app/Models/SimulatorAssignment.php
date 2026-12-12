@@ -39,6 +39,14 @@ class SimulatorAssignment extends Model
     /** @var list<string> */
     protected $fillable = ['organization_id', 'student_id', 'scenario_id', 'assigned_by', 'simulator_booking_id', 'due_on', 'required_passes', 'note', 'status'];
 
+    protected static function booted(): void
+    {
+        self::creating(function (self $assignment): void {
+            $assignment->assigned_by ??= auth()->id();
+            $assignment->status ??= 'active';
+        });
+    }
+
     protected function casts(): array
     {
         return ['due_on' => 'immutable_date', 'required_passes' => 'integer'];

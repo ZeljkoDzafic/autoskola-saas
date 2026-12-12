@@ -30,7 +30,10 @@ final class SecurityHeaders
         // Stranica preusmjerenja na naplatu (T-27) smije poslati formu samo na tacno jedan eksterni host koji kontroler odredi.
         $formAction = $request->attributes->get('csp_form_action');
         $formAction = is_string($formAction) && preg_match('#^https://[A-Za-z0-9.-]+$#', $formAction) === 1 ? ' '.$formAction : '';
-        $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'{$formAction}; object-src 'none'");
+        // Stranica sa web simulatorom (portal polaznika) smije uokviriti samo izvor koji kontroler odredi iz konfiguracije (frame-src); inace bez ogranicenja okvira.
+        $frameSrc = $request->attributes->get('csp_frame_src');
+        $frameSrc = is_string($frameSrc) && preg_match("#^('self'|'none'|https://[A-Za-z0-9.-]+(:\d+)?)$#", $frameSrc) === 1 ? "; frame-src {$frameSrc}" : '';
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'{$formAction}; object-src 'none'{$frameSrc}");
 
         if ($request->isSecure() && app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

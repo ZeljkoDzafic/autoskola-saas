@@ -9,6 +9,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Voznja u stvarnom autu: datum, trajanje, instruktor, vozilo, rute/teme, ocjene vjestina 1-5, napomene i potpisi.
@@ -51,6 +53,35 @@ class DrivingSession extends Model
         'organization_id', 'student_id', 'enrollment_id', 'instructor_id', 'vehicle_id', 'lesson_id', 'driven_on', 'duration_minutes', 'route_notes', 'topics', 'skill_ratings', 'notes',
         'instructor_signed_at', 'instructor_signed_by', 'signature_hash', 'student_signed_at', 'student_signed_by', 'created_by',
     ];
+
+    protected static function booted(): void
+    {
+        self::saving(function (self $session): void {
+            // Samo poznate vjestine i teme, ocjene 1-5 (prazno = nije ocjenjivano).
+            $skills = [];
+            foreach ((array) $session->skill_ratings as $skill => $rating) {
+                if (in_array($skill, (array) config('simulator.skills', []), true) && is_numeric($rating) && (int) $rating >= 1 && (int) $rating <= 5) {
+                    $skills[(string) $skill] = (int) $rating;
+                }
+            }
+            $session->skill_ratings = $skills;
+            $session->topics = array_values(array_intersect((array) $session->topics, (array) config('simulator.driving_topics', [])));
+
+            $organizationId = $session->organization_id;
+            if ($session->enrollment_id === null) {
+                $active = DB::table('enrollments')->where('organization_id', $organizationId)->where('student_id', $session->student_id)->where('status', 'active')->pluck('id');
+                $session->enrollment_id = $active->count() === 1 ? (string) $active->first() : null;
+            }
+            if ($session->lesson_id !== null) {
+                $matches = DB::table('lessons')->join('enrollments', 'enrollments.id', '=', 'lessons.enrollment_id')->where('lessons.organization_id', $organizationId)
+                    ->where('enrollments.organization_id', $organizationId)->where('lessons.id', $session->lesson_id)->where('enrollments.student_id', $session->student_id)->exists();
+                if (! $matches) {
+                    throw new InvalidArgumentException('Termin ne pripada polazniku.');
+                }
+            }
+            $session->created_by ??= auth()->id();
+        });
+    }
 
     protected function casts(): array
     {

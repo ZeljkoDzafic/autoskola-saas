@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Support\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $content_hash
  * @property array<string, mixed>|null $replay_meta
  * @property-read SimulatorScenario $scenario
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SimulatorViolation> $violations
+ * @property-read Collection<int, SimulatorViolation> $violations
  */
 class SimulatorSession extends Model
 {
