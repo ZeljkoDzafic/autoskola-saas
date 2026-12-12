@@ -49,7 +49,7 @@ async function run(label, login, paths) {
 }
 const PROFILE = process.env.PROFILE; // id neprezetog profila iz imenika (opciono)
 // Javne stranice: imenik (pretraga, filter cijene, poredak), SEO stranica grada, profil, prijava sadrzaja, demo test (uvod).
-if(!process.argv[2]) await run('public', null, ['/', '/skole', '/skole?q=auto&max_price=500&sort=price', '/autoskole/' + (process.env.CITY ?? 'tuzla'), '/skole/' + ORG, '/student/prijava', '/zahtjev-za-podatke/brisanje', '/api-docs', '/prijavi-sadrzaj', '/demo-test', ...(PROFILE ? ['/profil/' + PROFILE, '/profil/' + PROFILE + '/preuzmi', '/profil/' + PROFILE + '/ukloni'] : [])]);
+if(!process.argv[2]) await run('public', null, ['/', '/skole', '/skole?q=auto&max_price=500&sort=price', '/skole?sort=distance&near_lat=44.54&near_lng=18.67', '/autoskole/' + (process.env.CITY ?? 'tuzla'), '/skole/' + ORG, '/student/prijava', '/zahtjev-za-podatke/brisanje', '/api-docs', '/prijavi-sadrzaj', '/demo-test', ...(PROFILE ? ['/profil/' + PROFILE, '/profil/' + PROFILE + '/preuzmi', '/profil/' + PROFILE + '/ukloni'] : [])]);
 // Demo test kroz cijeli tok: pocetak, pitanja, "zavrseno" (registracija/prijava), potvrda e-maila.
 async function demoFlow() {
   for (const scheme of ['light', 'dark']) {
@@ -76,6 +76,6 @@ async function demoFlow() {
   }
 }
 if(!process.argv[2]) await demoFlow();
-if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '@attempt']);
-await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/pregled-skole', '/practice/dospjele-uplate', '/practice/spremnost-za-ispit', '/practice/rokovi-polaznika', '/practice/uslovi-za-ispit', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
+if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/vjestine', '/student/rang-lista', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '@attempt']);
+await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/pregled-skole', '/practice/dospjele-uplate', '/practice/spremnost-za-ispit', '/practice/rokovi-polaznika', '/practice/serije-termina', '/practice/uslovi-za-ispit', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
 await b.close();

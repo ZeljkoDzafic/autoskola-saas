@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Talas 4 (grana `feat/wave4`, nespojeno)
+- Rokovi: veza sa ispitom, ICS, obavijest skrbniku uz pristanak; obavijest instruktoru o polaznicima u riziku; opcioni dnevni podsjetnik za ponavljanje.
+- Serije termina vožnje, ocjena vještina po terminu, serija dana, značke i rang lista pod pseudonimom (opt-in), udaljenost škola u imeniku bez provajdera mape; migracija 068 (četiri nove tabele, FORCE RLS); dvije nove API rute i parametri imenika u OpenAPI ugovoru.
+- 360 px provjera proširena novim stranicama. Detalji: [tasks.md](../.specify/specs/001-competitive-parity/tasks.md) (W-01 do W-09).
+
 ## Pametne dorade TOP 5 (grana `feat/smart-top5`, nespojeno)
 - Rokovi polaznika i podsjetnici (polaznik, škola), podsjetnici na rate i pregled dospjelih uplata.
 - Školski dashboard, razmaknuto ponavljanje grešaka ("Za danas"), interni uslovi za ispit sa potpisom, indikator spremnosti za teorijski ispit; migracija 067 (tri nove tabele, FORCE RLS); tri nove API rute u OpenAPI ugovoru.
