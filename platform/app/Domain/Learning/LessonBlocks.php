@@ -90,6 +90,32 @@ final class LessonBlocks
         return $problems;
     }
 
+    /**
+     * Blokovi za mobilnu aplikaciju: znak i shema nose i gotov SVG, sirov SVG slike samo ako je siguran, "verify" blokovi se nikad ne salju.
+     *
+     * @param  array<array-key, mixed>  $blocks
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    public static function forApi(array $blocks): array
+    {
+        $out = [];
+        foreach (self::normalize($blocks) as $block) {
+            $data = $block['data'];
+            if ($block['type'] === 'verify') {
+                continue;
+            }
+            if (in_array($block['type'], ['sign', 'scheme'], true)) {
+                $data['svg'] = LessonGraphics::svg(is_string($data['key'] ?? null) ? $data['key'] : '');
+            } elseif ($block['type'] === 'image') {
+                $svg = is_string($data['svg'] ?? null) ? $data['svg'] : '';
+                $data['svg'] = $svg !== '' && SafeSvg::isSafe($svg) ? $svg : null;
+            }
+            $out[] = ['type' => $block['type'], 'data' => $data];
+        }
+
+        return $out;
+    }
+
     /** @param  array<array-key, mixed>  $blocks */
     public static function containsVerificationMarker(?string $title, ?string $summary, array $blocks): bool
     {

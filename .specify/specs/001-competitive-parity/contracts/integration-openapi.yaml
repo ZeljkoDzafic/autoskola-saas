@@ -12,6 +12,8 @@ tags:
     description: Autentikacija API ključem škole (Authorization Bearer vzk.ORGANIZATION.KEY.SECRET ili zaglavlje X-Api-Key)
   - name: student
     description: Autentikacija Sanctum tokenom polaznika (ability student); samo vlastiti podaci. Pametne dorade - rokovi, spremnost za teorijski ispit, ponavljanje grešaka
+  - name: learning
+    description: Učenje (teorija) za mobilnu aplikaciju. Sanctum token polaznika (ability student); samo objavljen sadržaj (stručno pregledan) i samo vlastiti napredak. Jezik sadržaja parametrom lang (sr, bs, hr, sl, mk, en; zadano sr). Informativno, ne zamjenjuje udžbenik ni propise
 paths:
   /public/schools:
     get:
@@ -109,3 +111,128 @@ paths:
           description: Nije prijavljen
         '403':
           description: Token nema ability student
+  /public/student/learning/courses:
+    get:
+      tags: [learning]
+      summary: Kursevi polaznika (po kategorijama aktivnih upisa) sa napretkom - broj tema, završene teme, procenat i sljedeća tema
+      parameters:
+        - name: lang
+          in: query
+          schema: { type: string, enum: [sr, bs, hr, sl, mk, en] }
+      responses:
+        '200':
+          description: "Objekat { data: lista kurseva }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+  /public/student/learning/courses/{course}:
+    get:
+      tags: [learning]
+      summary: Kurs po poglavljima - teme sa stanjem (new, opened, read, quiz_passed), zaključanošću preduslovom, obaveznošću i dostupnošću kviza
+      parameters:
+        - name: course
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [sr, bs, hr, sl, mk, en] }
+      responses:
+        '200':
+          description: "Objekat { data: kurs sa chapters }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+  /public/student/learning/lessons/{lesson}:
+    get:
+      tags: [learning]
+      summary: Tema sa blokovima sadržaja (heading, text, list, image, sign, scheme, remember; znak i shema nose gotov SVG), oblastima banke pitanja, kvizom i napretkom; otvaranje se bilježi
+      parameters:
+        - name: lesson
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lang
+          in: query
+          schema: { type: string, enum: [sr, bs, hr, sl, mk, en] }
+      responses:
+        '200':
+          description: "Objekat { data: tema, meta: { disclaimer } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+  /public/student/learning/progress:
+    get:
+      tags: [learning]
+      summary: Ukupan napredak - kursevi, nastavak gdje je polaznik stao, preporuke "ponovi temu" (slabe oblasti i ponavljanje) i obavezne teme škole
+      parameters:
+        - name: lang
+          in: query
+          schema: { type: string, enum: [sr, bs, hr, sl, mk, en] }
+      responses:
+        '200':
+          description: "Objekat { data: { courses, resume_lesson_id, recommended, assigned } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+  /public/student/learning/lessons/{lesson}/progress:
+    post:
+      tags: [learning]
+      summary: Bilježi napredak teme (opened ili read); idempotentno, verzija teme se pamti pri čitanju
+      parameters:
+        - name: lesson
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event]
+              properties:
+                event: { type: string, enum: [opened, read] }
+      responses:
+        '200':
+          description: "Objekat { data: stanje napretka teme }"
+        '422':
+          description: Neispravan događaj
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika
+  /public/student/learning/lessons/{lesson}/quiz:
+    post:
+      tags: [learning]
+      summary: Pokreće kratki kviz teme (pitanja iz banke škole u oblastima teme); odgovori se šalju na POST /public/student/test-attempts/{id}/answers, a položen kviz se upisuje u napredak teme
+      parameters:
+        - name: lesson
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: "Objekat { data: { attempt_id, questions } }"
+        '422':
+          description: Kviz nije dostupan (premalo pitanja u oblastima teme)
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student ili tema nije dostupna (zaključana preduslovom)
+        '404':
+          description: Kurs ili tema nisu objavljeni ili nisu u kursevima polaznika

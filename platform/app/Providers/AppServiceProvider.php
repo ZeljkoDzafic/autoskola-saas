@@ -82,10 +82,17 @@ use App\Policies\TestAttemptPolicy;
 use App\Policies\TheoryClassAttendeePolicy;
 use App\Policies\TheoryClassPolicy;
 use App\Policies\TrainingAssignmentPolicy;
+use App\Policies\LearningAssignmentPolicy;
+use App\Policies\LearningCoursePolicy;
+use App\Policies\LearningLessonPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VehicleFuelRecordPolicy;
 use App\Policies\VehiclePolicy;
 use App\Policies\VehicleServiceRecordPolicy;
+use App\Domain\Learning\LessonRevisions;
+use App\Models\LearningAssignment;
+use App\Models\LearningCourse;
+use App\Models\LearningLesson;
 use App\Support\Audit\AuditLogger;
 use App\Support\Audit\ChangeAuditObserver;
 use App\Support\Audit\ReadAuditAggregator;
@@ -106,6 +113,9 @@ use Livewire\Livewire;
 class AppServiceProvider extends ServiceProvider
 {
     private const array AUDITED_WRITE_MODELS = [
+        LearningCourse::class,
+        LearningLesson::class,
+        LearningAssignment::class,
         Location::class,
         Instructor::class,
         Vehicle::class,
@@ -237,6 +247,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
         Gate::policy(StudentDeadline::class, StudentDeadlinePolicy::class);
         Gate::policy(ExamRequirementSetting::class, ExamRequirementSettingPolicy::class);
+        Gate::policy(LearningCourse::class, LearningCoursePolicy::class);
+        Gate::policy(LearningLesson::class, LearningLessonPolicy::class);
+        Gate::policy(LearningAssignment::class, LearningAssignmentPolicy::class);
+        LessonRevisions::register();
 
         Livewire::setUpdateRoute(
             fn (array $handle) => Route::post('/livewire/update', $handle)
