@@ -2,6 +2,10 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Modul za učenje (grana `feat/learning-module`, nespojeno)
+- Kursevi, poglavlja i teme teorije sa blokovima (tekst, vlastiti crteži znakova i šema, "zapamti"), verzije i tok odobravanja (neobjavljeno dok stručnjak ne odobri), panel škole i platforme, početni paket od 12 tema (nacrt sa oznakama [PROVJERA]).
+- Portal polaznika (napredak, preduslovi, kviz teme, preporuke "ponovi temu"), obavezne teme i izvještaj za školu, API za mobilnu aplikaciju (6 ruta u OpenAPI ugovoru); migracija 070 (6 novih tabela, FORCE RLS).
+
 ## Pametne dorade TOP 5 (grana `feat/smart-top5`, nespojeno)
 - Rokovi polaznika i podsjetnici (polaznik, škola), podsjetnici na rate i pregled dospjelih uplata.
 - Školski dashboard, razmaknuto ponavljanje grešaka ("Za danas"), interni uslovi za ispit sa potpisom, indikator spremnosti za teorijski ispit; migracija 067 (tri nove tabele, FORCE RLS); tri nove API rute u OpenAPI ugovoru.

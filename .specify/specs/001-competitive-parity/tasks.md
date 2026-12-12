@@ -122,3 +122,20 @@ Svi pragovi i rokovi su konfigurabilni (`config/reminders.php`, `config/training
 | S-10 | Veza roka sa konkretnim ispitom (`Exam`), obavijest skrbniku maloljetnika, ICS za rokove | [ ] nije rađeno |
 
 Razvrstavanje (nije kod): rokovi i minimumi sati po državi/entitetu = pravna provjera (Z4); retencija ljekarskog uvjerenja i obavijest o privatnosti za profilisanje polaznika = Z4; ton i učestalost opomena za dug = advokat; vrijednost učenja zavisi od banke pitanja i njenog pravnog osnova (T-23).
+
+## Dodatno u grani `feat/learning-module` (kod; spec: `.specify/specs/002-learning-module`)
+
+Nove tabele (sve FORCE RLS + politika, test izolacije): `learning_courses`, `learning_chapters`, `learning_lessons`, `learning_lesson_revisions`, `learning_progress`, `learning_assignments` (migr. 070, `db/schema.sql` sekcija 70).
+
+| ID | Opis | Status |
+|---|---|---|
+| L-01 | Kursevi po kategoriji, poglavlja, teme sa blokovima, redoslijed i preduslovi, verzije sa historijom, status nacrt → čeka pregled → stručno pregledano → objavljeno (+ arhivirano), blokada oznakom [PROVJERA], prijevodi po jeziku, audit | [x] `LearningContentTest` |
+| L-02 | Panel (Practice): kursevi, teme (Builder blokova, SafeSvg), pregled, radnje odobravanja, kopiranje početnog paketa u školu; panel platforme: pregled i odobravanje paketa | [x] `LearningPanelTest` |
+| L-03 | Početni paket: 12 tema kategorije B (znakovi po grupama, prvenstvo, raskrsnice/kružni tok/semafor/ovlašćeno lice, brzina i zaustavni put, preticanje, parkiranje, vozač i vozilo, odgovornost, prva pomoć, ekološka vožnja), 24 vlastita crteža; sve nacrt sa [PROVJERA] | [x] ucitavanje i idempotentnost; OTVORENO: stručni pregled teksta i crteža po državi/entitetu/kantonu prije objave |
+| L-04 | Portal polaznika: kursevi, napredak po temi, nastavak, preporuke "ponovi temu", kviz teme (probni test u režimu vježbe), vježba iz iste oblasti, placeholder simulatora iza zastavice | [x] `LearningPortalTest` |
+| L-05 | Škola: obavezne teme (rok), izvještaj napretka po polazniku, CSV | [x] `LearningPanelTest` |
+| L-06 | API (Sanctum, polaznik): kursevi, kurs, tema, napredak, upis napretka, pokretanje kviza; OpenAPI izvor i servirana kopija, test usklađenosti obuhvata rute | [x] `LearningApiTest`, `ApiKeyTest` |
+| L-07 | Privatnost: izvoz i brisanje naloga obuhvataju napredak i dodjele | [x] `LearningPanelTest` |
+| L-08 | Prijevodi sadržaja (osim UI) i kopiranje paketa na druge kategorije (A, C...), veza sa stvarnim scenarijima web simulatora | [ ] nije rađeno; simulator je samo placeholder |
+
+Razvrstavanje (nije kod): stručni pregled i odobravanje svake teme (instruktor/pravni stručnjak po državi, entitetu, kantonu, Brčko) = Odluka/Z4; tačnost crteža znakova prema važećem pravilniku = stručni pregled; ručna provjera 360 px na uređaju.
