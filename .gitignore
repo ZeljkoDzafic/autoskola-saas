@@ -26,3 +26,4 @@ platform/public/mix-manifest.json
 marketing/**/*.mp4
 marketing/**/*.mov
 marketing/**/*.webm
+/platform/public/simulator/assets/
