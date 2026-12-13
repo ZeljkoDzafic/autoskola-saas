@@ -41,9 +41,20 @@ final class InstructorViewTest extends DatabaseTestCase
 
     private string $otherName;
 
+    private const string SCHOOL_TIMEZONE = 'Europe/Sarajevo';
+
     protected function setUp(): void
     {
+        // Zona skole se postavlja prije podizanja aplikacije (kao u produkciji, APP_TIMEZONE=Europe/Sarajevo), pa test ne zavisi od okruzenja.
+        foreach (['putenv' => null, '_ENV' => 'APP_TIMEZONE', '_SERVER' => 'APP_TIMEZONE'] as $kind => $key) {
+            if ($kind === 'putenv') {
+                putenv('APP_TIMEZONE='.self::SCHOOL_TIMEZONE);
+            } else {
+                $GLOBALS[$kind][$key] = self::SCHOOL_TIMEZONE;
+            }
+        }
         parent::setUp();
+        $this->assertSame(self::SCHOOL_TIMEZONE, config('app.timezone'));
         // Fiksno podne po vremenu skole: test ne smije zavisiti od doba dana ni od razlike UTC / Europe/Sarajevo oko ponoci.
         Carbon::setTestNow(Carbon::now('Europe/Sarajevo')->setTime(12, 0));
         $this->school();
@@ -105,6 +116,8 @@ final class InstructorViewTest extends DatabaseTestCase
     {
         Carbon::setTestNow();
         parent::tearDown();
+        putenv('APP_TIMEZONE=UTC');
+        $_ENV['APP_TIMEZONE'] = $_SERVER['APP_TIMEZONE'] = 'UTC';
     }
 
     public function test_my_day_page_computes_today_in_the_school_timezone_not_utc(): void
