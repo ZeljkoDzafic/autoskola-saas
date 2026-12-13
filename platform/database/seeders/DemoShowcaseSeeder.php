@@ -76,6 +76,20 @@ final class DemoShowcaseSeeder extends Seeder
                 SimulatorAssignment::create($tenant + ['student_id' => $student, 'scenario_id' => $scenario->id, 'assigned_by' => $staff->id, 'due_on' => today()->addDays(7), 'required_passes' => 2, 'status' => 'active']);
             }
 
+            // Instruktor sa vlastitim nalogom (stranica "Moj dan"): vezan za demo instruktora, jedan termin danas.
+            $instructorId = 'f1200000-0000-4000-8000-000000000008';
+            $instructorUser = DB::table('users')->where('email', 'instruktor@vozacka.test')->value('id');
+            if ($instructorUser === null) {
+                $instructorUser = 'f1200000-0000-4000-8000-000000000031';
+                DB::table('users')->insert(['id' => $instructorUser, 'email' => 'instruktor@vozacka.test', 'password_hash' => DB::table('users')->where('email', 'osoblje@vozacka.test')->value('password_hash'), 'is_platform_admin' => false]);
+                DB::table('organization_memberships')->insert($tenant + ['user_id' => $instructorUser, 'role' => 'instructor', 'permissions' => json_encode(['student.read', 'lesson.manage', 'exam.manage'], JSON_THROW_ON_ERROR)]);
+                DB::table('instructors')->where('organization_id', $organization)->where('id', $instructorId)->update(['user_id' => $instructorUser]);
+                DB::table('lessons')->insert($tenant + [
+                    'enrollment_id' => $enrollment, 'instructor_id' => $instructorId, 'vehicle_id' => 'f1200000-0000-4000-8000-000000000009',
+                    'starts_at' => now()->setTime(15, 0), 'ends_at' => now()->setTime(15, 45),
+                ]);
+            }
+
             if (! DB::table('student_deadlines')->where('student_id', $student)->exists()) {
                 DB::table('student_deadlines')->insert([
                     $tenant + ['student_id' => $student, 'enrollment_id' => $enrollment, 'kind' => 'medical_certificate', 'label' => 'Ljekarsko uvjerenje', 'due_on' => today()->addDays(12)],
@@ -87,9 +101,16 @@ final class DemoShowcaseSeeder extends Seeder
 
     private function installAsPublishedPack(LearningCourse $pack, User $staff): void
     {
-        $copy = app(CourseCloner::class)->clone($pack, DemoSeeder::DEMO_ORGANIZATION, $staff);
         $now = now();
-        LearningLesson::query()->where('course_id', $copy->id)->update(['status' => ContentStatus::Published->value, 'reviewed_by' => $staff->id, 'reviewed_at' => $now, 'published_at' => $now]);
-        LearningCourse::query()->whereKey($copy->id)->update(['status' => ContentStatus::Published->value, 'reviewed_by' => $staff->id, 'reviewed_at' => $now, 'published_at' => $now]);
+        $published = ['status' => ContentStatus::Published->value, 'reviewed_by' => $staff->id, 'reviewed_at' => $now, 'published_at' => $now];
+        $awaiting = ['status' => ContentStatus::AwaitingReview->value, 'reviewed_by' => null, 'reviewed_at' => null, 'published_at' => null];
+        // Kloniranje uzima samo objavljene teme: paket se privremeno oznaci objavljenim (mase izmjene bez modela), pa vrati na "ceka pregled".
+        DB::selectOne("select set_config('autoskola.platform_operations', 'enabled', true)");
+        LearningLesson::withoutGlobalScopes()->where('course_id', $pack->id)->update($published);
+        $copy = app(CourseCloner::class)->clone($pack, DemoSeeder::DEMO_ORGANIZATION, $staff);
+        LearningLesson::withoutGlobalScopes()->where('course_id', $pack->id)->update($awaiting);
+        DB::selectOne("select set_config('autoskola.platform_operations', '', true)");
+        LearningLesson::query()->where('course_id', $copy->id)->update($published);
+        LearningCourse::query()->whereKey($copy->id)->update($published);
     }
 }

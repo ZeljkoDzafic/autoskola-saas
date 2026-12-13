@@ -42,3 +42,8 @@ a.learning-step-title:hover { text-decoration: underline; }
 .learning-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; }
 .learning-pager .button { flex: 1 1 10rem; }
 @media (max-width: 400px) { .learning-step { padding: .6rem .7rem; } .learning-art { max-width: 12rem; } }
+
+/* 360 px: oznake u koracima kursa (npr. "zakljucano preduslovom ...") se prelamaju umjesto da prosire stranicu. */
+.learning-step > * { min-width: 0; }
+.learning-step .sign { white-space: normal; max-width: 100%; border-radius: 1rem; }
+.learning-badges { min-width: 0; max-width: 100%; flex-wrap: wrap; }

@@ -268,3 +268,7 @@ h2 { font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: .92; }
 .sim-meter > span { display: block; height: 100%; background: var(--ok); }
 .sim-list { display: grid; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; width: 100%; }
 .sim-list li { display: flex; flex-wrap: wrap; gap: .4rem .8rem; justify-content: space-between; align-items: center; }
+
+/* 360 px: dugi putevi i tekstovi se lome umjesto da prosiri stranicu (API dokumentacija). */
+[data-operation] { min-width: 0; overflow-wrap: anywhere; }
+[data-operation] code { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
