@@ -22,7 +22,7 @@ return [
     'found' => 'Pronađeno autoškola: :count',
     'empty' => 'Nema autoškola za odabrane filtre.',
     'school' => 'Autoškola',
-    'sorts' => ['rating' => 'Najbolje ocijenjene', 'pass_rate' => 'Najveća prolaznost', 'name' => 'Naziv', 'city' => 'Grad', 'price' => 'Najniža cijena'],
+    'sorts' => ['rating' => 'Najbolje ocijenjene', 'pass_rate' => 'Najveća prolaznost', 'name' => 'Naziv', 'city' => 'Grad', 'price' => 'Najniža cijena', 'distance' => 'Najbliže meni'],
     'review' => [
         'title' => 'Ocijenite svoju autoškolu',
         'intro' => 'Vaša ocjena pomaže budućim polaznicima. Prikazuje se bez vašeg imena.',
@@ -39,4 +39,10 @@ return [
     'price_from' => 'Cijene od :price',
     'city_title' => 'Autoškole: :city',
     'city_description' => 'Autoškole u mjestu :city: ocjene polaznika, prolaznost i javno objavljene cijene. Prikazano: :count.',
+    'near_me' => 'Blizu mene',
+    'distance_km' => 'Udaljenost: :km km (zračna linija)',
+    'open_map' => 'Otvori na karti',
+    'latitude' => 'Geografska širina',
+    'longitude' => 'Geografska dužina',
+    'coordinates_hint' => 'Opcionalno; prikazuje se u imeniku uz poveznicu na kartu. Unesite obje vrijednosti.',
 ];

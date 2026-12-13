@@ -39,6 +39,9 @@
                     @foreach (__('directory.sorts') as $value => $label)<option value="{{ $value }}" @selected($filters['sort'] === $value)>{{ $label }}</option>@endforeach
                 </select>
             </label>
+            <input type="hidden" name="near_lat" value="{{ $near[0] ?? '' }}" data-near-lat>
+            <input type="hidden" name="near_lng" value="{{ $near[1] ?? '' }}" data-near-lng>
+            <button class="button button-outline" type="button" data-near-me hidden>{{ __('directory.near_me') }}</button>
             <button class="button button-accent" type="submit">{{ __('directory.filter') }}</button>
             @if ($hasFilters)
                 <a class="button button-outline" href="{{ route('schools.directory') }}">{{ __('directory.reset') }}</a>
@@ -62,6 +65,12 @@
                         <div class="directory-main">
                             <h2><a href="{{ route('schools.show', $school->id) }}">{{ $school->public_name }}</a>@if ($school->verified) <span class="badge-verified">✓ {{ __('hybrid.verified') }}</span>@endif</h2>
                             <p class="directory-meta">{{ $school->city ?? $school->country_code }}@if ($school->categories) · {{ __('directory.categories') }}: {{ implode(', ', $school->categories) }}@endif</p>
+                            @if ($school->distance_km !== null)
+                                <p class="directory-distance">{{ __('directory.distance_km', ['km' => number_format($school->distance_km, 1, ',', '.')]) }}</p>
+                            @endif
+                            @if ($school->latitude !== null && $school->longitude !== null)
+                                <p><a href="https://www.openstreetmap.org/?mlat={{ $school->latitude }}&amp;mlon={{ $school->longitude }}#map=16/{{ $school->latitude }}/{{ $school->longitude }}" rel="noopener noreferrer" target="_blank">{{ __('directory.open_map') }}</a></p>
+                            @endif
                             @if ($school->price_from !== null)
                                 <p class="price-from">{{ __('directory.price_from', ['price' => number_format($school->price_from, 2, ',', '.').' '.$school->price_currency]) }}</p>
                             @endif
@@ -100,4 +109,22 @@
         <p class="directory-note">{{ __('directory.rank_note') }}</p>
         <p class="directory-note"><a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a></p>
     </main>
+    <script>
+        // "Blizu mene": koordinate iz preglednika (samo na klik) idu u upit za racunanje udaljenosti; ne cuvaju se.
+        (function () {
+            var button = document.querySelector('[data-near-me]');
+            if (!button || !navigator.geolocation) { return; }
+            button.hidden = false;
+            button.addEventListener('click', function () {
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    var form = button.form;
+                    form.querySelector('[data-near-lat]').value = pos.coords.latitude.toFixed(3);
+                    form.querySelector('[data-near-lng]').value = pos.coords.longitude.toFixed(3);
+                    var sort = form.querySelector('select[name=sort]');
+                    if (sort) { sort.value = 'distance'; }
+                    form.submit();
+                });
+            });
+        })();
+    </script>
 </x-layouts.app>

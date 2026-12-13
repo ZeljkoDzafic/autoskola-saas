@@ -87,3 +87,8 @@ Scenario / autorizacija / model / audit / test / migracija po funkciji:
 - Integracija s regionalnim sistemima (npr. Tuzla) — samo odluka, ne implementacija.
 - Fiskalizacija prije ovjere kod ovlaštenog servisera.
 - Cjenovna odluka i akvizicija škola.
+
+## Talas 4 (feat/wave4)
+
+Rokovi vezani za ispit, ICS rokova i obavijest skrbniku (uz pristanak) zatvaraju S-10. Dodano: serije termina vožnje, obavijest instruktoru o polaznicima u riziku, opcioni podsjetnik za ponavljanje, ocjena vještina po terminu, serija dana/značke/pseudonimna rang lista (opt-in, bez maloljetnika, minimalna grupa) i udaljenost škola u imeniku bez vanjskog provajdera. Scenariji, autorizacija, model podataka (migr. 068), audit događaji i testovi su u tasks.md (W-01 do W-09).
+

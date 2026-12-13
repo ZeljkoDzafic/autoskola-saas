@@ -9,14 +9,17 @@ use App\Filament\Practice\Resources\StudentDeadlines\Pages\ListStudentDeadlines;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Models\Enrollment;
+use App\Models\Exam;
 use App\Models\Student;
 use App\Models\StudentDeadline;
 use App\Support\Cast;
+use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -66,6 +69,21 @@ class StudentDeadlineResource extends PracticeResource
         return $options;
     }
 
+    /** @return array<string, string> predstojeci ispiti izabranog polaznika (rok vezan za ispit prati njegov datum) */
+    public static function examOptions(string $studentId): array
+    {
+        $organizationId = app(TenantContext::class)->id();
+        if ($studentId === '' || $organizationId === null) {
+            return [];
+        }
+        $options = [];
+        foreach (Exam::query()->where('organization_id', $organizationId)->where('student_id', $studentId)->where('exam_status', 'scheduled')->orderBy('scheduled_at')->limit(50)->get() as $exam) {
+            $options[$exam->id] = $exam->scheduled_at->setTimezone(config()->string('app.timezone'))->format('d.m.Y. H:i').' - '.__('wave4.deadline.exam_type.'.$exam->exam_type->value);
+        }
+
+        return $options;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
@@ -73,7 +91,9 @@ class StudentDeadlineResource extends PracticeResource
             static::tenantSelect('enrollment_id', Enrollment::class, 'category'),
             Select::make('kind')->label(__('smart.deadline.kind_label'))->options(static::kindOptions())->required()->default('other'),
             TextInput::make('label')->label(__('smart.deadline.custom_label'))->maxLength(80),
-            DatePicker::make('due_on')->label(__('smart.deadline.due_on'))->required(),
+            Select::make('exam_id')->label(__('wave4.deadline.exam'))->helperText(__('wave4.deadline.exam_hint'))->live()->searchable()
+                ->options(fn (Get $get): array => static::examOptions(Cast::str($get('student_id'))))->nullable(),
+            DatePicker::make('due_on')->label(__('smart.deadline.due_on'))->required(fn (Get $get): bool => blank($get('exam_id')))->disabled(fn (Get $get): bool => filled($get('exam_id'))),
             TextInput::make('note')->label(__('smart.deadline.note'))->helperText(__('smart.deadline.note_hint'))->maxLength(200),
         ]);
     }

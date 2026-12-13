@@ -1359,6 +1359,79 @@ ALTER TABLE enrollments ADD COLUMN requirements_signed_off_by uuid REFERENCES us
 ALTER TABLE test_attempts DROP CONSTRAINT test_attempts_mode_check;
 ALTER TABLE test_attempts ADD CONSTRAINT test_attempts_mode_check CHECK (mode IN ('exam', 'practice', 'random', 'mistakes', 'due'));
 
+-- Sekcija 68: Talas 4 (vidi migraciju 068): veza roka sa ispitom, pristanak za obavijest skrbniku, opcioni podsjetnik za ponavljanje,
+-- obavijesti instruktoru o polaznicima u riziku, serije termina voznje, ocjene vjestina i pseudonimna rang lista.
+-- Sve nove tabele: RLS + FORCE RLS + politika po organization_id.
+ALTER TABLE student_deadlines ADD COLUMN exam_id uuid REFERENCES exams(id) ON DELETE SET NULL;
+ALTER TABLE student_deadlines ADD COLUMN guardian_notified_at timestamptz;
+CREATE INDEX student_deadlines_exam ON student_deadlines (organization_id, exam_id) WHERE exam_id IS NOT NULL;
+ALTER TABLE guardian_links ADD COLUMN notify_deadlines boolean NOT NULL DEFAULT false;
+ALTER TABLE students ADD COLUMN review_reminder_opt_in boolean NOT NULL DEFAULT false;
+ALTER TABLE organizations ADD COLUMN latitude numeric(8,5) CHECK (latitude BETWEEN -90 AND 90);
+ALTER TABLE organizations ADD COLUMN longitude numeric(8,5) CHECK (longitude BETWEEN -180 AND 180);
+
+CREATE TABLE instructor_risk_notices (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  instructor_id uuid NOT NULL REFERENCES instructors(id) ON DELETE CASCADE,
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  reason varchar(20) NOT NULL CHECK (reason IN ('inactive', 'declining')),
+  notified_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX instructor_risk_notices_lookup ON instructor_risk_notices (organization_id, instructor_id, student_id, notified_at);
+
+CREATE TABLE lesson_series (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  enrollment_id uuid NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+  instructor_id uuid NOT NULL REFERENCES instructors(id),
+  vehicle_id uuid NOT NULL REFERENCES vehicles(id),
+  first_starts_at timestamptz NOT NULL,
+  duration_minutes smallint NOT NULL CHECK (duration_minutes BETWEEN 15 AND 240),
+  weeks smallint NOT NULL CHECK (weeks BETWEEN 1 AND 26),
+  weekdays smallint[] NOT NULL,
+  created_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE lessons ADD COLUMN series_id uuid REFERENCES lesson_series(id) ON DELETE SET NULL;
+CREATE INDEX lessons_series ON lessons (organization_id, series_id) WHERE series_id IS NOT NULL;
+
+CREATE TABLE lesson_skill_ratings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  lesson_id uuid NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  skill varchar(30) NOT NULL,
+  level smallint NOT NULL CHECK (level BETWEEN 0 AND 2),
+  rated_by uuid REFERENCES users(id),
+  rated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (lesson_id, skill)
+);
+CREATE INDEX lesson_skill_ratings_student ON lesson_skill_ratings (organization_id, student_id, skill, rated_at);
+
+CREATE TABLE leaderboard_participants (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  pseudonym varchar(40) NOT NULL,
+  opted_in_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id),
+  UNIQUE (organization_id, pseudonym)
+);
+
+ALTER TABLE instructor_risk_notices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE instructor_risk_notices FORCE ROW LEVEL SECURITY;
+CREATE POLICY instructor_risk_notices_tenant_isolation ON instructor_risk_notices USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE lesson_series ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lesson_series FORCE ROW LEVEL SECURITY;
+CREATE POLICY lesson_series_tenant_isolation ON lesson_series USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE lesson_skill_ratings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lesson_skill_ratings FORCE ROW LEVEL SECURITY;
+CREATE POLICY lesson_skill_ratings_tenant_isolation ON lesson_skill_ratings USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE leaderboard_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leaderboard_participants FORCE ROW LEVEL SECURITY;
+CREATE POLICY leaderboard_participants_tenant_isolation ON leaderboard_participants USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+
 -- Sekcija 70: Modul za ucenje (vidi migraciju 070): kursevi, poglavlja, teme sa blokovima, historija verzija, napredak i obavezne teme.
 -- organization_id NULL = globalni pocetni paket platforme (citljiv svima samo u statusu 'published', pisanje samo uz autoskola.platform_operations).
 -- Objava/odobrenje traze strucni pregled (CHECK reviewed_before_publish). Sve tabele: RLS + FORCE RLS.

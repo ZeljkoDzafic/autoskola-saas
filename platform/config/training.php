@@ -37,5 +37,30 @@ return [
         'trend_drop_points' => 10,
         'occupancy_days' => 14,
         'list_limit' => 10,
+        // Obavijest instruktoru o njegovim polaznicima u riziku: isti polaznik najvise jednom u ovolikom broju dana.
+        'instructor_notice_days' => 14,
+        'instructor_emails' => (bool) env('INSTRUCTOR_RISK_ALERTS_ENABLED', false),
+        // Polaznik je "njegov" ako je sa instruktorom imao termin voznje unazad ovoliko dana ili ga ima unaprijed.
+        'instructor_link_days' => 60,
     ],
+
+    // Rang lista pod pseudonimom (opt-in). Maloljetnici ne ucestvuju dok vlasnik/pravnik ne odluci drugacije (Z4).
+    'leaderboard' => [
+        'allow_minors' => (bool) env('LEADERBOARD_ALLOW_MINORS', false),
+        // Lista se prikazuje tek kad ima bar toliko ucesnika (pseudonim je prepoznatljiv u maloj grupi).
+        'min_participants' => 10,
+        'top' => 10,
+        // Dnevni plafon tacnih odgovora koji se broje (da se ne nagradjuje samo kolicina).
+        'daily_cap' => 100,
+    ],
+
+    // Vjestine voznje koje instruktor ocjenjuje po terminu (0 nije poceo, 1 uci, 2 samostalno). Fiksna lista; kategorije bez vlastite
+    // liste koriste 'default'. Interna evidencija skole, ne sluzbeni sadrzaj ispita. Prevodi: wave4.skills.*
+    'skills' => [
+        'B' => ['parking_parallel', 'parking_perpendicular', 'reversing', 'hill_start', 'lane_change', 'intersections', 'roundabout', 'city_traffic'],
+        'default' => ['starting_stopping', 'steering', 'lane_change', 'intersections', 'roundabout', 'city_traffic', 'reversing', 'road_traffic'],
+    ],
+
+    // Znacke za savladane oblasti testa (licno, bez poredjenja): bar toliko odgovora i bar ovoliki procenat tacnih.
+    'badges' => ['min_answers' => 20, 'min_percent' => 85],
 ];

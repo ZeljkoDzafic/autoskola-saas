@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
  * @property string|null $notes
+ * @property string|null $series_id
  * @property-read Organization $organization
  * @property-read Enrollment $enrollment
  * @property-read Instructor $instructor
@@ -44,7 +45,7 @@ class Lesson extends Model
         'organization_id', 'enrollment_id', 'instructor_id', 'vehicle_id',
         'lesson_status', 'starts_at', 'ends_at', 'notes',
         'attendance_status', 'booked_via', 'cancelled_at', 'cancelled_by', 'cancel_reason',
-        'training_unit', 'km_start', 'km_end',
+        'training_unit', 'km_start', 'km_end', 'series_id',
     ];
 
     protected static function booted(): void

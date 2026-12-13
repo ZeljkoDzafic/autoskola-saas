@@ -31,7 +31,7 @@ final class PracticeTests
         $reviewSummary = $review->summary($student);
         $readinessList = $readiness->forStudent($student);
 
-        return view('student.practice-tests', compact('banks', 'attempts', 'areas', 'stats', 'reviewSummary', 'readinessList'));
+        return view('student.practice-tests', compact('banks', 'attempts', 'areas', 'stats', 'reviewSummary', 'readinessList') + ['reminderOn' => $student->review_reminder_opt_in]);
     }
 
     public function start(Request $request, PracticeTest $tests)

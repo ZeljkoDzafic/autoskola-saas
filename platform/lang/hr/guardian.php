@@ -15,12 +15,15 @@ return [
         'written_on_file' => 'Pisana privola u dosjeu',
         'in_person' => 'Osobno u školi',
         'consent' => 'Potvrđujem da imam zabilježenu privolu roditelja ili skrbnika i polaznika.',
+        'notify_deadlines' => 'Šalji roditelju obavijesti o rokovima e-poštom',
+        'notify_deadlines_hint' => 'Zahtijeva upisanu e-poštu i zabilježen pristanak; poruka ne sadrži vrstu roka.',
         'created' => 'Poveznica je izrađena, prikazuje se samo sada. Pošaljite je roditelju:',
         'revoke' => 'Opozovi pristup roditelja',
         'revoked' => 'Pristup je opozvan.',
         'rejected' => [
             'not_minor' => 'Polaznik nije maloljetan ili nema datum rođenja.',
             'invalid' => 'Podaci nisu ispravni.',
+            'email_required' => 'Za obavijesti o rokovima potrebna je ispravna e-pošta roditelja.',
         ],
     ],
 ];

@@ -57,6 +57,18 @@
             @endif
         </section>
 
+        <section class="feature-card" aria-labelledby="reminder-title">
+            <h2 id="reminder-title">{{ __('wave4.review_reminder.title') }}</h2>
+            @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
+            <p>{{ __('wave4.review_reminder.explain') }}</p>
+            <form method="post" action="{{ route('student.review-reminder') }}">
+                @csrf
+                <input type="hidden" name="enabled" value="{{ $reminderOn ? 0 : 1 }}">
+                <button class="button button-outline" type="submit">{{ $reminderOn ? __('wave4.review_reminder.disable') : __('wave4.review_reminder.enable') }}</button>
+            </form>
+            <p><a href="{{ route('student.leaderboard') }}">{{ __('wave4.leaderboard.title') }}</a> · <a href="{{ route('student.skills') }}">{{ __('wave4.skills.title') }}</a></p>
+        </section>
+
         @if ($readinessList !== [])
             <section class="feature-card" aria-labelledby="readiness-title">
                 <h2 id="readiness-title">{{ __('smart.readiness.title') }}</h2>

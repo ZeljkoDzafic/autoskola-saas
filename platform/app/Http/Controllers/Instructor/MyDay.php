@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Instructor;
 
+use App\Domain\Skills\SkillRatings;
 use App\Domain\Training\ExamReadiness;
 use App\Models\Exam;
 use App\Models\Lesson;
@@ -62,7 +63,15 @@ final class MyDay
             $readiness[$student->id] = $readinessService->overall($student);
         }
 
-        return view('instructor.day', compact('day', 'weekStart', 'lessons', 'classes', 'attendees', 'exams', 'tz', 'readiness'));
+        $skillLevels = [];
+        $ratings = app(SkillRatings::class);
+        foreach ($lessons as $lesson) {
+            if ($lesson->starts_at->setTimezone($tz)->isSameDay($day)) {
+                $skillLevels[$lesson->id] = $ratings->forLesson($lesson);
+            }
+        }
+
+        return view('instructor.day', compact('day', 'weekStart', 'lessons', 'classes', 'attendees', 'exams', 'tz', 'readiness', 'skillLevels'));
     }
 
     public function recordLesson(Request $request, string $lesson): RedirectResponse
@@ -78,6 +87,8 @@ final class MyDay
             'km_start' => ['nullable', 'integer', 'min:0', 'max:9999999'],
             'km_end' => ['nullable', 'integer', 'min:0', 'max:9999999', 'gte:km_start'],
             'notes' => ['nullable', 'string', 'max:4000'],
+            'skills' => ['nullable', 'array', 'max:20'],
+            'skills.*' => ['nullable', Rule::in(['0', '1', '2'])],
         ]);
 
         $record->forceFill([
@@ -86,6 +97,9 @@ final class MyDay
             'training_unit' => $data['training_unit'] ?? null, 'km_start' => $data['km_start'] ?? null,
             'km_end' => $data['km_end'] ?? null, 'notes' => $data['notes'] ?? null,
         ])->save();
+        /** @var array<string, mixed> $skills */
+        $skills = (array) ($data['skills'] ?? []);
+        app(SkillRatings::class)->rate($record, $skills, $request->user()?->id);
 
         return back(status: 303)->with('status', __('instructor.saved'));
     }

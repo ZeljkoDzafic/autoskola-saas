@@ -70,6 +70,8 @@ Route::middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->group(
     Route::get('/public/student/deadlines', [StudentInsightsController::class, 'deadlines'])->name('public.student.deadlines');
     Route::get('/public/student/exam-readiness', [StudentInsightsController::class, 'readiness'])->name('public.student.exam-readiness');
     Route::get('/public/student/review', [StudentInsightsController::class, 'review'])->name('public.student.review');
+    Route::get('/public/student/skills', [StudentInsightsController::class, 'skills'])->name('public.student.skills');
+    Route::get('/public/student/leaderboard', [StudentInsightsController::class, 'leaderboard'])->name('public.student.leaderboard');
 
     // Ucenje (teorija): kursevi, teme, napredak i kviz teme (ugovor: contracts/integration-openapi.yaml, tag learning).
     Route::get('/public/student/learning/courses', [LearningController::class, 'courses'])->name('public.student.learning.courses');

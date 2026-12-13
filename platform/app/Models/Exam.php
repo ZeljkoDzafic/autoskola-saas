@@ -70,6 +70,21 @@ class Exam extends Model
                 ->findOrFail($exam->enrollment_id)
                 ->student_id;
         });
+
+        // Rokovi vezani za ovaj ispit prate njegov datum; odrzan ispit (polozen, pao, nije dosao) zatvara rok.
+        static::saved(function (Exam $exam): void {
+            if (! $exam->wasChanged('scheduled_at') && ! $exam->wasChanged('exam_status')) {
+                return;
+            }
+            $held = in_array($exam->exam_status, [ExamStatus::Passed, ExamStatus::Failed, ExamStatus::NoShow], true);
+            StudentDeadline::query()->where('organization_id', $exam->organization_id)->where('exam_id', $exam->id)->get()->each(function (StudentDeadline $deadline) use ($exam, $held): void {
+                $deadline->due_on = $exam->scheduled_at->setTimezone(config()->string('app.timezone'))->startOfDay();
+                if ($held && $deadline->done_at === null) {
+                    $deadline->done_at = CarbonImmutable::now();
+                }
+                $deadline->save();
+            });
+        });
     }
 
     protected function casts(): array

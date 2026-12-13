@@ -31,6 +31,7 @@ use App\Http\Controllers\Student\Invoices;
 use App\Http\Controllers\Student\Learning;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\Privacy;
+use App\Http\Controllers\Student\Progress as StudentProgress;
 use App\Http\Controllers\Student\RequestLessons;
 use App\Http\Controllers\Student\SchoolReview as StudentSchoolReview;
 use App\Http\Controllers\Student\SelfBooking;
@@ -80,6 +81,14 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/testovi')->name('
     Route::get('/{attempt}', [PracticeTests::class, 'show'])->whereUuid('attempt')->name('show');
     Route::post('/{attempt}', [PracticeTests::class, 'submit'])->whereUuid('attempt')->name('submit');
     Route::post('/{attempt}/provjera', [PracticeTests::class, 'check'])->whereUuid('attempt')->middleware('throttle:120,1')->name('check');
+});
+
+Route::middleware(['auth', 'tenant:student'])->group(function (): void {
+    Route::post('/student/testovi/podsjetnik', [StudentProgress::class, 'reviewReminder'])->middleware('throttle:20,1')->name('student.review-reminder');
+    Route::get('/student/vjestine', [StudentProgress::class, 'skills'])->name('student.skills');
+    Route::get('/student/rang-lista', [StudentProgress::class, 'leaderboard'])->name('student.leaderboard');
+    Route::post('/student/rang-lista/ucestvuj', [StudentProgress::class, 'join'])->middleware('throttle:10,1')->name('student.leaderboard.join');
+    Route::post('/student/rang-lista/izlaz', [StudentProgress::class, 'leave'])->middleware('throttle:10,1')->name('student.leaderboard.leave');
 });
 
 // Ucenje (teorija): kursevi, teme i kratki kviz; samo objavljen sadrzaj i vlastiti napredak.

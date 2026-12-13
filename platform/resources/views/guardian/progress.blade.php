@@ -23,6 +23,18 @@
             <x-road-progress :stages="$stages" />
             <i class="road-flag" aria-hidden="true"></i>
         </section>
+        @foreach ($skills as $category => $map)
+            @if (collect($map)->contains(fn ($row) => $row['level'] !== null))
+                <section class="feature-card">
+                    <h2>{{ __('wave4.skills.title') }} · {{ $category }}</h2>
+                    <ul class="portal-lines">
+                        @foreach ($map as $row)
+                            <li><span>{{ __('wave4.skills.names.'.$row['skill']) }}</span><x-sign :tone="$row['level'] === null ? 'neutral' : ['warn', 'info', 'ok'][$row['level']]">{{ $row['level'] === null ? __('wave4.skills.unrated') : __('wave4.skills.level.'.$row['level']) }}</x-sign></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        @endforeach
         <div class="portal-grid">
             @foreach ($packages as $package)
                 <section class="feature-card gauge-card">

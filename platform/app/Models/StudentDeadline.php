@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $note
  * @property CarbonImmutable|null $done_at
  * @property string|null $school_notified_level
+ * @property string|null $exam_id
+ * @property CarbonImmutable|null $guardian_notified_at
  * @property-read Student $student
  */
 class StudentDeadline extends Model
@@ -36,28 +38,45 @@ class StudentDeadline extends Model
     public $timestamps = false;
 
     /** @var list<string> */
-    protected $fillable = ['organization_id', 'student_id', 'enrollment_id', 'kind', 'label', 'due_on', 'note', 'done_at', 'school_notified_level', 'school_notified_at'];
+    protected $fillable = ['organization_id', 'student_id', 'enrollment_id', 'kind', 'label', 'due_on', 'note', 'done_at', 'school_notified_level', 'school_notified_at', 'exam_id', 'guardian_notified_at'];
 
     protected static function booted(): void
     {
+        // Rok vezan za konkretan ispit uvijek prati datum tog ispita (datum se ne unosi dvaput).
+        self::saving(function (self $deadline): void {
+            if ($deadline->exam_id !== null && ($deadline->isDirty('exam_id') || ! $deadline->exists)) {
+                $exam = Exam::query()->where('organization_id', $deadline->organization_id)->find($deadline->exam_id);
+                if ($exam !== null) {
+                    $deadline->due_on = $exam->scheduled_at->setTimezone(config()->string('app.timezone'))->startOfDay();
+                }
+            }
+        });
+
         // Promjena datuma ili ponovno otvaranje roka vraca obavijest skoli na pocetak.
         self::updating(function (self $deadline): void {
             if ($deadline->isDirty('due_on') || ($deadline->isDirty('done_at') && $deadline->done_at === null)) {
                 $deadline->school_notified_level = null;
                 $deadline->school_notified_at = null;
+                $deadline->guardian_notified_at = null;
             }
         });
     }
 
     protected function casts(): array
     {
-        return ['due_on' => 'immutable_date', 'done_at' => 'immutable_datetime', 'school_notified_at' => 'immutable_datetime'];
+        return ['due_on' => 'immutable_date', 'done_at' => 'immutable_datetime', 'school_notified_at' => 'immutable_datetime', 'guardian_notified_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Student, $this> */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /** @return BelongsTo<Exam, $this> */
+    public function exam(): BelongsTo
+    {
+        return $this->belongsTo(Exam::class);
     }
 
     /** @return BelongsTo<Enrollment, $this> */

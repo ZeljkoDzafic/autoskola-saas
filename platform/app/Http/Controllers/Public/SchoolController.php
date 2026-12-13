@@ -26,13 +26,17 @@ final class SchoolController extends Controller
             'sort' => ['nullable', 'string', 'in:'.implode(',', SchoolDirectory::SORTS)],
             'q' => ['nullable', 'string', 'max:80'],
             'max_price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'near_lat' => ['nullable', 'numeric', 'between:-90,90'], 'near_lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
         $filters = [
             'city' => $request->string('city')->trim()->toString(), 'category' => $request->string('category')->trim()->toString(),
             'q' => $request->string('q')->trim()->toString(), 'max_price' => $request->filled('max_price') ? $request->string('max_price')->trim()->toString() : '',
         ];
+        [$nearLat, $nearLng] = $this->near($request);
         $sort = $request->string('sort', 'rating')->toString() ?: 'rating';
-        $schools = $directory->search($filters['city'], $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price']);
+        // Sortiranje po udaljenosti ima smisla samo uz koordinate posjetioca (iz preglednika, ne cuvaju se).
+        $sort = $sort === 'distance' && $nearLat === null ? 'rating' : $sort;
+        $schools = $directory->search($filters['city'], $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price'], $nearLat, $nearLng);
 
         // Preglednik dobija stranicu imenika; API klijenti (Accept: application/json) dobijaju JSON.
         if ($request->route()?->getName() === 'schools.directory' && $request->prefers(['text/html', 'application/json']) === 'text/html') {
@@ -40,7 +44,7 @@ final class SchoolController extends Controller
 
             return response()->view('public.schools', [
                 'schools' => $schools, 'cities' => $this->cities($directory, $profiles), 'categories' => $categories,
-                'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters),
+                'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters), 'near' => $nearLat === null ? null : [$nearLat, $nearLng],
             ]);
         }
 
@@ -56,6 +60,7 @@ final class SchoolController extends Controller
         $request->validate([
             'category' => ['nullable', 'string', 'max:10'], 'q' => ['nullable', 'string', 'max:80'], 'max_price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'sort' => ['nullable', 'string', 'in:'.implode(',', SchoolDirectory::SORTS)],
+            'near_lat' => ['nullable', 'numeric', 'between:-90,90'], 'near_lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
         $cities = $this->cities($directory, $profiles);
         $name = null;
@@ -72,12 +77,24 @@ final class SchoolController extends Controller
         ];
         $sort = in_array($request->string('sort')->toString(), SchoolDirectory::SORTS, true) ? $request->string('sort')->toString() : 'rating';
         $categories = $directory->search()->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all();
-        $schools = $directory->search($name, $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price']);
+        [$nearLat, $nearLng] = $this->near($request);
+        $sort = $sort === 'distance' && $nearLat === null ? 'rating' : $sort;
+        $schools = $directory->search($name, $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price'], $nearLat, $nearLng);
 
         return response()->view('public.schools', [
             'schools' => $schools, 'cities' => $cities, 'categories' => $categories,
-            'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters), 'seoCity' => $name,
+            'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters), 'seoCity' => $name, 'near' => $nearLat === null ? null : [$nearLat, $nearLng],
         ]);
+    }
+
+    /** @return array{0: float|null, 1: float|null} koordinate posjetioca (obje ili nijedna); samo za racunanje udaljenosti, ne cuvaju se */
+    private function near(Request $request): array
+    {
+        if (! $request->filled('near_lat') || ! $request->filled('near_lng')) {
+            return [null, null];
+        }
+
+        return [round((float) $request->query('near_lat'), 3), round((float) $request->query('near_lng'), 3)];
     }
 
     /**

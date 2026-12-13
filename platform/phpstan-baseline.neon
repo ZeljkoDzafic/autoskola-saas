@@ -2561,3 +2561,21 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Authorization/InstructorScope.php
+
+		-
+			message: '#^Method App\\Models\\LeaderboardParticipant\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LeaderboardParticipant\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LeaderboardParticipant\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LeaderboardParticipant.php
+
+		-
+			message: '#^Method App\\Models\\LessonSeries\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonSeries\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonSeries\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LessonSeries.php
+
+		-
+			message: '#^Method App\\Models\\LessonSkillRating\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonSkillRating\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonSkillRating\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/LessonSkillRating.php

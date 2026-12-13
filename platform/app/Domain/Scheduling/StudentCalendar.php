@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Deadlines\DeadlineService;
 use App\Enums\ExamType;
 use App\Enums\LessonStatus;
 use App\Models\Exam;
 use App\Models\Lesson;
 use App\Models\Student;
+use App\Models\StudentDeadline;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
- * ICS kalendar termina jednog polaznika (termini voznje i ispiti). Sadrzaj je namjerno minimalan:
+ * ICS kalendar termina jednog polaznika (termini voznje, ispiti i otvoreni rokovi). Sadrzaj je namjerno minimalan:
  * vrsta termina i vrijeme, bez imena instruktora, vozila ni napomena, jer se kalendar cita kroz
  * tajnu vezu u aplikacijama trece strane.
  */
@@ -78,6 +80,15 @@ final class StudentCalendar
             $events[] = self::event('exam-'.$exam->id, $title, $exam->scheduled_at, $exam->scheduled_at->addHour(), $now);
         }
 
+        // Rokovi (otvoreni, bez onih vezanih za ispit jer ispit vec ulazi kao termin): cjelodnevni dogadjaj. Osjetljivi tipovi
+        // (ljekarsko uvjerenje) se ne imenuju ni u kalendaru treće strane.
+        $deadlines = StudentDeadline::query()->where('organization_id', $student->organization_id)->where('student_id', $student->id)
+            ->whereNull('done_at')->whereNull('exam_id')->whereBetween('due_on', [$from->toDateString(), $to->toDateString()])->orderBy('due_on')->get();
+        foreach ($deadlines as $deadline) {
+            $title = DeadlineService::isSensitive($deadline->kind) ? __('smart.deadline.generic', [], $locale) : ($deadline->label ?: __('smart.deadline.kind.'.$deadline->kind, [], $locale));
+            $events[] = self::allDayEvent('deadline-'.$deadline->id, Str::ucfirst((string) $title), $deadline->due_on, $now);
+        }
+
         $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vozačka//vozacka.net//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
             'X-WR-CALNAME:'.self::escape(__('booking.calendar.name', [], $locale))];
 
@@ -101,6 +112,20 @@ final class StudentCalendar
             'DTSTAMP:'.$format($stamp),
             'DTSTART:'.$format($start),
             'DTEND:'.$format($end),
+            'SUMMARY:'.self::escape($summary),
+            'END:VEVENT',
+        ];
+    }
+
+    /** @return list<string> */
+    private static function allDayEvent(string $uid, string $summary, CarbonImmutable $day, CarbonImmutable $stamp): array
+    {
+        return [
+            'BEGIN:VEVENT',
+            'UID:'.$uid.'@vozacka.net',
+            'DTSTAMP:'.$stamp->utc()->format('Ymd\THis\Z'),
+            'DTSTART;VALUE=DATE:'.$day->format('Ymd'),
+            'DTEND;VALUE=DATE:'.$day->addDay()->format('Ymd'),
             'SUMMARY:'.self::escape($summary),
             'END:VEVENT',
         ];

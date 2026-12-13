@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $date_of_birth
  * @property string|null $medical_certificate_path
  * @property string $locale
+ * @property bool $review_reminder_opt_in
  * @property-read Organization $organization
  * @property-read User|null $user
  * @property-read HasMany<int, Enrollment> $enrollments
@@ -61,7 +62,7 @@ class Student extends Model
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'immutable_datetime'];
+        return ['date_of_birth' => 'immutable_datetime', 'review_reminder_opt_in' => 'boolean'];
     }
 
     /** @return BelongsTo<Organization, $this> */

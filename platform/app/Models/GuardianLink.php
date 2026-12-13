@@ -38,12 +38,12 @@ final class GuardianLink extends Model
     /** @var list<string> */
     protected $fillable = [
         'organization_id', 'student_id', 'guardian_name', 'guardian_email', 'relationship', 'consent_basis', 'notice_version',
-        'consent_recorded_by', 'token_hash', 'expires_at', 'revoked_at', 'last_used_at',
+        'consent_recorded_by', 'notify_deadlines', 'token_hash', 'expires_at', 'revoked_at', 'last_used_at',
     ];
 
     protected function casts(): array
     {
-        return ['expires_at' => 'immutable_datetime', 'revoked_at' => 'immutable_datetime', 'last_used_at' => 'immutable_datetime'];
+        return ['notify_deadlines' => 'boolean', 'expires_at' => 'immutable_datetime', 'revoked_at' => 'immutable_datetime', 'last_used_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Student, $this> */

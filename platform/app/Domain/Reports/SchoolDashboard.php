@@ -49,6 +49,22 @@ final class SchoolDashboard
         ];
     }
 
+    /**
+     * Polaznici u riziku (bez vjezbe 14+ dana ili sa padom rezultata) za obavijest instruktoru; isti pragovi kao dashboard.
+     *
+     * @return array{inactive: list<array{student_id: string, name: string, last_activity: string|null, days: int|null, exam_on: string|null}>, declining: list<array{student_id: string, name: string, recent: int, previous: int}>}
+     */
+    public function atRisk(string $organizationId, ?CarbonImmutable $today = null): array
+    {
+        $today ??= CarbonImmutable::today();
+        $cfg = (array) config('training.dashboard', []);
+
+        return [
+            'inactive' => $this->inactive($organizationId, $today, max(1, Cast::int($cfg['inactive_days'] ?? 14)), max(1, Cast::int($cfg['exam_horizon_days'] ?? 30)), 500),
+            'declining' => $this->declining($organizationId, max(1, Cast::int($cfg['trend_drop_points'] ?? 10)), 500),
+        ];
+    }
+
     /** @return list<array{area: string, answered: int, correct: int, percent: int, students: int}> */
     private function weakAreas(string $org, CarbonImmutable $since, int $minAnswers, int $limit): array
     {

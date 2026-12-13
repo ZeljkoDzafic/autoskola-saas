@@ -6,10 +6,12 @@ namespace App\Http\Controllers\Public;
 
 use App\Domain\Driving\DrivingLog;
 use App\Domain\Guardians\GuardianAccess;
+use App\Domain\Skills\SkillRatings;
 use App\Domain\Simulator\SimulatorInsights;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Lesson;
+use App\Models\Student;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\Response;
@@ -41,6 +43,7 @@ final class GuardianView
                 'lessons' => Lesson::query()->where('organization_id', $organizationId)->where('starts_at', '>=', now()->subDays(30))
                     ->whereHas('enrollment', fn ($q) => $q->where('organization_id', $organizationId)->where('student_id', $student->id))
                     ->orderBy('starts_at')->limit(20)->get(),
+                'skills' => $this->skillMaps($student),
                 'sim' => app(SimulatorInsights::class)->summary($student, 1),
                 'driving' => app(DrivingLog::class)->summary($student),
                 'exams' => Exam::query()->where('organization_id', $organizationId)->where('student_id', $student->id)->orderBy('scheduled_at')->limit(10)->get(),
@@ -51,5 +54,17 @@ final class GuardianView
         return response()->view('guardian.progress', $data)->withHeaders([
             'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow', 'Referrer-Policy' => 'no-referrer',
         ]);
+    }
+
+    /** @return array<string, list<array{skill: string, level: int|null}>> mapa vjestina po kategoriji (zadnja ocjena instruktora) */
+    private function skillMaps(Student $student): array
+    {
+        $skills = app(SkillRatings::class);
+        $maps = [];
+        foreach ($skills->categoriesOf($student) as $category) {
+            $maps[$category] = $skills->mapFor($student, $category);
+        }
+
+        return $maps;
     }
 }

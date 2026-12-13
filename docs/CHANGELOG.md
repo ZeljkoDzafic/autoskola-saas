@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Talas 4 (grana `feat/wave4`, nespojeno)
+- Rokovi: veza sa ispitom, ICS, obavijest skrbniku uz pristanak; obavijest instruktoru o polaznicima u riziku; opcioni dnevni podsjetnik za ponavljanje.
+- Serije termina vožnje, ocjena vještina po terminu, serija dana, značke i rang lista pod pseudonimom (opt-in), udaljenost škola u imeniku bez provajdera mape; migracija 068 (četiri nove tabele, FORCE RLS); dvije nove API rute i parametri imenika u OpenAPI ugovoru.
+- 360 px provjera proširena novim stranicama. Detalji: [tasks.md](../.specify/specs/001-competitive-parity/tasks.md) (W-01 do W-09).
+
 ## Modul za učenje (grana `feat/learning-module`, nespojeno)
 - Kursevi, poglavlja i teme teorije sa blokovima (tekst, vlastiti crteži znakova i šema, "zapamti"), verzije i tok odobravanja (neobjavljeno dok stručnjak ne odobri), panel škole i platforme, početni paket od 12 tema (nacrt sa oznakama [PROVJERA]).
 - Portal polaznika (napredak, preduslovi, kviz teme, preporuke "ponovi temu"), obavezne teme i izvještaj za školu, API za mobilnu aplikaciju (6 ruta u OpenAPI ugovoru); migracija 070 (6 novih tabela, FORCE RLS).

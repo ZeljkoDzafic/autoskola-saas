@@ -41,10 +41,19 @@ paths:
           schema: { type: number, minimum: 0, maximum: 100000 }
         - name: sort
           in: query
-          schema: { type: string, enum: [rating, pass_rate, name, city, price] }
+          description: "distance traži near_lat i near_lng (inače se koristi rating)"
+          schema: { type: string, enum: [rating, pass_rate, name, city, price, distance] }
+        - name: near_lat
+          in: query
+          description: Širina posjetioca za računanje udaljenosti (ne čuva se); koristi se samo uz near_lng
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: near_lng
+          in: query
+          description: Dužina posjetioca za računanje udaljenosti (ne čuva se); koristi se samo uz near_lat
+          schema: { type: number, minimum: -180, maximum: 180 }
       responses:
         '200':
-          description: "Objekat { data: lista škola, meta: { count, sort } }"
+          description: "Objekat { data: lista škola (uz opcione latitude, longitude i distance_km), meta: { count, sort } }"
         '422':
           description: Neispravni parametri
         '429':
@@ -115,6 +124,29 @@ paths:
           description: Nije prijavljen
         '403':
           description: Token nema ability student
+  /public/student/skills:
+    get:
+      tags: [student]
+      summary: Mapa vještina vožnje po kategoriji (posljednja ocjena instruktora 0 nije počeo, 1 uči, 2 samostalno; null nije ocijenjeno). Interna evidencija škole, ne službena
+      responses:
+        '200':
+          description: "Objekat { data: lista { category, skills: lista { skill, level } } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student
+  /public/student/leaderboard:
+    get:
+      tags: [student]
+      summary: Serija dana, značke za savladane oblasti i sedmična rang lista pod pseudonimom (lista samo ako je polaznik sam ušao i ima dovoljno učesnika)
+      responses:
+        '200':
+          description: "Objekat { data: { streak_days, badges, participating, pseudonym, weekly } }"
+        '401':
+          description: Nije prijavljen
+        '403':
+          description: Token nema ability student
+
   /simulator/v1/token/exchange:
     post:
       tags: [simulator]

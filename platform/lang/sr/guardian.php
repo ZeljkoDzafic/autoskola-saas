@@ -15,12 +15,15 @@ return [
         'written_on_file' => 'Pisani pristanak u dosijeu',
         'in_person' => 'Lično u školi',
         'consent' => 'Potvrđujem da imam zabeležen pristanak roditelja ili staratelja i polaznika.',
+        'notify_deadlines' => 'Šalji roditelju obaveštenja o rokovima e-poštom',
+        'notify_deadlines_hint' => 'Zahteva upisanu e-poštu i zabeležen pristanak; poruka ne sadrži vrstu roka.',
         'created' => 'Veza je kreirana, prikazuje se samo sada. Pošaljite je roditelju:',
         'revoke' => 'Opozovi pristup roditelja',
         'revoked' => 'Pristup je opozvan.',
         'rejected' => [
             'not_minor' => 'Polaznik nije maloletan ili nema datum rođenja.',
             'invalid' => 'Podaci nisu ispravni.',
+            'email_required' => 'Za obaveštenja o rokovima potrebna je ispravna e-pošta roditelja.',
         ],
     ],
 ];
