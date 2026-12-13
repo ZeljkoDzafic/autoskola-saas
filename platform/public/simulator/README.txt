@@ -7,3 +7,5 @@ Ugovor klijenta (shared/contracts/vozacka-api.v1.yaml):
  3. Uz svaki zahtjev salji Authorization: Bearer <token> i X-Organization-ID: <organizationId>.
  4. GET /simulator/v1/assignments -> dodijeljeni scenariji i pravila; POST /simulator/v1/sessions -> rezultat (idempotentno po sessionId).
 Ako je simulator na drugom izvoru, dodaj taj izvor u SIMULATOR_ALLOWED_ORIGINS (CORS).
+
+Objava produkcijskog builda: `php artisan simulator:publish-build <zip>` (docs/DEPLOY-SIMULATOR-BUILD.md). Build ide u public/simulator/<verzija>/ uz pokazivac `current`; servira se kroz /simulator-app (zaglavlja i cache politika).

@@ -7,8 +7,20 @@
         <section class="feature-card" aria-labelledby="sim-run">
             <h2 id="sim-run">{{ __('simulator.portal.run') }}</h2>
             @if ($launchUrl)
-                <iframe class="sim-frame" src="{{ $launchUrl }}" title="{{ __('simulator.portal.frame_title') }}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" allow="gamepad"></iframe>
+                <iframe class="sim-frame" src="{{ $launchUrl }}" title="{{ __('simulator.portal.frame_title') }}" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" allow="gamepad; fullscreen" allowfullscreen id="sim-frame"></iframe>
                 <p class="smart-note">{{ __('simulator.portal.code_note') }}</p>
+                <script>
+                    // Istekao token (401/403): simulator javlja `token_expired`; portal izdaje novi jednokratni kod i salje ga istom iframe-u (isti origin).
+                    (function () {
+                        var frame = document.getElementById('sim-frame');
+                        window.addEventListener('message', function (e) {
+                            if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'token_expired') return;
+                            fetch('{{ route('student.simulator.code') }}', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' } })
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (j) { if (j && j.code) frame.contentWindow.postMessage({ type: 'vozacka:init', code: j.code, apiUrl: j.apiUrl }, location.origin); });
+                        });
+                    })();
+                </script>
             @else
                 <p>{{ __('simulator.portal.run_hint') }}</p>
                 <form method="post" action="{{ route('student.simulator.start') }}">

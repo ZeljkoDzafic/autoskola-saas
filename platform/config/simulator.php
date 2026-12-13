@@ -6,6 +6,9 @@ return [
     // URL web simulatora u portalu polaznika: lokalni build u public/simulator ili vanjski HTTPS izvor. CSP stranice dopusta samo taj izvor.
     'web_url' => env('SIMULATOR_WEB_URL', '/simulator/index.html'),
 
+    // Gdje `simulator:publish-build` upisuje buildove (<verzija>/ i pokazivac `current`). Zadano public/simulator.
+    'builds_path' => env('SIMULATOR_BUILDS_PATH'),
+
     // Adresa API-ja simulatora koju portal predaje web klijentu (zadano: APP_URL + /simulator/v1). Klijent trazi https (ili localhost).
     'api_url' => env('SIMULATOR_API_URL'),
 

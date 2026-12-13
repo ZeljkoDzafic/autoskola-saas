@@ -24,6 +24,7 @@ use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
+use App\Http\Controllers\Public\SimulatorApp;
 use App\Http\Controllers\Student\Announcements;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
@@ -114,9 +115,13 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/zakazivanje')->na
     Route::post('/{lesson}/otkazi', [SelfBooking::class, 'cancel'])->whereUuid('lesson')->middleware('throttle:20,1')->name('cancel');
 });
 
+// Objavljeni build web simulatora (iframe iz portala, isti origin): zaglavlja i cache politika u kontroleru.
+Route::get('/simulator-app/{path?}', SimulatorApp::class)->where('path', '.*')->name('simulator.app');
+
 Route::middleware(['auth', 'tenant:student'])->prefix('student/simulator')->name('student.simulator.')->group(function (): void {
     Route::get('/', [StudentSimulator::class, 'index'])->name('index');
     Route::post('/pokreni', [StudentSimulator::class, 'start'])->middleware('throttle:10,1')->name('start');
+    Route::post('/kod', [StudentSimulator::class, 'code'])->middleware('throttle:10,1')->name('code');
     Route::post('/voznja/{session}/potvrda', [StudentSimulator::class, 'sign'])->whereUuid('session')->middleware('throttle:20,1')->name('sign');
 });
 

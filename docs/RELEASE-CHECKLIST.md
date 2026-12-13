@@ -25,6 +25,9 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Prebacivanje na vozacka.net: koraci 1-6 iz `docs/DEPLOYMENT.md` izvršeni (APP_URL, TRUSTED_HOSTS, SESSION_DOMAIN, SANCTUM_STATEFUL_DOMAINS, 301 sa starog hosta) — ti
 - [ ] `scripts/smoke.sh https://vozacka.net` bez FAIL — ti
 
+- [ ] Objavi simulator build: `php artisan simulator:publish-build vozacka-simulator-X.Y.Z.zip` (prije toga `simulator:catalog-load`; vidi `docs/DEPLOY-SIMULATOR-BUILD.md`), provjeri `/simulator-app/index.html` (200, `X-Frame-Options: SAMEORIGIN`) i jedan prolaz u portalu — ti
+- [ ] Ručni test simulatora na laptopu/volanu/Safari (FPS, osjećaj vožnje) — ti
+
 ## C. Odluke vlasnika
 - [ ] Planovi, cijene i probni period; `PLANS_SELF_SERVE_BILLING` (zadano false) — ti
 - [ ] Koji se kanali uključuju (SMS, Viber, Telegram); zadano ništa — ti

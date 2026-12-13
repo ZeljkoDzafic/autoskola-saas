@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Student;
 
 use App\Domain\Driving\DrivingLog;
+use App\Domain\Simulator\BuildPublisher;
 use App\Domain\Simulator\LaunchCodes;
 use App\Domain\Simulator\SimulatorInsights;
 use App\Models\DrivingSession;
@@ -12,6 +13,7 @@ use App\Models\SimulatorSession;
 use App\Models\Student;
 use App\Support\Tenancy\TenantContext;
 use DomainException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,17 +29,30 @@ final class Simulator
         return $this->render($request, $insights, $driving, null);
     }
 
-    public function start(Request $request, SimulatorInsights $insights, DrivingLog $driving, LaunchCodes $codes): Response
+    public function start(Request $request, SimulatorInsights $insights, DrivingLog $driving, LaunchCodes $codes, BuildPublisher $builds): Response
     {
         $student = $this->student($request);
         $code = $codes->issue('portal', ['user_id' => $request->user()?->id, 'organization_id' => $student->organization_id]);
-        $base = config()->string('simulator.web_url');
+        $base = $builds->webUrl();
 
         // Klijent dobija i adresu API-ja (ugovor v1 `/simulator/v1`); bez nje ne bi znao kome da posalje rezultat. Kod ide u fragment, ne u query.
-        $api = config('simulator.api_url');
-        $apiUrl = is_string($api) && $api !== '' ? $api : url('/simulator/v1');
+        // parent_origin: iframe ima referrerpolicy=no-referrer, pa klijent inace ne bi znao kome smije slati poruke (ready/finished/token_expired).
+        return $this->render($request, $insights, $driving, $base.'#code='.$code.'&api='.rawurlencode($this->apiUrl()).'&parent_origin='.rawurlencode($request->getSchemeAndHttpHost()), $base);
+    }
 
-        return $this->render($request, $insights, $driving, $base.'#code='.$code.'&api='.rawurlencode($apiUrl));
+    /** Novi jednokratni kod za iframe kad token istekne (klijent salje `token_expired`; portal odgovara porukom `vozacka:init`). */
+    public function code(Request $request, LaunchCodes $codes): JsonResponse
+    {
+        $student = $this->student($request);
+
+        return response()->json(['code' => $codes->issue('portal', ['user_id' => $request->user()?->id, 'organization_id' => $student->organization_id]), 'apiUrl' => $this->apiUrl()], headers: ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function apiUrl(): string
+    {
+        $api = config('simulator.api_url');
+
+        return is_string($api) && $api !== '' ? $api : url('/simulator/v1');
     }
 
     public function sign(Request $request, string $session, DrivingLog $driving): RedirectResponse
@@ -53,12 +68,12 @@ final class Simulator
         return to_route('student.simulator.index', status: 303);
     }
 
-    private function render(Request $request, SimulatorInsights $insights, DrivingLog $driving, ?string $launchUrl): Response
+    private function render(Request $request, SimulatorInsights $insights, DrivingLog $driving, ?string $launchUrl, ?string $base = null): Response
     {
         $student = $this->student($request);
         if ($launchUrl !== null) {
             // CSP stranice dopusta okvir samo za izvor web simulatora (lokalni build ili URL iz konfiguracije).
-            $request->attributes->set('csp_frame_src', self::frameSource(config()->string('simulator.web_url')));
+            $request->attributes->set('csp_frame_src', self::frameSource($base ?? config()->string('simulator.web_url')));
         }
 
         return response()->view('student.simulator', [
