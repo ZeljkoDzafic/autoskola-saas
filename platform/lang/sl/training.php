@@ -2,6 +2,7 @@
 
 return [
     'tests' => 'Poskusni testi',
+    'back_to_lesson' => 'Nazaj na temo',
     'start' => 'Začni test',
     'history' => 'Moji poskusi',
     'resume' => 'Nadaljuj test',

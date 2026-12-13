@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Learning\ContentStatus;
+use App\Support\Cast;
 use App\Support\Tenancy\BelongsToTenantOrPlatform;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,8 +29,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $reviewed_by
  * @property CarbonImmutable|null $reviewed_at
  * @property CarbonImmutable|null $published_at
- * @property-read HasMany<int, LearningChapter> $chapters
- * @property-read HasMany<int, LearningLesson> $lessons
+ * @property-read Collection<int, LearningChapter> $chapters
+ * @property-read Collection<int, LearningLesson> $lessons
  */
 final class LearningCourse extends Model
 {
@@ -74,6 +76,6 @@ final class LearningCourse extends Model
 
     public function localized(string $field, ?string $locale = null): string
     {
-        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, (string) $this->getAttribute($field));
+        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, Cast::str($this->getAttribute($field)));
     }
 }

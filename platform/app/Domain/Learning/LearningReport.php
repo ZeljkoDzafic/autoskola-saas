@@ -8,7 +8,9 @@ use App\Models\LearningAssignment;
 use App\Models\LearningCourse;
 use App\Models\LearningProgress;
 use App\Models\Student;
+use App\Support\Cast;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Izvjestaj skole: napredak kursa po polazniku (procitano, kviz polozen, zadnja aktivnost) i obavezne teme (dodijeljeno, gotovo, probijen rok).
@@ -34,7 +36,7 @@ final class LearningReport
             $counts = $this->quiz->areaCounts($organizationId, $course->category);
             $quizReady = [];
             foreach ($lessons as $lesson) {
-                $quizReady[$lesson->id] = $this->quiz->available($lesson, $organizationId, $course->category, $counts) >= max(1, (int) config('learning.quiz_min_questions', 3));
+                $quizReady[$lesson->id] = $this->quiz->available($lesson, $organizationId, $course->category, $counts) >= max(1, Cast::config('learning.quiz_min_questions', 3));
             }
             $students = Student::query()->where('organization_id', $organizationId)
                 ->whereHas('enrollments', fn ($q) => $q->where('organization_id', $organizationId)->where('status', 'active')->where('category', $course->category))
@@ -45,19 +47,33 @@ final class LearningReport
                 ->whereIn('student_id', $students->pluck('id'))->get()->groupBy('student_id');
 
             foreach ($students as $student) {
-                $byLesson = ($progress->get($student->id) ?? collect())->keyBy('lesson_id');
-                $isDone = fn (string $lessonId): bool => ($row = $byLesson->get($lessonId)) !== null
-                    && ($row->quiz_passed_at !== null || ($row->read_at !== null && ! ($quizReady[$lessonId] ?? false)));
-                $done = $lessons->filter(fn ($l): bool => $isDone($l->id))->count();
-                $mine = $assignments->get($student->id) ?? collect();
+                /** @var array<string, LearningProgress> $byLesson */
+                $byLesson = [];
+                foreach ($progress->get($student->id) ?? [] as $entry) {
+                    $byLesson[$entry->lesson_id] = $entry;
+                }
+                $isDone = static fn (string $lessonId): bool => isset($byLesson[$lessonId])
+                    && ($byLesson[$lessonId]->quiz_passed_at !== null || ($byLesson[$lessonId]->read_at !== null && ! ($quizReady[$lessonId] ?? false)));
+                $done = 0;
+                foreach ($lessons as $lesson) {
+                    $done += $isDone($lesson->id) ? 1 : 0;
+                }
+                $lastActivity = null;
+                foreach ($byLesson as $entry) {
+                    if ($lastActivity === null || $entry->last_opened_at->greaterThan($lastActivity)) {
+                        $lastActivity = $entry->last_opened_at;
+                    }
+                }
+                /** @var Collection<int, LearningAssignment> $mine */
+                $mine = $assignments->get($student->id) ?? new Collection;
                 $out[] = [
                     'student' => $student, 'course' => $course, 'total' => $lessons->count(),
-                    'read' => $byLesson->filter(fn ($r): bool => $r->read_at !== null)->count(),
-                    'quiz_passed' => $byLesson->filter(fn ($r): bool => $r->quiz_passed_at !== null)->count(),
+                    'read' => count(array_filter($byLesson, static fn (LearningProgress $r): bool => $r->read_at !== null)),
+                    'quiz_passed' => count(array_filter($byLesson, static fn (LearningProgress $r): bool => $r->quiz_passed_at !== null)),
                     'done' => $done, 'percent' => (int) round($done / $lessons->count() * 100),
-                    'last_activity' => $byLesson->max('last_opened_at'),
-                    'assigned' => $mine->count(), 'assigned_done' => $mine->filter(fn ($a): bool => $isDone($a->lesson_id))->count(),
-                    'overdue' => $mine->filter(fn ($a): bool => $a->due_on !== null && $a->due_on->isPast() && ! $a->due_on->isToday() && ! $isDone($a->lesson_id))->count(),
+                    'last_activity' => $lastActivity,
+                    'assigned' => $mine->count(), 'assigned_done' => $mine->filter(fn (LearningAssignment $a): bool => $isDone($a->lesson_id))->count(),
+                    'overdue' => $mine->filter(fn (LearningAssignment $a): bool => $a->due_on !== null && $a->due_on->isPast() && ! $a->due_on->isToday() && ! $isDone($a->lesson_id))->count(),
                 ];
             }
         }

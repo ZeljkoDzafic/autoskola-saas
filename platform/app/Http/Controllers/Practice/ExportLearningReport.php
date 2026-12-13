@@ -19,16 +19,20 @@ final class ExportLearningReport
     {
         Gate::authorize('viewAny', LearningAssignment::class);
         $data = $request->validate(['course' => ['nullable', 'uuid']]);
+        $course = is_string($data['course'] ?? null) ? $data['course'] : null;
         $orgId = (string) app(TenantContext::class)->id();
-        $rows = $report->csvRows($orgId, $data['course'] ?? null);
+        $rows = $report->csvRows($orgId, $course);
 
         DB::table('access_audit_logs')->insert([
             'actor_user_id' => $request->user()?->id, 'acting_organization_id' => $orgId, 'action' => 'learning.report_exported',
-            'resource_type' => 'report', 'context' => json_encode(['course' => $data['course'] ?? null, 'rows' => count($rows) - 1], JSON_THROW_ON_ERROR),
+            'resource_type' => 'report', 'context' => json_encode(['course' => $course, 'rows' => count($rows) - 1], JSON_THROW_ON_ERROR),
         ]);
 
         return response()->streamDownload(function () use ($rows): void {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF");
             foreach ($rows as $row) {
                 fputcsv($out, array_map(fn (mixed $cell): mixed => is_string($cell) && preg_match('/^[=+\-@\t\r]/', $cell) === 1 ? "'".$cell : $cell, $row), escape: '');

@@ -6,8 +6,10 @@ namespace Tests\Feature\Guardians;
 
 use App\Domain\Guardians\GuardianAccess;
 use App\Domain\Guardians\GuardianAccessRejected;
+use App\Domain\Simulator\ScenarioCatalog;
 use App\Models\GuardianLink;
 use App\Models\Organization;
+use App\Models\SimulatorSession;
 use App\Models\Student;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +74,26 @@ final class GuardianAccessTest extends DatabaseTestCase
         $this->assertSame('noindex, nofollow', $response->headers->get('X-Robots-Tag'));
         $this->assertDatabaseHas('access_audit_logs', ['action' => 'guardian.viewed']);
         $this->post(route('guardian.view', ['token' => $token]))->assertStatus(405);
+    }
+
+    public function test_guardian_view_shows_simulator_and_real_driving_summary_but_no_other_student_data(): void
+    {
+        $student = $this->minor();
+        [$other] = $this->student();
+        $scenario = app(ScenarioCatalog::class)->find('001-stop-semafor');
+        foreach ([[$student, true, 300], [$student, false, 600], [$other, true, 3000]] as [$who, $passed, $seconds]) {
+            SimulatorSession::create([
+                'organization_id' => $this->org->id, 'student_id' => $who->id, 'scenario_id' => $scenario->id, 'client_session_id' => 'g-'.bin2hex(random_bytes(6)), 'source' => 'web',
+                'scenario_key' => $scenario->key, 'scenario_version' => $scenario->version, 'ruleset_key' => $scenario->ruleset_key, 'ruleset_version' => $scenario->ruleset_version,
+                'started_at' => now()->subMinutes(30), 'duration_s' => $seconds, 'points' => $passed ? 0 : 5, 'passed' => $passed, 'content_hash' => hash('sha256', (string) $seconds),
+            ]);
+        }
+        $token = $this->issue($student);
+
+        $this->get(route('guardian.view', ['token' => $token]))->assertOk()
+            ->assertSee(__('simulator.portal.title'))
+            ->assertSee(__('simulator.summary', ['sessions' => 2, 'passed' => 1, 'minutes' => 15]))
+            ->assertSee(__('simulator.driving.summary', ['sessions' => 0, 'minutes' => 0, 'unsigned' => 0]));
     }
 
     public function test_unknown_expired_revoked_and_adult_tokens_all_return_the_same_404(): void

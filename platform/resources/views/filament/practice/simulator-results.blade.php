@@ -31,7 +31,7 @@
                 @endforelse
             </ul>
             @foreach ($recommendations as $reco)
-                <p><x-sign tone="warn">{{ __('simulator.reco.'.$reco['topic']) }}</x-sign> {{ __('simulator.reco_count', ['n' => $reco['count']]) }}</p>
+                <p><x-sign tone="warn">{{ __('simulator.reco.'.$reco['topic']) }}</x-sign> {{ __('simulator.reco_count', ['n' => $reco['count']]) }}@if ($reco['lesson']) · {{ __('simulator.reco_lesson', ['title' => $reco['lesson']['title']]) }}@endif</p>
             @endforeach
         </x-filament::section>
 

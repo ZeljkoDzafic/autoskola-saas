@@ -54,6 +54,9 @@ return [
         'clone' => 'Kopiraj u moju školu',
         'clone_hint' => 'Pravi se kopija kao nacrt. Škola preuzima odgovornost za tekst: prilagodi ga svom entitetu/kantonu i sama ga stručno odobri prije objave.',
         'cloned' => 'Kopija je napravljena kao nacrt.',
+        'copy_category' => 'Kopiraj na drugu kategoriju',
+        'copy_category_hint' => 'Pravi se nacrt za izabranu kategoriju. Tekst je napisan za izvornu kategoriju i svaka tema dobija oznaku [PROVJERA]: pregledaj i prilagodi sadržaj prije objave.',
+        'category_marker' => '[PROVJERA] Tema je kopirana iz kategorije :from u kategoriju :to. Pregledaj i prilagodi tekst i crteže za kategoriju :to, pa ukloni ovu napomenu.',
     ],
     'lesson' => [
         'nav' => 'Teme učenja',

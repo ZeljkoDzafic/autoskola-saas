@@ -14,6 +14,7 @@ use App\Models\TheoryClassAttendee;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Authorization\InstructorScopeCache;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Tests\Concerns\BuildsSchool;
 use Tests\DatabaseTestCase;
@@ -40,9 +41,22 @@ final class InstructorViewTest extends DatabaseTestCase
 
     private string $otherName;
 
+    private const string SCHOOL_TIMEZONE = 'Europe/Sarajevo';
+
     protected function setUp(): void
     {
+        // Zona skole se postavlja prije podizanja aplikacije (kao u produkciji, APP_TIMEZONE=Europe/Sarajevo), pa test ne zavisi od okruzenja.
+        foreach (['putenv' => null, '_ENV' => 'APP_TIMEZONE', '_SERVER' => 'APP_TIMEZONE'] as $kind => $key) {
+            if ($kind === 'putenv') {
+                putenv('APP_TIMEZONE='.self::SCHOOL_TIMEZONE);
+            } else {
+                $GLOBALS[$kind][$key] = self::SCHOOL_TIMEZONE;
+            }
+        }
         parent::setUp();
+        $this->assertSame(self::SCHOOL_TIMEZONE, config('app.timezone'));
+        // Fiksno podne po vremenu skole: test ne smije zavisiti od doba dana ni od razlike UTC / Europe/Sarajevo oko ponoci.
+        Carbon::setTestNow(Carbon::now('Europe/Sarajevo')->setTime(12, 0));
         $this->school();
         $this->mine = $this->instructor('Moj Instruktor', true);
         $this->other = $this->instructor('Drugi Instruktor', true);
@@ -96,6 +110,31 @@ final class InstructorViewTest extends DatabaseTestCase
         $this->assertFalse(Gate::allows('update', $this->myLesson), 'schedule is changed by staff, not by instructors');
         $this->assertFalse(Gate::allows('create', Lesson::class));
         $this->assertFalse(Gate::allows('delete', $this->myLesson));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+        putenv('APP_TIMEZONE=UTC');
+        $_ENV['APP_TIMEZONE'] = $_SERVER['APP_TIMEZONE'] = 'UTC';
+    }
+
+    public function test_my_day_page_computes_today_in_the_school_timezone_not_utc(): void
+    {
+        // 00:30 po vremenu skole je jos prethodni dan po UTC: "danas" je dan skole, pa se termin u 00:45 lokalno prikazuje bez ?date.
+        $today = Carbon::now('Europe/Sarajevo')->startOfDay();
+        Carbon::setTestNow($today->copy()->setTime(0, 30));
+        $this->assertNotSame($today->toDateString(), Carbon::now('UTC')->toDateString(), 'pretpostavka testa: UTC datum je drugaciji');
+        $vehicle = $this->vehicle('B', 'B33-B-333');
+        [, $enrollment] = $this->student();
+        Lesson::create(['organization_id' => $this->org->id, 'lesson_status' => 'scheduled', 'enrollment_id' => $enrollment->id, 'instructor_id' => $this->mine->id,
+            'vehicle_id' => $vehicle->id, 'starts_at' => $today->copy()->setTime(0, 45), 'ends_at' => $today->copy()->setTime(1, 45)]);
+        $this->actingAs($this->user)->withSession(['active_organization_id' => $this->org->id]);
+
+        $page = $this->get('/instruktor')->assertOk();
+        $page->assertSee($enrollment->student->full_name)->assertSee($today->format('d.m.Y.'));
+        $this->assertStringContainsString('00:45', $page->getContent());
     }
 
     public function test_my_day_page_lists_only_my_lessons(): void

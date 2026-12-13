@@ -23,7 +23,7 @@
                 <h2 id="sim-reco">{{ __('simulator.portal.recommendations') }}</h2>
                 <ul class="sim-list">
                     @foreach ($recommendations as $reco)
-                        <li><x-sign tone="warn">{{ __('simulator.reco.'.$reco['topic']) }}</x-sign><span>{{ __('simulator.reco_count', ['n' => $reco['count']]) }}@if ($reco['scenario']) · {{ $reco['scenario']['title'] }}@endif</span></li>
+                        <li><x-sign tone="warn">{{ __('simulator.reco.'.$reco['topic']) }}</x-sign><span>{{ __('simulator.reco_count', ['n' => $reco['count']]) }}@if ($reco['scenario']) · {{ $reco['scenario']['title'] }}@endif @if ($reco['lesson']) · <a href="{{ route('student.learning.lesson', ['lesson' => $reco['lesson']['id']]) }}">{{ __('simulator.reco_lesson', ['title' => $reco['lesson']['title']]) }}</a>@endif</span></li>
                     @endforeach
                 </ul>
             </section>

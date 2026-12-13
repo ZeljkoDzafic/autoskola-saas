@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Simulator;
 
+use App\Domain\Learning\LearningCatalog;
+use App\Domain\Learning\LearningScope;
 use App\Models\SimulatorAssignment;
 use App\Models\SimulatorScenario;
 use App\Models\Student;
@@ -16,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class SimulatorInsights
 {
+    public function __construct(private readonly LearningCatalog $catalog) {}
+
     /**
      * @return array{
      *   sessions: int, passed: int, minutes: int, pass_rate: int|null, last_at: string|null,
@@ -52,9 +56,9 @@ final class SimulatorInsights
 
     /**
      * Preporuke po temi iz zadnjih sesija: tema se preporucuje kad ima bar `min_count` prekrsaja u zadnjih `window` sesija.
-     * Uz temu ide prvi aktivan scenarij iste kategorije (ako postoji); veza sa lekcijama modula za ucenje dolazi kasnije kroz `lesson` (zasad null).
+     * Uz temu ide prvi aktivan scenarij iste kategorije (ako postoji); `lesson` je tema modula za ucenje (po slugu iz pravila skupa pravila ili iz `simulator.violation_lessons`) kad postoji i objavljena je za polaznika, inace null.
      *
-     * @return list<array{topic: string, count: int, scenario: array{id: string, title: string}|null, lesson: null}>
+     * @return list<array{topic: string, count: int, scenario: array{id: string, title: string}|null, lesson: array{id: string, slug: string, title: string}|null}>
      */
     public function recommendations(Student $student): array
     {
@@ -70,19 +74,78 @@ final class SimulatorInsights
         $byType = DB::table('simulator_violations')->where('organization_id', $org)->whereIn('session_id', $ids)->groupBy('type')->selectRaw('type, count(*) as c')->pluck('c', 'type');
 
         $out = [];
+        $lessons = $this->visibleLessons($student);
         foreach ((array) config('simulator.violation_topics', []) as $topic => $types) {
             $count = 0;
+            $perType = [];
             foreach ((array) $types as $type) {
-                $count += Cast::int($byType[$type] ?? 0);
+                $n = Cast::int($byType[$type] ?? 0);
+                $count += $n;
+                $perType[Cast::str($type)] = $n;
             }
             if ($count >= $minCount) {
+                arsort($perType);
                 $scenario = SimulatorScenario::query()->where('organization_id', $org)->where('is_active', true)->where('category', (string) $topic)->orderBy('difficulty')->first();
-                $out[] = ['topic' => (string) $topic, 'count' => $count, 'scenario' => $scenario === null ? null : ['id' => $scenario->key, 'title' => $scenario->title], 'lesson' => null];
+                $out[] = ['topic' => (string) $topic, 'count' => $count, 'scenario' => $scenario === null ? null : ['id' => $scenario->key, 'title' => $scenario->title], 'lesson' => $this->lessonFor(array_keys($perType), $lessons, $org)];
             }
         }
         usort($out, static fn (array $a, array $b): int => $b['count'] <=> $a['count']);
 
         return $out;
+    }
+
+    /**
+     * Objavljene teme vidljive polaznikovim kategorijama po slugu (prvo tema skole, pa globalni paket).
+     *
+     * @return array<string, array{id: string, slug: string, title: string}>
+     */
+    private function visibleLessons(Student $student): array
+    {
+        $courseIds = $this->catalog->courses($student)->pluck('id');
+        if ($courseIds->isEmpty()) {
+            return [];
+        }
+        $out = [];
+        foreach (LearningScope::publishedLessons()->whereIn('course_id', $courseIds)->reorder()->orderByRaw('organization_id IS NULL')->get() as $lesson) {
+            $out[$lesson->slug] ??= ['id' => $lesson->id, 'slug' => $lesson->slug, 'title' => $lesson->title];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Prvi tip prekrsaja (od najcescieg) kojem je poznata tema: slug iz pravila aktivnog scenarija skole ima prednost pred `simulator.violation_lessons`.
+     *
+     * @param  list<string>  $types
+     * @param  array<string, array{id: string, slug: string, title: string}>  $lessons
+     * @return array{id: string, slug: string, title: string}|null
+     */
+    private function lessonFor(array $types, array $lessons, string $organizationId): ?array
+    {
+        if ($lessons === []) {
+            return null;
+        }
+        $rules = SimulatorScenario::query()->where('organization_id', $organizationId)->where('is_active', true)->orderBy('difficulty')->pluck('violation_rules');
+        $map = (array) config('simulator.violation_lessons', []);
+        foreach ($types as $type) {
+            $slugs = [];
+            foreach ($rules as $set) {
+                $rule = is_array($set) ? ($set[$type] ?? null) : null;
+                if (is_array($rule) && is_string($rule['lesson'] ?? null)) {
+                    $slugs[] = $rule['lesson'];
+                }
+            }
+            if (isset($map[$type]) && is_string($map[$type])) {
+                $slugs[] = $map[$type];
+            }
+            foreach ($slugs as $slug) {
+                if (isset($lessons[$slug])) {
+                    return $lessons[$slug];
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

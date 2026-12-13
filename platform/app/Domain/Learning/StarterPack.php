@@ -14,13 +14,16 @@ use Illuminate\Support\Facades\DB;
  * Ucitavanje pocetnog paketa platforme (organization_id NULL) iz database/seeders/data/learning/*.php. Sve teme ulaze kao nacrt u statusu
  * "ceka strucni pregled"; paket se NIKAD ne objavljuje automatski. Ponovno pokretanje je idempotentno: nove teme se dodaju, teme u nacrtu/na
  * cekanju se osvjezavaju (nova verzija), a vec odobrene ili objavljene se ne diraju. Pise kao platforma (autoskola.platform_operations) unutar transakcije.
+ *
+ * @phpstan-type Stats array{courses: int, chapters: int, lessons_created: int, lessons_updated: int, lessons_kept: int}
  */
 final class StarterPack
 {
-    /** @return array{courses: int, chapters: int, lessons_created: int, lessons_updated: int, lessons_kept: int} */
+    /** @return Stats */
     public function install(?string $file = null): array
     {
         $files = $file !== null ? [$file] : (glob(config()->string('learning.starter_pack_path').'/*.php') ?: []);
+        /** @var Stats $stats */
         $stats = ['courses' => 0, 'chapters' => 0, 'lessons_created' => 0, 'lessons_updated' => 0, 'lessons_kept' => 0];
 
         foreach ($files as $path) {
@@ -37,7 +40,7 @@ final class StarterPack
 
     /**
      * @param  array{course: array<string, mixed>, chapters: list<array<string, mixed>>, lessons: list<array<string, mixed>>}  $pack
-     * @param  array<string, int>  $stats
+     * @param  Stats  $stats
      */
     private function installPack(array $pack, array &$stats): void
     {

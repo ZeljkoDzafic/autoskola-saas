@@ -17,6 +17,7 @@ use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\LearningProgress;
 use App\Models\Student;
+use App\Support\Cast;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -68,7 +69,7 @@ final class LearningController extends Controller
             'version' => $model->version, 'estimated_minutes' => $model->estimated_minutes,
             'blocks' => LessonBlocks::forApi($model->localizedBlocks()),
             'question_areas' => $model->question_areas ?? [],
-            'quiz' => ['available' => $available >= (int) config('learning.quiz_min_questions', 3), 'pass_percent' => ProgressTracker::quizPassPercent()],
+            'quiz' => ['available' => $available >= Cast::config('learning.quiz_min_questions', 3), 'pass_percent' => ProgressTracker::quizPassPercent()],
             'simulator_scenario' => config('learning.simulator_links') ? $model->simulator_scenario : null,
             'progress' => $this->progressRow($progress),
         ], 'meta' => ['disclaimer' => __('learning.disclaimer')]]);
@@ -108,16 +109,24 @@ final class LearningController extends Controller
         abort_unless($this->catalog->accessible($student, $model), 403);
         $attempt = $quiz->start($student, $model);
 
-        return response()->json(['data' => [
-            'attempt_id' => $attempt->id,
-            'questions' => collect($attempt->question_snapshot)->map(fn (array $question): array => [
-                'id' => $question['id'], 'area' => $question['area'], 'question_text' => $question['text'],
-                'options' => collect($question['options'])->map(fn (array $option): array => ['id' => $option['id'], 'option_text' => $option['text'], 'sort_order' => $option['sort_order']])->values(),
-            ])->values(),
-        ]], 201);
+        $questions = [];
+        foreach ((array) $attempt->question_snapshot as $question) {
+            $question = (array) $question;
+            $options = [];
+            foreach ((array) ($question['options'] ?? []) as $option) {
+                $option = (array) $option;
+                $options[] = ['id' => $option['id'] ?? null, 'option_text' => $option['text'] ?? null, 'sort_order' => $option['sort_order'] ?? null];
+            }
+            $questions[] = ['id' => $question['id'] ?? null, 'area' => $question['area'] ?? null, 'question_text' => $question['text'] ?? null, 'options' => $options];
+        }
+
+        return response()->json(['data' => ['attempt_id' => $attempt->id, 'questions' => $questions]], 201);
     }
 
-    /** @param  array{course: LearningCourse, total: int, done: int, percent: int, next: LearningLesson|null}  $item */
+    /**
+     * @param  array{course: LearningCourse, total: int, done: int, percent: int, next: LearningLesson|null}  $item
+     * @return array<string, mixed>
+     */
     private function courseSummary(array $item): array
     {
         $course = $item['course'];
@@ -129,7 +138,10 @@ final class LearningController extends Controller
         ];
     }
 
-    /** @param  array<string, mixed>  $row */
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
     private function lessonRow(array $row): array
     {
         /** @var LearningLesson $lesson */

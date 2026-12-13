@@ -6,6 +6,7 @@ namespace App\Domain\Learning;
 
 use App\Models\LearningLesson;
 use App\Models\LearningLessonRevision;
+use App\Support\Cast;
 
 /**
  * Verzije teme: svaka izmjena sadrzaja (naslov, sazetak, blokovi, oblasti) podize verziju, upisuje snimak i vraca temu na nacrt,
@@ -20,7 +21,7 @@ final class LessonRevisions
             if (! $lesson->isDirty(LearningLesson::CONTENT_FIELDS) || $lesson->isDirty('version')) {
                 return;
             }
-            $lesson->version = $lesson->getOriginal('version') + 1;
+            $lesson->version = Cast::int($lesson->getOriginal('version')) + 1;
             if ($lesson->isClean('status') && in_array($lesson->status, ['reviewed', 'published'], true)) {
                 $lesson->status = ContentStatus::Draft->value;
                 $lesson->reviewed_by = null;

@@ -43,9 +43,9 @@ trait BelongsToTenant
         return $this->belongsTo(Organization::class);
     }
 
-    /** @return Builder<static> */
+    /** @return Builder<self> */
     public static function withoutTenantScope(): Builder
     {
-        return static::query()->withoutGlobalScope('tenant');
+        return self::query()->withoutGlobalScope('tenant');
     }
 }
