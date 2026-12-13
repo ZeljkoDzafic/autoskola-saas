@@ -10,12 +10,18 @@ use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\LearningProgress;
 use App\Models\Student;
+use App\Support\Cast;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Pogled polaznika na kurseve: samo objavljen sadrzaj, kategorije iz njegovih aktivnih upisa, stanje svake teme
  * (nova, otvorena, procitana, kviz polozen, zakljucana preduslovom, obavezna) i napredak kursa. Poziva se u tenant kontekstu.
+ *
+ * @phpstan-type LessonRow array{lesson: LearningLesson, state: string, read: bool, done: bool, quiz_available: bool, quiz_best: int|null, assignment: LearningAssignment|null, locked: bool, blocked_by: list<LearningLesson>, outdated: bool, last_opened_at: CarbonImmutable|null}
+ * @phpstan-type ChapterRows array{chapter: LearningChapter|null, lessons: list<LessonRow>}
+ * @phpstan-type CourseDetail array{course: LearningCourse, total: int, done: int, read: int, percent: int, next: LearningLesson|null, chapters: list<ChapterRows>}
  */
 final class LearningCatalog
 {
@@ -34,7 +40,7 @@ final class LearningCatalog
     {
         /** @var list<string> $categories */
         $categories = DB::table('enrollments')->where('organization_id', $student->organization_id)->where('student_id', $student->id)
-            ->where('status', 'active')->distinct()->pluck('category')->map(fn (mixed $c): string => (string) $c)->all();
+            ->where('status', 'active')->distinct()->pluck('category')->map(fn (mixed $c): string => Cast::str($c))->all();
 
         return $categories;
     }
@@ -70,7 +76,7 @@ final class LearningCatalog
     /**
      * Kurs po poglavljima sa stanjem svake teme.
      *
-     * @return array{course: LearningCourse, total: int, done: int, read: int, percent: int, next: LearningLesson|null, chapters: list<array{chapter: LearningChapter|null, lessons: list<array<string, mixed>>}>}
+     * @return CourseDetail
      */
     public function course(Student $student, LearningCourse $course): array
     {
@@ -81,10 +87,11 @@ final class LearningCatalog
             ->whereIn('lesson_id', $lessons->pluck('id'))->get()->keyBy('lesson_id');
         $counts = $this->quiz->areaCounts($student->organization_id, $course->category);
 
+        /** @var array<string, LessonRow> $rows */
         $rows = [];
         foreach ($lessons as $lesson) {
             $p = $progress->get($lesson->id);
-            $quizAvailable = $this->quiz->available($lesson, $student->organization_id, $course->category, $counts) >= max(1, (int) config('learning.quiz_min_questions', 3));
+            $quizAvailable = $this->quiz->available($lesson, $student->organization_id, $course->category, $counts) >= max(1, Cast::config('learning.quiz_min_questions', 3));
             $state = $p === null ? self::NEW : ($p->quiz_passed_at !== null ? self::QUIZ_PASSED : ($p->read_at !== null ? self::READ : self::OPENED));
             $done = $state === self::QUIZ_PASSED || ($state === self::READ && ! $quizAvailable);
             $rows[$lesson->id] = [
@@ -105,6 +112,7 @@ final class LearningCatalog
             $rows[$id]['locked'] = $blocked !== [] && $row['assignment'] === null;
         }
 
+        /** @var array<string, ChapterRows> $chapters */
         $chapters = [];
         foreach ($course->chapters as $chapter) {
             $chapters[$chapter->id] = ['chapter' => $chapter, 'lessons' => []];
@@ -114,6 +122,7 @@ final class LearningCatalog
             $key = $row['lesson']->chapter_id !== null && isset($chapters[$row['lesson']->chapter_id]) ? $row['lesson']->chapter_id : 'none';
             $chapters[$key]['lessons'][] = $row;
         }
+        /** @var list<ChapterRows> $chapters */
         $chapters = array_values(array_filter($chapters, fn (array $c): bool => $c['lessons'] !== []));
 
         $total = count($rows);

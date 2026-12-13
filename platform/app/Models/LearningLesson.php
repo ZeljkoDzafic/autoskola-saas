@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Learning\ContentStatus;
 use App\Domain\Learning\LessonBlocks;
+use App\Support\Cast;
 use App\Support\Tenancy\BelongsToTenantOrPlatform;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string>|null $prerequisite_ids
  * @property string|null $simulator_scenario
  * @property string|null $review_note
- * @property array<string, array<string, string>>|null $translations
+ * @property array<string, array<string, mixed>>|null $translations
  * @property int $sort_order
  * @property string $status
  * @property int $version
@@ -94,7 +95,7 @@ final class LearningLesson extends Model
 
     public function localized(string $field, ?string $locale = null): string
     {
-        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, (string) $this->getAttribute($field));
+        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, Cast::str($this->getAttribute($field)));
     }
 
     /**

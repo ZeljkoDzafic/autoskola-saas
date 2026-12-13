@@ -691,12 +691,6 @@ parameters:
 			path: app/Filament/Platform/Pages/PlatformOperations.php
 
 		-
-			message: '#^Method App\\Filament\\Platform\\Pages\\PlatformOperations\:\:getViewData\(\) should return array\<string, mixed\> but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Filament/Platform/Pages/PlatformOperations.php
-
-		-
 			message: '#^Parameter \#1 \$organizationId of method App\\Support\\Tenancy\\SetsPostgresTenantVariable\:\:set\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1126,12 +1120,6 @@ parameters:
 			message: '#^Method App\\Http\\Controllers\\Platform\\ManageOperations\:\:withdraw\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: app/Http/Controllers/Platform/ManageOperations.php
-
-		-
-			message: '#^Parameter \#1 \$key of method App\\Http\\Controllers\\Platform\\ManageOperations\:\:showKey\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: app/Http/Controllers/Platform/ManageOperations.php
 
 		-
@@ -2173,12 +2161,6 @@ parameters:
 			path: app/Models/AccessAuditLog.php
 
 		-
-			message: '#^Method App\\Models\\BookingSetting\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BookingSetting\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\BookingSetting\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/BookingSetting.php
-
-		-
 			message: '#^Class App\\Models\\Enrollment uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -2209,12 +2191,6 @@ parameters:
 			path: app/Models/Enrollment.php
 
 		-
-			message: '#^Method App\\Models\\EnrollmentRegisterEntry\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\EnrollmentRegisterEntry\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\EnrollmentRegisterEntry\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/EnrollmentRegisterEntry.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -2233,12 +2209,6 @@ parameters:
 			path: app/Models/Exam.php
 
 		-
-			message: '#^Method App\\Models\\GuardianLink\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GuardianLink\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\GuardianLink\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/GuardianLink.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Instructor\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -2251,12 +2221,6 @@ parameters:
 			path: app/Models/Instructor.php
 
 		-
-			message: '#^Method App\\Models\\InstructorAvailability\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\InstructorAvailability\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\InstructorAvailability\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/InstructorAvailability.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Payment\> in PHPDoc tag @property\-read for property App\\Models\\Invoice\:\:\$payments is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -2267,18 +2231,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/LessonRequest.php
-
-		-
-			message: '#^Method App\\Models\\LessonRequest\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonRequest\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonRequest\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/LessonRequest.php
-
-		-
-			message: '#^Method App\\Models\\LessonWaitlistEntry\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonWaitlistEntry\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonWaitlistEntry\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/LessonWaitlistEntry.php
 
 		-
 			message: '#^Class App\\Models\\Location has PHPDoc tag @property for property \$address with no value type specified in iterable type array\.$#'
@@ -2299,12 +2251,6 @@ parameters:
 			path: app/Models/Location.php
 
 		-
-			message: '#^Method App\\Models\\MarketingConsent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\MarketingConsent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\MarketingConsent\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/MarketingConsent.php
-
-		-
 			message: '#^Class App\\Models\\Organization uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
 			count: 1
@@ -2317,34 +2263,10 @@ parameters:
 			path: app/Models/OrganizationMembership.php
 
 		-
-			message: '#^Method App\\Models\\PaymentIntent\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\PaymentIntent\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\PaymentIntent\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/PaymentIntent.php
-
-		-
-			message: '#^Method App\\Models\\PaymentRefund\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\PaymentRefund\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\PaymentRefund\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/PaymentRefund.php
-
-		-
-			message: '#^Method App\\Models\\Question\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Question\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Question\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Question.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\QuestionOption\> in PHPDoc tag @property\-read for property App\\Models\\Question\:\:\$options is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
 			path: app/Models/Question.php
-
-		-
-			message: '#^Method App\\Models\\QuestionBank\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\QuestionBank\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\QuestionBank\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/QuestionBank.php
 
 		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Question\> in PHPDoc tag @property\-read for property App\\Models\\QuestionBank\:\:\$questions is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
@@ -2353,34 +2275,10 @@ parameters:
 			path: app/Models/QuestionBank.php
 
 		-
-			message: '#^Method App\\Models\\QuestionOption\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\QuestionOption\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\QuestionOption\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/QuestionOption.php
-
-		-
-			message: '#^Method App\\Models\\RegisterSetting\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\RegisterSetting\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\RegisterSetting\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/RegisterSetting.php
-
-		-
-			message: '#^Method App\\Models\\Simulator\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Simulator\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Simulator\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Simulator.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\SimulatorBooking\> in PHPDoc tag @property\-read for property App\\Models\\Simulator\:\:\$bookings is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
 			path: app/Models/Simulator.php
-
-		-
-			message: '#^Method App\\Models\\SimulatorBooking\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\SimulatorBooking\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\SimulatorBooking\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/SimulatorBooking.php
 
 		-
 			message: '#^Class App\\Models\\Student uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
@@ -2431,46 +2329,16 @@ parameters:
 			path: app/Models/Student.php
 
 		-
-			message: '#^Method App\\Models\\StudentProgress\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\StudentProgress\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\StudentProgress\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/StudentProgress.php
-
-		-
-			message: '#^Method App\\Models\\TestAnswer\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TestAnswer\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TestAnswer\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TestAnswer.php
-
-		-
-			message: '#^Method App\\Models\\TestAttempt\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TestAttempt\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TestAttempt\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TestAttempt.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TestAnswer\> in PHPDoc tag @property\-read for property App\\Models\\TestAttempt\:\:\$answers is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
 			path: app/Models/TestAttempt.php
 
 		-
-			message: '#^Method App\\Models\\TheoryClass\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TheoryClass\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TheoryClass\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TheoryClass.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\TheoryClassAttendee\> in PHPDoc tag @property\-read for property App\\Models\\TheoryClass\:\:\$attendees is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
 			path: app/Models/TheoryClass.php
-
-		-
-			message: '#^Method App\\Models\\TheoryClassAttendee\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TheoryClassAttendee\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TheoryClassAttendee\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TheoryClassAttendee.php
 
 		-
 			message: '#^Method App\\Models\\TrainingAssignment\:\:submissions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
@@ -2485,18 +2353,6 @@ parameters:
 			path: app/Models/TrainingAssignment.php
 
 		-
-			message: '#^Method App\\Models\\TrainingAssignment\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TrainingAssignment\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TrainingAssignment\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TrainingAssignment.php
-
-		-
-			message: '#^Method App\\Models\\TrainingSubmission\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\TrainingSubmission\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\TrainingSubmission\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/TrainingSubmission.php
-
-		-
 			message: '#^Type int in generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<int, App\\Models\\Exam\> in PHPDoc tag @property\-read for property App\\Models\\Vehicle\:\:\$exams is not subtype of template type TRelatedModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\.$#'
 			identifier: generics.notSubtype
 			count: 1
@@ -2509,12 +2365,6 @@ parameters:
 			path: app/Models/Vehicle.php
 
 		-
-			message: '#^Method App\\Models\\VehicleFuelRecord\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\VehicleFuelRecord\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\VehicleFuelRecord\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/VehicleFuelRecord.php
-
-		-
 			message: '#^Cannot call method gte\(\) on mixed\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -2523,12 +2373,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
-			count: 1
-			path: app/Models/VehicleServiceRecord.php
-
-		-
-			message: '#^Method App\\Models\\VehicleServiceRecord\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\VehicleServiceRecord\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\VehicleServiceRecord\)\>\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Models/VehicleServiceRecord.php
 
@@ -2561,21 +2405,3 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Support/Authorization/InstructorScope.php
-
-		-
-			message: '#^Method App\\Models\\LeaderboardParticipant\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LeaderboardParticipant\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LeaderboardParticipant\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/LeaderboardParticipant.php
-
-		-
-			message: '#^Method App\\Models\\LessonSeries\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonSeries\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonSeries\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/LessonSeries.php
-
-		-
-			message: '#^Method App\\Models\\LessonSkillRating\:\:withoutTenantScope\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\LessonSkillRating\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\LessonSkillRating\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/LessonSkillRating.php

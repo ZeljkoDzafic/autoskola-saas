@@ -15,6 +15,7 @@ use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Filament\Practice\Support\PracticeResource;
 use App\Models\LearningCourse;
 use App\Models\User;
+use App\Support\Cast;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -35,6 +36,7 @@ use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use UnitEnum;
 
@@ -70,7 +72,10 @@ final class LearningCourseResource extends PracticeResource
     /** Skolski kursevi i objavljeni globalni paket (RLS i scope modela); platformski se samo citaju. */
     public static function getEloquentQuery(): Builder
     {
-        return LearningCourse::query();
+        /** @var Builder<Model> $query */
+        $query = LearningCourse::query();
+
+        return $query;
     }
 
     /** @return array<string, string> */
@@ -88,7 +93,7 @@ final class LearningCourseResource extends PracticeResource
             TextInput::make('sort_order')->label(__('learning.fields.sort_order'))->numeric()->default(0),
             Section::make(__('learning.fields.chapters'))->columnSpanFull()->schema([
                 Repeater::make('chapters')->relationship('chapters')->label(__('learning.fields.chapters'))->orderColumn('sort_order')->addActionLabel(__('learning.fields.add_chapter'))
-                    ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => $data + ['organization_id' => app(TenantContext::class)->id(), 'slug' => Str::limit(Str::slug((string) ($data['title'] ?? 'poglavlje')), 70, '').'-'.Str::lower(Str::random(4))])
+                    ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => $data + ['organization_id' => app(TenantContext::class)->id(), 'slug' => Str::limit(Str::slug(Cast::str($data['title'] ?? 'poglavlje')), 70, '').'-'.Str::lower(Str::random(4))])
                     ->schema([
                         TextInput::make('title')->label(__('learning.fields.title'))->required()->maxLength(200),
                         Textarea::make('summary')->label(__('learning.fields.summary'))->rows(2)->maxLength(1000),
@@ -126,6 +131,16 @@ final class LearningCourseResource extends PracticeResource
                     $user = auth()->user();
                     abort_unless($user instanceof User, 403);
                     app(CourseCloner::class)->clone($record, (string) app(TenantContext::class)->id(), $user);
+                    Notification::make()->success()->title(__('learning.course.cloned'))->send();
+                }),
+            Action::make('copy_category')->label(__('learning.course.copy_category'))->icon(Heroicon::OutlinedSquare2Stack)->modalDescription(__('learning.course.copy_category_hint'))
+                ->visible(fn (LearningCourse $record): bool => $record->status === ContentStatus::Published->value)
+                ->schema([Select::make('category')->label(__('learning.fields.category'))->required()
+                    ->options(collect(LicenseCategory::cases())->mapWithKeys(fn (LicenseCategory $c): array => [$c->value => $c->value])->all())])
+                ->action(function (LearningCourse $record, array $data): void {
+                    $user = auth()->user();
+                    abort_unless($user instanceof User, 403);
+                    app(CourseCloner::class)->clone($record, (string) app(TenantContext::class)->id(), $user, is_string($data['category'] ?? null) ? $data['category'] : null);
                     Notification::make()->success()->title(__('learning.course.cloned'))->send();
                 }),
             ActionGroup::make(ContentActions::make()),

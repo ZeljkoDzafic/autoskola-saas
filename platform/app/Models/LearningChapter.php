@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Cast;
 use App\Support\Tenancy\BelongsToTenantOrPlatform;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,6 @@ final class LearningChapter extends Model
 
     public function localized(string $field, ?string $locale = null): string
     {
-        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, (string) $this->getAttribute($field));
+        return Localized::pick($this->translations, $locale ?? app()->getLocale(), $field, Cast::str($this->getAttribute($field)));
     }
 }

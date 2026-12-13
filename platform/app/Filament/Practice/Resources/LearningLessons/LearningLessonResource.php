@@ -16,6 +16,7 @@ use App\Filament\Practice\Support\PracticeResource;
 use App\Models\LearningChapter;
 use App\Models\LearningCourse;
 use App\Models\LearningLesson;
+use App\Support\Cast;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -37,6 +38,7 @@ use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
@@ -71,20 +73,28 @@ final class LearningLessonResource extends PracticeResource
 
     public static function getEloquentQuery(): Builder
     {
-        return LearningLesson::query()->with('course');
+        /** @var Builder<Model> $query */
+        $query = LearningLesson::query()->with('course');
+
+        return $query;
     }
 
     /** @return array<string, string> */
     private static function courseOptions(): array
     {
-        return LearningCourse::query()->where('organization_id', app(TenantContext::class)->id())->orderBy('title')->pluck('title', 'id')->all();
+        $options = [];
+        foreach (LearningCourse::query()->where('organization_id', app(TenantContext::class)->id())->orderBy('title')->get() as $course) {
+            $options[$course->id] = $course->title;
+        }
+
+        return $options;
     }
 
     /** @return list<string> oblasti pitanja koje skola vec koristi (prijedlozi za povezivanje sa bankom pitanja) */
     private static function areaSuggestions(): array
     {
         /** @var list<string> $areas */
-        $areas = DB::table('questions')->where('organization_id', app(TenantContext::class)->id())->distinct()->orderBy('area')->limit(60)->pluck('area')->map(fn (mixed $a): string => (string) $a)->all();
+        $areas = DB::table('questions')->where('organization_id', app(TenantContext::class)->id())->distinct()->orderBy('area')->limit(60)->pluck('area')->map(fn (mixed $a): string => Cast::str($a))->all();
 
         return $areas;
     }

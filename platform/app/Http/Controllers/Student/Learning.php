@@ -16,6 +16,7 @@ use App\Models\LearningProgress;
 use App\Models\QuestionBank;
 use App\Models\Student;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -24,7 +25,7 @@ final class Learning
 {
     public function __construct(private readonly LearningCatalog $catalog) {}
 
-    public function index(Request $request, LearningRecommendations $recommendations)
+    public function index(Request $request, LearningRecommendations $recommendations): View
     {
         $student = $this->student($request);
         $overview = $this->catalog->overview($student);
@@ -41,7 +42,7 @@ final class Learning
         ]);
     }
 
-    public function course(Request $request, string $course)
+    public function course(Request $request, string $course): View
     {
         $student = $this->student($request);
         $model = $this->catalog->courses($student)->firstWhere('id', $course);
@@ -50,19 +51,30 @@ final class Learning
         return view('student.learning.course', ['detail' => $this->catalog->course($student, $model)]);
     }
 
-    public function lesson(Request $request, string $lesson, ProgressTracker $tracker, LessonQuiz $quiz, PracticeTest $tests)
+    public function lesson(Request $request, string $lesson, ProgressTracker $tracker, LessonQuiz $quiz, PracticeTest $tests): View|RedirectResponse
     {
         $student = $this->student($request);
         $model = $this->lessonFor($student, $lesson);
         $detail = $this->catalog->course($student, $model->course);
-        $row = collect($detail['chapters'])->flatMap(fn (array $c): array => $c['lessons'])->firstWhere(fn (array $r): bool => $r['lesson']->id === $model->id);
-        abort_if($row === null, 404);
+        $siblings = [];
+        foreach ($detail['chapters'] as $chapter) {
+            foreach ($chapter['lessons'] as $sibling) {
+                $siblings[] = $sibling;
+            }
+        }
+        $position = null;
+        foreach ($siblings as $index => $sibling) {
+            if ($sibling['lesson']->id === $model->id) {
+                $position = $index;
+                break;
+            }
+        }
+        abort_if($position === null, 404);
+        $row = $siblings[$position];
         if ($row['locked']) {
             return to_route('student.learning.course', ['course' => $model->course_id], 303)->with('learning_locked', $model->id);
         }
         $progress = $tracker->opened($student, $model);
-        $siblings = collect($detail['chapters'])->flatMap(fn (array $c): array => $c['lessons'])->values();
-        $position = $siblings->search(fn (array $r): bool => $r['lesson']->id === $model->id);
 
         return view('student.learning.lesson', [
             'lesson' => $model, 'course' => $model->course, 'progress' => $progress, 'row' => $row,

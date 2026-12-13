@@ -14,6 +14,7 @@ use App\Models\LearningCourse;
 use App\Models\LearningLesson;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\Cast;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -88,12 +89,12 @@ final class LearningAssignmentResource extends PracticeResource
             TextColumn::make('note')->label(__('learning.assign.note'))->limit(60)->toggleable(),
         ])->defaultSort('created_at', 'desc')->headerActions([
             CreateAction::make()->using(function (array $data): Model {
-                $student = Student::query()->findOrFail($data['student_id']);
-                $lesson = LearningScope::publishedLessons()->findOrFail($data['lesson_id']);
+                $student = Student::query()->findOrFail(Cast::str($data['student_id'] ?? null));
+                $lesson = LearningScope::publishedLessons()->findOrFail(Cast::str($data['lesson_id'] ?? null));
                 $user = auth()->user();
                 abort_unless($user instanceof User, 403);
 
-                return app(LearningAssignments::class)->assign($student, $lesson, $user, isset($data['due_on']) ? CarbonImmutable::parse($data['due_on']) : null, is_string($data['note'] ?? null) ? $data['note'] : null);
+                return app(LearningAssignments::class)->assign($student, $lesson, $user, isset($data['due_on']) ? CarbonImmutable::parse(Cast::str($data['due_on'])) : null, is_string($data['note'] ?? null) ? $data['note'] : null);
             }),
             Action::make('assignCourse')->label(__('learning.assign.course_action'))->icon(Heroicon::OutlinedRectangleStack)
                 ->schema([
@@ -104,8 +105,8 @@ final class LearningAssignmentResource extends PracticeResource
                     $user = auth()->user();
                     abort_unless($user instanceof User, 403);
                     $count = app(LearningAssignments::class)->assignCourse(
-                        Student::query()->findOrFail($data['student_id']), LearningCourse::query()->findOrFail($data['course_id']), $user,
-                        isset($data['due_on']) ? CarbonImmutable::parse($data['due_on']) : null,
+                        Student::query()->findOrFail(Cast::str($data['student_id'] ?? null)), LearningCourse::query()->findOrFail(Cast::str($data['course_id'] ?? null)), $user,
+                        isset($data['due_on']) ? CarbonImmutable::parse(Cast::str($data['due_on'])) : null,
                     );
                     Notification::make()->success()->title(__('learning.assign.course_done', ['count' => $count]))->send();
                 }),

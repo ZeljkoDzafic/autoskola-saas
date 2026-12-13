@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Public;
 
 use App\Domain\Driving\DrivingLog;
 use App\Domain\Guardians\GuardianAccess;
-use App\Domain\Skills\SkillRatings;
 use App\Domain\Simulator\SimulatorInsights;
+use App\Domain\Skills\SkillRatings;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Lesson;

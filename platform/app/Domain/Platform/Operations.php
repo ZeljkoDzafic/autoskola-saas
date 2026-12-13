@@ -17,11 +17,17 @@ final class Operations
         return $user instanceof User && $user->is_platform_admin === true;
     }
 
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
     public function run(Closure $work): mixed
     {
         abort_unless(self::allowed(), 403);
 
-        return DB::transaction(function () use ($work): mixed {
+        return DB::transaction(function () use ($work) {
             DB::selectOne("select set_config('autoskola.platform_operations', 'enabled', true)");
 
             return $work();

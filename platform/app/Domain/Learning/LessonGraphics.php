@@ -193,7 +193,7 @@ final class LessonGraphics
         $dash = '';
         for ($i = 0; $i < 5; $i++) {
             $p = 6 + $i * 20;
-            if ($p < 68 || $p > 130) {
+            if ($p < 68) {
                 $dash .= '<rect x="98.5" y="'.$p.'" width="3" height="10" fill="#ffffff"/><rect x="'.$p.'" y="98.5" width="10" height="3" fill="#ffffff"/>';
             }
         }
