@@ -1,0 +1,186 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 50,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -20,
+    -3.3,
+    540
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -20,
+    3.3,
+    540
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -20,
+    0,
+    540
+   ],
+   "color": "white"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 5,
+   "heading": 0,
+   "value": 50
+  },
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 138,
+   "heading": 0,
+   "value": 30
+  },
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 262,
+   "heading": 0,
+   "value": 50
+  },
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 338,
+   "heading": 0,
+   "value": 40
+  },
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 422,
+   "heading": 0,
+   "value": 50
+  }
+ ],
+ "lights": [],
+ "controls": [],
+ "speedZones": [
+  {
+   "id": "z30",
+   "shape": {
+    "rect": [
+     -10,
+     140,
+     10,
+     260
+    ]
+   },
+   "limitKmh": 30
+  },
+  {
+   "id": "z40",
+   "shape": {
+    "rect": [
+     -10,
+     340,
+     10,
+     420
+    ]
+   },
+   "limitKmh": 40
+  }
+ ],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {},
+  "agents": []
+ },
+ "route": [
+  {
+   "x": 1.75,
+   "z": 80,
+   "kmh": 46
+  },
+  {
+   "x": 1.75,
+   "z": 135,
+   "kmh": 28
+  },
+  {
+   "x": 1.75,
+   "z": 255,
+   "kmh": 28
+  },
+  {
+   "x": 1.75,
+   "z": 300,
+   "kmh": 46
+  },
+  {
+   "x": 1.75,
+   "z": 335,
+   "kmh": 38
+  },
+  {
+   "x": 1.75,
+   "z": 415,
+   "kmh": 38
+  },
+  {
+   "x": 1.75,
+   "z": 507,
+   "kmh": 46
+  }
+ ],
+ "goals": [
+  "Prati znakove ograničenja brzine",
+  "Uspori prije zone sa nižim ograničenjem",
+  "Ne prekoračuj ograničenje"
+ ],
+ "id": "009-ogranicenja-brzine",
+ "title": "Ograničenja brzine",
+ "summary": "Gradska ulica sa promjenama ograničenja (50, 30 školska zona, 40). Prilagodi brzinu znakovima.",
+ "lesson": {
+  "slug": "ogranicenja-brzine",
+  "title": "Ograničenja brzine i prilagođavanje brzine"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 200,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    540
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   500,
+   3.5,
+   515
+  ]
+ }
+}

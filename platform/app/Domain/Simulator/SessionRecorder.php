@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Validator;
 
 /**
  * Prijem rezultata sesije simulatora (ugovor vozacka-api.v1). Klijentu se ne vjeruje: server provjerava granice, da scenarij i pravila
- * postoje u katalogu skole, da su tipovi prekrsaja iz pravila, i sam racuna bodove i `passed` prema pragu pravila.
+ * postoje u katalogu skole (u trenutnoj ili starijoj prihvatljivoj verziji), da su tipovi prekrsaja iz pravila te verzije, i sam racuna bodove i `passed` (kriticni prekrsaj ili prag).
  * Idempotentno po (skola, sessionId): isti sessionId + isti contentHash vraca postojeci zapis; isti sessionId sa drugim sadrzajem je sukob (409).
  */
 final class SessionRecorder
@@ -71,25 +71,33 @@ final class SessionRecorder
         if (! $scenario instanceof SimulatorScenario) {
             throw new SessionRejected('invalid', ['scenarioId' => ['unknown_scenario']]);
         }
-        if ($scenario->ruleset_key !== $input['rulesetId'] || $scenario->ruleset_version !== $input['rulesetVersion'] || $scenario->version !== $input['scenarioVersion']) {
+        // Pravila po verziji koju je klijent poslao: trenutna ili starija prihvatljiva (stari klijenti); nepoznata verzija je version_mismatch.
+        $rules = $this->catalog->rulesFor($scenario, Cast::str($input['scenarioVersion']), Cast::str($input['rulesetId']), Cast::str($input['rulesetVersion']));
+        if ($rules === null) {
             throw new SessionRejected('invalid', ['rulesetVersion' => ['version_mismatch']]);
         }
 
         $replayMeta = $this->replayMeta($input);
 
         $points = 0;
+        $critical = false;
         $violations = [];
         foreach (array_values((array) $input['violations']) as $index => $violation) {
             $violation = (array) $violation;
-            $rule = $scenario->violation_rules[Cast::str($violation['type'] ?? '')] ?? null;
+            $rule = $rules['violation_rules'][Cast::str($violation['type'] ?? '')] ?? null;
             if (! is_array($rule)) {
                 throw new SessionRejected('invalid', ['violations.'.$index.'.type' => ['unknown_type']]);
             }
             $points += (int) $rule['points'];
+            $critical = $critical || (bool) $rule['critical'];
             $violations[] = ['type' => Cast::str($violation['type']), 't_s' => round(Cast::float($violation['t']), 2), 'z_m' => isset($violation['z']) ? round(Cast::float($violation['z']), 2) : null, 'points' => (int) $rule['points'], 'note' => $violation['note'] ?? null];
         }
-        $passed = $points < $scenario->fail_at_points;
-        $adjusted = $points !== Cast::int($input['points']) || $passed !== filter_var($input['passed'], FILTER_VALIDATE_BOOLEAN);
+        // Isto kao klijenti (web evaluator, kokpit Evaluator): kriticni prekrsaj ili prag bodova je pad. Server ne vidi `finished`, pa klijentova tvrdnja
+        // `passed = false` (prekinuta voznja) se postuje; `passed = true` se nikad ne prihvata bez server-izracunatog prolaza.
+        $computed = ! $critical && $points < $rules['fail_at_points'];
+        $claimed = filter_var($input['passed'], FILTER_VALIDATE_BOOLEAN);
+        $passed = $computed && $claimed;
+        $adjusted = $points !== Cast::int($input['points']) || $passed !== $claimed;
 
         $existing = SimulatorSession::query()->where('organization_id', $organizationId)->where('client_session_id', Cast::str($input['sessionId']))->first();
         if ($existing instanceof SimulatorSession) {
@@ -100,11 +108,11 @@ final class SessionRecorder
         $assignment = SimulatorAssignment::query()->where('organization_id', $organizationId)->where('student_id', $studentId)->where('scenario_id', $scenario->id)->where('status', 'active')->orderBy('created_at')->first();
 
         try {
-            $session = DB::transaction(function () use ($organizationId, $studentId, $scenario, $assignment, $bookingId, $input, $source, $started, $points, $passed, $replayMeta, $violations): SimulatorSession {
+            $session = DB::transaction(function () use ($organizationId, $studentId, $scenario, $rules, $assignment, $bookingId, $input, $source, $started, $points, $passed, $replayMeta, $violations): SimulatorSession {
                 $session = SimulatorSession::create([
                     'organization_id' => $organizationId, 'student_id' => $studentId, 'scenario_id' => $scenario->id, 'assignment_id' => $assignment?->id, 'simulator_booking_id' => $bookingId,
                     'client_session_id' => Cast::str($input['sessionId']), 'source' => $source, 'station_id' => $source === 'cockpit' ? Cast::str($input['stationId']) : null,
-                    'scenario_key' => $scenario->key, 'scenario_version' => $scenario->version, 'ruleset_key' => $scenario->ruleset_key, 'ruleset_version' => $scenario->ruleset_version,
+                    'scenario_key' => $scenario->key, 'scenario_version' => $rules['scenario_version'], 'ruleset_key' => $rules['ruleset_key'], 'ruleset_version' => $rules['ruleset_version'],
                     'started_at' => $started, 'duration_s' => (int) ceil(Cast::float($input['durationS'])), 'points' => $points, 'passed' => $passed,
                     'content_hash' => Cast::str($input['contentHash']), 'replay_meta' => $replayMeta,
                 ]);

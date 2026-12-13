@@ -1,0 +1,398 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 50,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -40,
+    116.7,
+    -3.5,
+    116.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -40,
+    123.3,
+    -3.5,
+    123.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    -40,
+    120,
+    -3.5,
+    120
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    116.7,
+    40,
+    116.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    123.3,
+    40,
+    123.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    3.5,
+    120,
+    40,
+    120
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -40,
+    296.7,
+    -3.5,
+    296.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -40,
+    303.3,
+    -3.5,
+    303.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    -40,
+    300,
+    -3.5,
+    300
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    296.7,
+    40,
+    296.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    303.3,
+    40,
+    303.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    3.5,
+    300,
+    40,
+    300
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -20,
+    -3.3,
+    116.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -20,
+    3.3,
+    116.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -20,
+    0,
+    116.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    123.5,
+    -3.3,
+    296.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    123.5,
+    3.3,
+    296.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    123.5,
+    0,
+    296.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    303.5,
+    -3.3,
+    500
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    303.5,
+    3.3,
+    500
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    303.5,
+    0,
+    500
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    0,
+    118,
+    3.3,
+    118
+   ],
+   "color": "white",
+   "width": 0.45
+  },
+  {
+   "kind": "line",
+   "pts": [
+    0,
+    298,
+    3.3,
+    298
+   ],
+   "color": "white",
+   "width": 0.45
+  }
+ ],
+ "signs": [
+  {
+   "kind": "stop",
+   "x": 4.7,
+   "z": 118,
+   "heading": 0
+  }
+ ],
+ "lights": [
+  {
+   "id": "tl-main",
+   "x": 4.7,
+   "z": 298,
+   "heading": 0,
+   "ctrl": "main"
+  }
+ ],
+ "controls": [
+  {
+   "id": "stop-1",
+   "line": [
+    0,
+    118,
+    3.5,
+    118
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "stop": {
+    "zoneM": 12,
+    "violation": "stop_not_made"
+   },
+   "hint": "STOP: zaustavi se potpuno ispred linije."
+  },
+  {
+   "id": "light-1",
+   "line": [
+    0,
+    298,
+    3.5,
+    298
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "light": {
+    "id": "main",
+    "red": "red_light",
+    "yellow": "yellow_avoidable"
+   },
+   "hint": "Semafor: crveno = stani."
+  }
+ ],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {
+   "main": {
+    "green": 8,
+    "yellow": 2,
+    "red": 6
+   }
+  },
+  "agents": []
+ },
+ "route": [
+  {
+   "x": 1.75,
+   "z": 60,
+   "kmh": 45
+  },
+  {
+   "x": 1.75,
+   "z": 112,
+   "kmh": 12
+  },
+  {
+   "x": 1.75,
+   "z": 114,
+   "kmh": 0,
+   "wait": 1.5
+  },
+  {
+   "x": 1.75,
+   "z": 200,
+   "kmh": 45
+  },
+  {
+   "x": 1.75,
+   "z": 296,
+   "kmh": 35
+  },
+  {
+   "x": 1.75,
+   "z": 465,
+   "kmh": 45
+  }
+ ],
+ "goals": [
+  "Zaustavi se potpuno ispred linije STOP",
+  "Ne prolazi na crveno; na žuto stani ako možeš bezbjedno",
+  "Drži ograničenje 50 km/h"
+ ],
+ "id": "001-stop-semafor",
+ "title": "STOP znak i semafor",
+ "summary": "Zaustavi se ispred znaka STOP, zatim prođi semafor na zeleno i dođi do cilja.",
+ "lesson": {
+  "slug": "znak-stop",
+  "title": "Znak STOP i semafori"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 240,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    500
+   ]
+  },
+  {
+   "rect": [
+    -40,
+    116.5,
+    40,
+    123.5
+   ]
+  },
+  {
+   "rect": [
+    -40,
+    296.5,
+    40,
+    303.5
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   455,
+   3.5,
+   470
+  ]
+ }
+}

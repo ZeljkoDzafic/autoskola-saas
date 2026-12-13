@@ -1,0 +1,220 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 70,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -20,
+    -3.3,
+    560
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -20,
+    3.3,
+    560
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    0,
+    -20,
+    0,
+    120
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    120,
+    0,
+    420
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    0,
+    420,
+    0,
+    560
+   ],
+   "color": "white"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "speed",
+   "x": 4.7,
+   "z": 5,
+   "heading": 0,
+   "value": 70
+  },
+  {
+   "kind": "no_overtaking",
+   "x": 4.7,
+   "z": 60,
+   "heading": 0
+  }
+ ],
+ "lights": [],
+ "controls": [
+  {
+   "id": "ot-out",
+   "line": [
+    0,
+    100,
+    0,
+    440
+   ],
+   "dir": [
+    -1,
+    0
+   ],
+   "signal": {
+    "direction": "left",
+    "violation": "no_indicator"
+   }
+  },
+  {
+   "id": "ot-back",
+   "line": [
+    0,
+    100,
+    0,
+    440
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "signal": {
+    "direction": "right",
+    "violation": "no_indicator"
+   }
+  }
+ ],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [
+  {
+   "id": "opp",
+   "shape": {
+    "rect": [
+     -3.5,
+     20,
+     -0.4,
+     540
+    ]
+   },
+   "allowed": {
+    "rect": [
+     -3.5,
+     120,
+     -0.4,
+     420
+    ]
+   },
+   "violationWrongLane": "wrong_lane",
+   "violationUnsafe": "unsafe_overtake"
+  }
+ ],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {},
+  "agents": [
+   {
+    "id": "truck",
+    "kind": "vehicle",
+    "variant": "truck",
+    "path": [
+     [
+      1.75,
+      75
+     ],
+     [
+      1.75,
+      560
+     ]
+    ],
+    "speedKmh": 36,
+    "startS": 0
+   },
+   {
+    "id": "oncoming",
+    "kind": "vehicle",
+    "path": [
+     [
+      -1.75,
+      560
+     ],
+     [
+      -1.75,
+      -20
+     ]
+    ],
+    "speedKmh": 60,
+    "startS": 6,
+    "repeat": {
+     "everyS": 24,
+     "count": 10,
+     "jitterS": 4
+    },
+    "speedJitterPct": 4
+   }
+  ]
+ },
+ "route": [],
+ "goals": [
+  "Priđi sporom vozilu i drži razmak",
+  "Pretiči samo u označenoj zoni i kada je suprotna traka slobodna",
+  "Lijevi migavac prije izlaska, desni prije povratka u desnu traku"
+ ],
+ "id": "013-pretjecanje",
+ "title": "Jednostavno preticanje",
+ "summary": "Pretekni sporo vozilo na dvosmjernoj cesti u dozvoljenoj zoni, uz migavac i siguran razmak od nailazećeg vozila.",
+ "lesson": {
+  "slug": "pretjecanje",
+  "title": "Preticanje i siguran razmak"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 200,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    560
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   520,
+   3.5,
+   535
+  ]
+ }
+}

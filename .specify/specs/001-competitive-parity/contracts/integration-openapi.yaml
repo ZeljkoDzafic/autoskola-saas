@@ -178,7 +178,7 @@ paths:
   /simulator/v1/sessions:
     post:
       tags: [simulator]
-      summary: Rezultat sesije web simulatora (idempotentno po sessionId; server sam računa bodove i passed prema pragu pravila)
+      summary: Rezultat sesije web simulatora (idempotentno po sessionId; server sam računa bodove i passed po pravilima poslate verzije scenarija i pravila: kritičan prekršaj ili prag bodova je pad; prolaz koji klijent ne potvrdi ostaje pad)
       requestBody:
         required: true
         content:
@@ -194,7 +194,7 @@ paths:
         '413':
           description: Tijelo zahtjeva je preveliko (najviše 64 KB)
         '422':
-          description: Neispravna sesija (nepoznat scenarij, verzija pravila ili tip prekršaja, vrijednosti van granica)
+          description: Neispravna sesija (nepoznat scenarij, verzija pravila koja nije ni trenutna ni zabilježena starija, tip prekršaja koji nije u pravilima te verzije, vrijednosti van granica)
   /simulator/v1/appointments/{id}:
     get:
       tags: [simulator]

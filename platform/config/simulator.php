@@ -6,6 +6,9 @@ return [
     // URL web simulatora u portalu polaznika: lokalni build u public/simulator ili vanjski HTTPS izvor. CSP stranice dopusta samo taj izvor.
     'web_url' => env('SIMULATOR_WEB_URL', '/simulator/index.html'),
 
+    // Adresa API-ja simulatora koju portal predaje web klijentu (zadano: APP_URL + /simulator/v1). Klijent trazi https (ili localhost).
+    'api_url' => env('SIMULATOR_API_URL'),
+
     // Protokol/URL pokretaca kokpit stanice (instruktorska konzola prikazuje poveznicu i kod; stanica ga razmjenjuje za token).
     'cockpit_launch_url' => env('SIMULATOR_COCKPIT_LAUNCH_URL', 'vozacka-cockpit://start'),
 
@@ -26,26 +29,18 @@ return [
     // Dozvoljeni kljucevi metapodataka snimka (bez videa; samo opis i referenca).
     'replay_meta_keys' => ['format', 'frames', 'size_bytes', 'storage_ref', 'camera', 'duration_s'],
 
-    // Pocetni katalog (ogledalo shared/scenarios i shared/rulesets iz repoa simulatora). Skola dobija kopiju pri prvoj upotrebi i moze je mijenjati.
-    'default_scenarios' => [
-        [
-            'key' => '001-stop-semafor', 'version' => '0.1.0', 'title' => 'STOP znak i semafor', 'category' => 'intersections', 'difficulty' => 1,
-            'description' => 'Zaustavljanje ispred znaka STOP i postupanje na semaforu.',
-            'ruleset_key' => 'ilustrativni-b', 'ruleset_version' => '0.1.0', 'ruleset_official' => false, 'fail_at_points' => 5,
-            'violation_rules' => [
-                'stop_not_made' => ['points' => 5, 'critical' => true],
-                'red_light' => ['points' => 5, 'critical' => true],
-                'speeding' => ['points' => 3, 'critical' => false],
-                'off_road' => ['points' => 2, 'critical' => false],
-            ],
-        ],
-    ],
+    // Pocetni katalog scenarija i pravila: kopija shared/scenarios i shared/rulesets iz repoa simulatora (komanda simulator:catalog-import upisuje i manifest sa izvorom i
+    // kontrolnim zbirovima). Skola dobija kopiju pri prvoj upotrebi; starija izdanja ostaju prihvatljiva za sesije starih klijenata (simulator_scenario_versions).
+    'catalog_path' => env('SIMULATOR_CATALOG_PATH', base_path('database/simulator-catalog')),
 
     // Grupe prekrsaja za preporuke ("vjezbaj raskrsnice"): tip prekrsaja -> tema.
     'violation_topics' => [
-        'intersections' => ['stop_not_made', 'red_light', 'priority_not_given', 'yield_not_given'],
+        'intersections' => ['stop_not_made', 'stop_yield', 'red_light', 'yellow_avoidable', 'priority_not_given', 'priority_right', 'yield_not_given', 'yield_sign', 'roundabout_yield', 'left_turn_yield'],
         'speed' => ['speeding'],
-        'lane' => ['off_road', 'wrong_lane'],
+        'lane' => ['off_road', 'wrong_lane', 'no_indicator', 'unsafe_overtake'],
+        'parking' => ['illegal_parking', 'parking_touch', 'parking_corrections', 'cone_hit'],
+        'basics' => ['stop_box_missed', 'handbrake_driving', 'engine_stall'],
+        'safety' => ['pedestrian_yield', 'pedestrian_hit', 'collision'],
     ],
     // Tip prekrsaja -> slug teme u modulu za ucenje (pocetni paket). Pravilo skupa pravila moze imati vlastiti `lesson` slug koji ima prednost
     // (violation_rules.<tip>.lesson); veza se pokazuje samo ako tema sa tim slugom postoji i objavljena je za polaznika.

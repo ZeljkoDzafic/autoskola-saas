@@ -1,0 +1,386 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 50,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -20,
+    0,
+    96
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    124,
+    0,
+    230
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    14,
+    110,
+    90,
+    110
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    -90,
+    110,
+    -14,
+    110
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0.2,
+    94.5,
+    3.3,
+    94.5
+   ],
+   "color": "white",
+   "width": 0.45
+  }
+ ],
+ "signs": [
+  {
+   "kind": "roundabout",
+   "x": 4.7,
+   "z": 60,
+   "heading": 0
+  },
+  {
+   "kind": "yield",
+   "x": 4.7,
+   "z": 93,
+   "heading": 0
+  }
+ ],
+ "lights": [],
+ "controls": [
+  {
+   "id": "ra-entry",
+   "line": [
+    0,
+    94.5,
+    3.5,
+    94.5
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "yield": {
+    "zone": {
+     "rect": [
+      -8,
+      96,
+      4,
+      105
+     ]
+    },
+    "agents": [
+     "vehicle"
+    ],
+    "gapS": 3,
+    "violation": "roundabout_yield"
+   },
+   "hint": "Ustupi vozilima u krugu (dolaze sa lijeve strane)."
+  }
+ ],
+ "speedZones": [
+  {
+   "id": "ra-limit",
+   "shape": {
+    "rect": [
+     -22,
+     88,
+     22,
+     132
+    ]
+   },
+   "limitKmh": 30
+  }
+ ],
+ "signals": [
+  {
+   "id": "ra-exit",
+   "shape": {
+    "rect": [
+     -6,
+     119,
+     6,
+     136
+    ]
+   },
+   "direction": "right",
+   "violation": "no_indicator"
+  }
+ ],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {},
+  "agents": [
+   {
+    "id": "ring-ai",
+    "kind": "vehicle",
+    "startS": 2,
+    "repeat": {
+     "everyS": 14,
+     "count": 14,
+     "jitterS": 3
+    },
+    "speedKmh": 26,
+    "speedJitterPct": 4,
+    "path": [
+     [
+      -70,
+      108.25
+     ],
+     [
+      -16,
+      108.25
+     ],
+     [
+      -9.356,
+      108.35
+     ],
+     [
+      -8.843,
+      106.529
+     ],
+     [
+      -7.98,
+      104.846
+     ],
+     [
+      -6.801,
+      103.367
+     ],
+     [
+      -5.352,
+      102.151
+     ],
+     [
+      -3.69,
+      101.246
+     ],
+     [
+      -1.882,
+      100.688
+     ],
+     [
+      0,
+      100.5
+     ],
+     [
+      1.882,
+      100.688
+     ],
+     [
+      3.69,
+      101.246
+     ],
+     [
+      5.352,
+      102.151
+     ],
+     [
+      6.801,
+      103.367
+     ],
+     [
+      7.98,
+      104.846
+     ],
+     [
+      8.843,
+      106.529
+     ],
+     [
+      9.356,
+      108.35
+     ],
+     [
+      16,
+      108.25
+     ],
+     [
+      70,
+      108.25
+     ]
+    ]
+   }
+  ]
+ },
+ "route": [
+  {
+   "x": 1.75,
+   "z": 50,
+   "kmh": 40
+  },
+  {
+   "x": 1.75,
+   "z": 92,
+   "kmh": 22
+  },
+  {
+   "x": 1.75,
+   "z": 94,
+   "kmh": 8
+  },
+  {
+   "x": 1.975,
+   "z": 100.708,
+   "kmh": 16
+  },
+  {
+   "x": 4.431,
+   "z": 101.596,
+   "kmh": 16
+  },
+  {
+   "x": 6.551,
+   "z": 103.12,
+   "kmh": 16
+  },
+  {
+   "x": 8.177,
+   "z": 105.164,
+   "kmh": 16
+  },
+  {
+   "x": 9.185,
+   "z": 107.573,
+   "kmh": 16
+  },
+  {
+   "x": 9.499,
+   "z": 110.166,
+   "kmh": 16,
+   "ind": "right"
+  },
+  {
+   "x": 9.095,
+   "z": 112.746,
+   "kmh": 16
+  },
+  {
+   "x": 8.003,
+   "z": 115.118,
+   "kmh": 16
+  },
+  {
+   "x": 6.307,
+   "z": 117.104,
+   "kmh": 16
+  },
+  {
+   "x": 4.135,
+   "z": 118.553,
+   "kmh": 16
+  },
+  {
+   "x": 1.65,
+   "z": 119.356,
+   "kmh": 16
+  },
+  {
+   "x": 1.75,
+   "z": 140,
+   "kmh": 30
+  },
+  {
+   "x": 1.75,
+   "z": 205,
+   "kmh": 45
+  }
+ ],
+ "goals": [
+  "Uspori prije ulaska (30 km/h u krugu)",
+  "Ustupi vozilima koja su već u krugu",
+  "Kreći se u krugu suprotno kazaljci na satu",
+  "Izlaz: uključi desni migavac prije izlaska"
+ ],
+ "id": "006-kruzni-tok",
+ "title": "Kružni tok",
+ "summary": "Ustupi vozilima u krugu, uđi u kružni tok, izađi drugim izlazom (pravo) uz desni migavac.",
+ "lesson": {
+  "slug": "kruzni-tok",
+  "title": "Kružni tok: ulazak, ustupanje i izlazak"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 180,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    98
+   ]
+  },
+  {
+   "rect": [
+    -3.5,
+    122,
+    3.5,
+    230
+   ]
+  },
+  {
+   "rect": [
+    12,
+    106.5,
+    90,
+    113.5
+   ]
+  },
+  {
+   "rect": [
+    -90,
+    106.5,
+    -12,
+    113.5
+   ]
+  },
+  {
+   "ring": [
+    0,
+    110,
+    5,
+    14
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   195,
+   3.5,
+   210
+  ]
+ }
+}

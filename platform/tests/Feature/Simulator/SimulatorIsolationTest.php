@@ -18,7 +18,7 @@ final class SimulatorIsolationTest extends DatabaseTestCase
 {
     use BuildsSchool, ProbesRls;
 
-    private const array TABLES = ['simulator_scenarios', 'simulator_assignments', 'simulator_sessions', 'simulator_violations', 'driving_sessions', 'real_exam_records'];
+    private const array TABLES = ['simulator_scenarios', 'simulator_scenario_versions', 'simulator_assignments', 'simulator_sessions', 'simulator_violations', 'driving_sessions', 'real_exam_records'];
 
     /** @return array<string, string> id po tabeli */
     private function seedSchool(): array
@@ -26,7 +26,7 @@ final class SimulatorIsolationTest extends DatabaseTestCase
         $this->school();
         [$student, $enrollment] = $this->student();
         $scenario = app(ScenarioCatalog::class)->find('001-stop-semafor');
-        $ids = ['simulator_scenarios' => $scenario->id];
+        $ids = ['simulator_scenarios' => $scenario->id, 'simulator_scenario_versions' => (string) DB::table('simulator_scenario_versions')->value('id')];
         $insert = function (string $table, array $row) use (&$ids): void {
             $id = (string) Str::uuid();
             DB::table($table)->insert(['id' => $id, 'organization_id' => $this->org->id] + $row);
@@ -34,8 +34,8 @@ final class SimulatorIsolationTest extends DatabaseTestCase
         };
         $insert('simulator_assignments', ['student_id' => $student->id, 'scenario_id' => $scenario->id]);
         $insert('simulator_sessions', [
-            'student_id' => $student->id, 'scenario_id' => $scenario->id, 'client_session_id' => 'iso-'.Str::random(10), 'source' => 'web', 'scenario_key' => $scenario->key, 'scenario_version' => '0.1.0',
-            'ruleset_key' => 'ilustrativni-b', 'ruleset_version' => '0.1.0', 'started_at' => now(), 'duration_s' => 10, 'points' => 0, 'passed' => true, 'content_hash' => str_repeat('a', 64),
+            'student_id' => $student->id, 'scenario_id' => $scenario->id, 'client_session_id' => 'iso-'.Str::random(10), 'source' => 'web', 'scenario_key' => $scenario->key, 'scenario_version' => '1.0.0',
+            'ruleset_key' => 'ilustrativni-b', 'ruleset_version' => '1.0.0', 'started_at' => now(), 'duration_s' => 10, 'points' => 0, 'passed' => true, 'content_hash' => str_repeat('a', 64),
         ]);
         $insert('simulator_violations', ['session_id' => $ids['simulator_sessions'], 'type' => 'speeding', 't_s' => 1, 'points' => 3]);
         $insert('driving_sessions', ['student_id' => $student->id, 'enrollment_id' => $enrollment->id, 'driven_on' => today(), 'duration_minutes' => 30]);
@@ -80,9 +80,11 @@ final class SimulatorIsolationTest extends DatabaseTestCase
         });
 
         foreach (self::TABLES as $t) {
-            $this->assertSame([0, 0, 1], [$result['none'][$t], $result['foreign'][$t], $result['own'][$t]], $t);
+            // Katalog skole: 13 scenarija (po jedan red po kljucu) i 1 starije prihvatljivo izdanje (001 v0); ostale tabele po jedan red.
+            $own = ['simulator_scenarios' => 13, 'simulator_scenario_versions' => 1][$t] ?? 1;
+            $this->assertSame([0, 0, $own], [$result['none'][$t], $result['foreign'][$t], $result['own'][$t]], $t);
         }
-        $this->assertCount(6, $mine);
+        $this->assertCount(7, $mine);
     }
 
     public function test_foreign_school_cannot_write_rows_for_another_school(): void

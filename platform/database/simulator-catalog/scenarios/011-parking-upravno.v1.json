@@ -1,0 +1,240 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 20,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -10.5,
+    8,
+    -10.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -7.5,
+    8,
+    -7.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -4.5,
+    8,
+    -4.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -1.5,
+    8,
+    -1.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    1.5,
+    8,
+    1.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    4.5,
+    8,
+    4.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    7.5,
+    8,
+    7.5,
+    14
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    10.5,
+    8,
+    10.5,
+    14
+   ],
+   "color": "white"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "parking",
+   "x": -20,
+   "z": 8.5,
+   "heading": 1.5707963267948966
+  }
+ ],
+ "lights": [],
+ "controls": [],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [
+  {
+   "id": "pc--9",
+   "kind": "car",
+   "box": [
+    -9,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "pc--6",
+   "kind": "car",
+   "box": [
+    -6,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "pc--3",
+   "kind": "car",
+   "box": [
+    -3,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "pc-3",
+   "kind": "car",
+   "box": [
+    3,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "pc-6",
+   "kind": "car",
+   "box": [
+    6,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "pc-9",
+   "kind": "car",
+   "box": [
+    9,
+    11.5,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  }
+ ],
+ "parking": [
+  {
+   "id": "p-perp",
+   "type": "perpendicular",
+   "box": [
+    0,
+    11.2,
+    5.5,
+    3
+   ],
+   "heading": 0,
+   "headingAny": true,
+   "tolerance": {
+    "along": 1,
+    "across": 0.45,
+    "angleDeg": 10
+   },
+   "area": {
+    "rect": [
+     -7,
+     0,
+     7,
+     14
+    ]
+   }
+  }
+ ],
+ "traffic": {
+  "lights": {},
+  "agents": []
+ },
+ "route": [],
+ "goals": [
+  "Pronađi slobodno mjesto",
+  "Uđi u mjesto pod pravim uglom",
+  "Uključi ručnu kočnicu (H) kada si u mjestu"
+ ],
+ "id": "011-parking-upravno",
+ "title": "Upravno parkiranje",
+ "summary": "Parkiraj upravno u slobodno mjesto između parkiranih vozila (nosom ili unazad).",
+ "lesson": {
+  "slug": "parkiranje",
+  "title": "Parkiranje: paralelno i upravno"
+ },
+ "start": {
+  "x": -16,
+  "z": 3,
+  "heading": 1.5707963267948966
+ },
+ "maxTimeS": 240,
+ "drivable": [
+  {
+   "rect": [
+    -25,
+    0,
+    25,
+    14
+   ]
+  }
+ ],
+ "finish": {
+  "type": "park",
+  "spotId": "p-perp"
+ }
+}

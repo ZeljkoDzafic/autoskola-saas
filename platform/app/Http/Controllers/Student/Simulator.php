@@ -33,7 +33,11 @@ final class Simulator
         $code = $codes->issue('portal', ['user_id' => $request->user()?->id, 'organization_id' => $student->organization_id]);
         $base = config()->string('simulator.web_url');
 
-        return $this->render($request, $insights, $driving, $base.'#code='.$code);
+        // Klijent dobija i adresu API-ja (ugovor v1 `/simulator/v1`); bez nje ne bi znao kome da posalje rezultat. Kod ide u fragment, ne u query.
+        $api = config('simulator.api_url');
+        $apiUrl = is_string($api) && $api !== '' ? $api : url('/simulator/v1');
+
+        return $this->render($request, $insights, $driving, $base.'#code='.$code.'&api='.rawurlencode($apiUrl));
     }
 
     public function sign(Request $request, string $session, DrivingLog $driving): RedirectResponse

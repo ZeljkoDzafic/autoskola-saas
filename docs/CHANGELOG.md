@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Usklađivanje servera i klijenata simulatora (grana `feat/close-final-2`, nespojeno)
+- Katalog simulatora iz zajedničkog izvora: kopija `shared/` iz repoa simulatora (`database/simulator-catalog`, manifest sa commitom i SHA-256), 13 scenarija i ruleset v1 (23 tipa prekršaja); komande `simulator:catalog-import` i `simulator:catalog-load`.
+- Verzionisanje kataloga (migracija 081): starija izdanja ostaju prihvatljiva za stare klijente i boduju se po svojim pravilima; škole sa v0 katalogom se podižu u mjestu.
+- Server boduje po pravilima poslate verzije (kritičan prekršaj ili prag); prevodi za nove tipove prekršaja; portal predaje klijentu adresu API-ja.
+
 ## Zatvaranje kodnih stavki (grana `feat/close-final`, nespojeno)
 - PHPStan: modul za učenje očišćen, `phpstan-baseline-learning.neon` obrisan; zajednički baseline manji za 174 linije.
 - Preporuke simulatora vezane za teme učenja po slugu; "Nazad na temu" poslije kviza; kopiranje kursa na drugu kategoriju (oznaka [PROVJERA] na svakoj temi).

@@ -1,0 +1,14 @@
+{
+  "id": "001-stop-semafor",
+  "version": "0.1.0",
+  "title": "STOP znak i semafor (prototip)",
+  "ruleset": "ilustrativni-b",
+  "course": {
+    "roadHalfWidth": 4,
+    "speedLimitKmh": 50,
+    "stops": [{ "z": 120, "zoneLength": 12 }],
+    "lights": [{ "z": 300 }],
+    "finishZ": 460
+  },
+  "lightCycle": { "green": 8, "yellow": 2, "red": 6 }
+}

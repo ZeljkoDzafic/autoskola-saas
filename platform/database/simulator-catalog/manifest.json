@@ -1,0 +1,77 @@
+{
+    "note": "GENERISANO komandom simulator:catalog-import iz repoa simulatora; ne uredjivati rucno (kontrolni zbirovi se provjeravaju pri ucitavanju).",
+    "source": {
+        "repo": "ZeljkoDzafic/autoskola-simulator",
+        "commit": "ff47f007ed3579d958063a7d71abbb2bf4fb5930",
+        "paths": [
+            "shared/scenarios",
+            "shared/rulesets"
+        ]
+    },
+    "files": {
+        "scenarios/001-stop-semafor.v0.json": {
+            "sha256": "2f7dd4511ee3b8a5e70646ada2a4124761622910a63c5f0a2c824f2a17633eac",
+            "bytes": 348
+        },
+        "scenarios/001-stop-semafor.v1.json": {
+            "sha256": "feb9470ed4644670feed8f942ba151a08b70241c9762f7612f4941caee75fcdf",
+            "bytes": 4509
+        },
+        "scenarios/002-osnove.v1.json": {
+            "sha256": "37fd81b25a456f3d0a6d54228f1f2bdf1d11aa54a92d96f9ae69bdcc82fccc13",
+            "bytes": 1995
+        },
+        "scenarios/003-desno-pravilo.v1.json": {
+            "sha256": "9759b28c30f3da168c5b0b4b9b2a47ea1976ee2bc887dbfa022a47ac863e6d6d",
+            "bytes": 3513
+        },
+        "scenarios/004-znakovi-prvenstva.v1.json": {
+            "sha256": "f22357a5685e49e6ec5f7c706b899a3e36399ce07c10571d76549bcad2d59317",
+            "bytes": 7971
+        },
+        "scenarios/005-semafor-raskrsnica.v1.json": {
+            "sha256": "8e613bcee44aaad9484b9e8bc7d2ef8fcfa9bb4c19639eed3f607995d3e28aae",
+            "bytes": 3956
+        },
+        "scenarios/006-kruzni-tok.v1.json": {
+            "sha256": "5ade2d549abdc1a9bdfa4b0dad7a3a05499eba9edbf96d7551f8ecac4d822ec6",
+            "bytes": 4435
+        },
+        "scenarios/007-pjesacki-prelaz.v1.json": {
+            "sha256": "e5b38c74e80e7aba0a9e92571f2c20516e765b6187d2edcae63af7f27d92cffc",
+            "bytes": 4091
+        },
+        "scenarios/008-lijevo-skretanje.v1.json": {
+            "sha256": "cfd68c1379c53ef26b85e7bc68fa1b1518026c221ddffc28962b0e7b7fc79875",
+            "bytes": 3575
+        },
+        "scenarios/009-ogranicenja-brzine.v1.json": {
+            "sha256": "090b363acf8e7c7e8c1e32b814a536e2fc5d5cf21d126a03330fdc4fbcc37289",
+            "bytes": 2300
+        },
+        "scenarios/010-parking-paralelno.v1.json": {
+            "sha256": "394092c557027889b5dfc33c513bbd08012249deb77a6f20ecfb0c6404685059",
+            "bytes": 2351
+        },
+        "scenarios/011-parking-upravno.v1.json": {
+            "sha256": "efa5f1e6dd76636a095828928554a66005ac8263969693246b6a5c383d0f0fc1",
+            "bytes": 2918
+        },
+        "scenarios/012-rikverc.v1.json": {
+            "sha256": "356525f6f32a9ca7b1b6497ce66e7aeb66b308ad69944265ffdf11e64a22c11a",
+            "bytes": 4239
+        },
+        "scenarios/013-pretjecanje.v1.json": {
+            "sha256": "6691b86b99143c4509632d1eecd849324ff435d08e391584c1e4796fd21f3035",
+            "bytes": 2833
+        },
+        "rulesets/ilustrativni-b.v0.json": {
+            "sha256": "d73c6bf4d07f042b508f212f013c96ca343e89f56c265d1e30c789f93b6005c0",
+            "bytes": 743
+        },
+        "rulesets/ilustrativni-b.v1.json": {
+            "sha256": "868d618a1d2ee034bf1a4eb2121c0e3415c674e8a9d3f34b286f96e8ebb2b20b",
+            "bytes": 6464
+        }
+    }
+}
