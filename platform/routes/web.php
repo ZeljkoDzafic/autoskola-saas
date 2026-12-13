@@ -10,6 +10,7 @@ use App\Http\Controllers\Platform\OnboardSchool;
 use App\Http\Controllers\Practice\DownloadRegister;
 use App\Http\Controllers\Practice\ExportEnrollments;
 use App\Http\Controllers\Practice\ExportFinance;
+use App\Http\Controllers\Practice\ExportLearningReport;
 use App\Http\Controllers\Practice\ExportPassRate;
 use App\Http\Controllers\Practice\ExportQuestionBank;
 use App\Http\Controllers\Practice\ExportVehicleCosts;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Student\Announcements;
 use App\Http\Controllers\Student\Assignments;
 use App\Http\Controllers\Student\CalendarFeed;
 use App\Http\Controllers\Student\Invoices;
+use App\Http\Controllers\Student\Learning;
 use App\Http\Controllers\Student\PracticeTests;
 use App\Http\Controllers\Student\Privacy;
 use App\Http\Controllers\Student\RequestLessons;
@@ -78,6 +80,15 @@ Route::middleware(['auth', 'tenant:student'])->prefix('student/testovi')->name('
     Route::get('/{attempt}', [PracticeTests::class, 'show'])->whereUuid('attempt')->name('show');
     Route::post('/{attempt}', [PracticeTests::class, 'submit'])->whereUuid('attempt')->name('submit');
     Route::post('/{attempt}/provjera', [PracticeTests::class, 'check'])->whereUuid('attempt')->middleware('throttle:120,1')->name('check');
+});
+
+// Ucenje (teorija): kursevi, teme i kratki kviz; samo objavljen sadrzaj i vlastiti napredak.
+Route::middleware(['auth', 'tenant:student'])->prefix('student/ucenje')->name('student.learning.')->group(function (): void {
+    Route::get('/', [Learning::class, 'index'])->name('index');
+    Route::get('/kurs/{course}', [Learning::class, 'course'])->whereUuid('course')->name('course');
+    Route::get('/tema/{lesson}', [Learning::class, 'lesson'])->whereUuid('lesson')->name('lesson');
+    Route::post('/tema/{lesson}/procitano', [Learning::class, 'read'])->whereUuid('lesson')->middleware('throttle:60,1')->name('read');
+    Route::post('/tema/{lesson}/kviz', [Learning::class, 'quiz'])->whereUuid('lesson')->middleware('throttle:30,1')->name('quiz');
 });
 
 Route::middleware(['auth', 'tenant:student'])->prefix('student/termini')->name('student.lesson-requests.')->group(function (): void {
@@ -170,6 +181,9 @@ Route::get('/practice/evidencije/{type}.{format}', DownloadRegister::class)
 Route::get('/practice/pitanja/izvoz/{bank}.{format}', ExportQuestionBank::class)
     ->whereUuid('bank')->whereIn('format', ['csv', 'json'])
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.question-banks.export');
+
+Route::get('/practice/ucenje/izvjestaj.csv', ExportLearningReport::class)
+    ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.learning.report');
 
 Route::get('/practice/izvjestaji/prolaznost.csv', ExportPassRate::class)
     ->middleware(['auth', 'tenant:staff', 'throttle:20,1'])->name('practice.reports.pass-rate');

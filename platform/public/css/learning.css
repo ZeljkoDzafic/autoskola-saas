@@ -1,0 +1,44 @@
+/* Modul za ucenje: lagan CSS (bez JS-a, bez vanjskih resursa), 360 px bez vodoravnog skrola, tokeni iz brand.css (svijetli i tamni mod). */
+.learning { overflow-wrap: anywhere; }
+.learning-lead { max-width: 60ch; color: var(--ink-2); font-size: 1.05rem; line-height: 1.6; }
+.learning-meta { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; color: var(--ink-2); font-size: .9rem; }
+.learning-meter { display: flex; align-items: center; gap: .75rem; width: 100%; margin-top: .5rem; }
+.learning progress { flex: 1; min-width: 0; height: 10px; accent-color: var(--amber-hover); }
+.learning-course-card h2 a { text-decoration: none; }
+.learning-saved { padding: .6rem .9rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+
+/* Put kroz kurs: svaka tema je stanica na putu (linija + oznaka stanja koja nosi znacenje i bez boje). */
+.learning-path { position: relative; margin: 0; padding: 0 0 0 1.6rem; list-style: none; }
+.learning-path::before { content: ""; position: absolute; left: .5rem; top: .6rem; bottom: .6rem; width: 0; border-left: 3px dashed var(--line-strong); }
+.learning-step { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; margin: 0 0 .6rem; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.learning-step::before { content: ""; position: absolute; left: -1.5rem; top: 50%; width: 1rem; height: 1rem; margin-top: -.5rem; border: 3px solid var(--line-strong); border-radius: 50%; background: var(--paper); }
+.learning-step.is-opened::before { border-color: var(--amber); }
+.learning-step.is-read::before, .learning-step.is-quiz_passed::before { border-color: var(--ok); background: var(--ok); }
+.learning-step.is-locked { opacity: .75; border-style: dashed; }
+.learning-step-title { min-width: 0; font-weight: 600; text-decoration: none; }
+a.learning-step-title { color: var(--ink); text-underline-offset: 4px; }
+a.learning-step-title:hover { text-decoration: underline; }
+.learning-badges { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; }
+.learning-course-top { align-items: stretch; }
+.learning-course-top .gauge { max-width: 12rem; }
+
+/* Tekst teme */
+.learning-body { max-width: 46rem; }
+.learning-body p { margin: .75rem 0; line-height: 1.7; font-size: 1.04rem; }
+.learning-h { margin: 1.75rem 0 .25rem; font-size: 1.3rem; letter-spacing: -.02em; }
+.learning-list { margin: .5rem 0 1rem; padding-left: 1.25rem; line-height: 1.65; }
+.learning-list li { padding-block: .2rem; }
+.learning-figure { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 1.25rem 0; padding: .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.learning-figure figcaption, .learning-legend { max-width: 36rem; color: var(--ink-2); font-size: .9rem; text-align: center; }
+.learning-art { width: 100%; max-width: 15rem; }
+.learning-scheme .learning-art { max-width: 22rem; }
+.learning-art svg, .learning-figure img { display: block; width: 100%; height: auto; max-width: 100%; }
+.learning-remember, .learning-verify { margin: 1.25rem 0; padding: .9rem 1.1rem; border-radius: var(--radius-sm); border-left: 6px solid var(--amber); background: var(--amber-soft); }
+.learning-remember p, .learning-verify p { margin: .25rem 0 0; }
+.learning-verify { border-left-style: dashed; background: color-mix(in srgb, #dc2626 10%, var(--surface)); }
+.learning-actions { align-items: stretch; gap: .75rem; margin-top: 1.5rem; }
+.learning-actions form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.learning-actions .button { max-width: 100%; text-align: center; }
+.learning-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; }
+.learning-pager .button { flex: 1 1 10rem; }
+@media (max-width: 400px) { .learning-step { padding: .6rem .7rem; } .learning-art { max-width: 12rem; } }

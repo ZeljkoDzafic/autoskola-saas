@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Training;
 
+use App\Domain\Learning\ProgressTracker;
 use App\Models\Question;
 use App\Models\QuestionBank;
 use App\Models\Student;
@@ -35,7 +36,7 @@ final class PracticeTest
     /** Sekunde tolerancije na predaju poslije isteka vremena (mreza, sat uredjaja). */
     public const int GRACE_SECONDS = 30;
 
-    public function __construct(private readonly SpacedRepetition $review) {}
+    public function __construct(private readonly SpacedRepetition $review, private readonly ProgressTracker $learning) {}
 
     public function start(Student $student, string $bankId, string $mode = 'exam', ?string $area = null): TestAttempt
     {
@@ -84,19 +85,8 @@ final class PracticeTest
         }
         $questions = $picked
             ->filter(fn (Question $question): bool => $this->eligible($question, $bank))
-            ->map(fn (Question $question): array => [
-                'id' => $question->id,
-                'text' => $question->question_text,
-                'area' => $question->area,
-                'category' => $question->category,
-                'explanation' => $question->explanation,
-                'image' => $question->image,
-                'points' => $bank->weighted_scoring ? max(1, $question->points) : 1,
-                'multiple' => $question->options->where('is_correct', true)->count() > 1,
-                'options' => $question->options->map(fn ($option): array => [
-                    'id' => $option->id, 'text' => $option->option_text, 'correct' => $option->is_correct, 'sort_order' => $option->sort_order,
-                ])->all(),
-            ])->values()->all();
+            ->map(fn (Question $question): array => $this->snapshotRow($question, $bank))
+            ->values()->all();
 
         if ($questions === []) {
             throw ValidationException::withMessages(['bank' => __(match ($mode) {
@@ -233,10 +223,33 @@ final class PracticeTest
             'status' => 'completed', 'score' => $score, 'max_score' => $max, 'finished_at' => now(), 'timed_out' => $timedOut,
             'passed' => $attempt->pass_percent !== null ? $score * 100 >= $attempt->pass_percent * $max : null,
         ]);
+        $this->learning->recordQuiz($attempt);
+    }
+
+    /**
+     * Red snimka pitanja u pokusaju (tekst, opcije i bodovi u trenutku pocetka). Koristi i kviz teme (LessonQuiz).
+     *
+     * @return array<string, mixed>
+     */
+    public function snapshotRow(Question $question, QuestionBank $bank): array
+    {
+        return [
+            'id' => $question->id,
+            'text' => $question->question_text,
+            'area' => $question->area,
+            'category' => $question->category,
+            'explanation' => $question->explanation,
+            'image' => $question->image,
+            'points' => $bank->weighted_scoring ? max(1, $question->points) : 1,
+            'multiple' => $question->options->where('is_correct', true)->count() > 1,
+            'options' => $question->options->map(fn ($option): array => [
+                'id' => $option->id, 'text' => $option->option_text, 'correct' => $option->is_correct, 'sort_order' => $option->sort_order,
+            ])->all(),
+        ];
     }
 
     /** Pitanje ulazi u test ako ima bar dvije opcije i tacno jednu tacnu (ili vise tacnih kad banka to dozvoljava). */
-    private function eligible(Question $question, QuestionBank $bank): bool
+    public function eligible(Question $question, QuestionBank $bank): bool
     {
         $correct = $question->options->where('is_correct', true)->count();
 

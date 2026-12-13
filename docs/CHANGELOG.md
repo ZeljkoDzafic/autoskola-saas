@@ -2,6 +2,9 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Modul za učenje (grana `feat/learning-module`, nespojeno)
+- Kursevi, poglavlja i teme teorije sa blokovima (tekst, vlastiti crteži znakova i šema, "zapamti"), verzije i tok odobravanja (neobjavljeno dok stručnjak ne odobri), panel škole i platforme, početni paket od 12 tema (nacrt sa oznakama [PROVJERA]).
+- Portal polaznika (napredak, preduslovi, kviz teme, preporuke "ponovi temu"), obavezne teme i izvještaj za školu, API za mobilnu aplikaciju (6 ruta u OpenAPI ugovoru); migracija 070 (6 novih tabela, FORCE RLS).
 ## Integracija simulatora i evidencija vožnje (grana `feat/simulator-integration`, nespojeno)
 - API za simulator (`/simulator/v1`): jednokratni kod iz portala -> token samo za simulator; dodijeljeni scenariji sa pravilima; rezultat sesije idempotentno po `sessionId` sa serverskim bodovima i `passed`; kokpit stanica sa API ključem škole (`simulator:station`) i offline sinhronizacijom. Ugovor u OpenAPI-ju i `/api-docs`; v1 ugovor kopiran u repo simulatora (lokalna grana).
 - Šest novih tabela (migracija 080, FORCE RLS): katalog scenarija, dodjele, sesije, prekršaji, vožnja u stvarnom autu (ocjene vještina, potpisi), evidencija pravog ispita (školska evidencija, ne službeni dokument).

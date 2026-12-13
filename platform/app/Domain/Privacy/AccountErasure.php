@@ -78,6 +78,8 @@ final class AccountErasure
                 DB::table('messaging_consents')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_deadlines')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('student_question_state')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('learning_progress')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
+                DB::table('learning_assignments')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 // Simulator: rezultati i dodjele se brisu (prekrsaji kaskadno); voznja i ispiti ostaju kao skolska evidencija, ali bez slobodnog teksta.
                 DB::table('simulator_assignments')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();
                 DB::table('simulator_sessions')->where('organization_id', $organizationId)->where('student_id', $student->id)->delete();

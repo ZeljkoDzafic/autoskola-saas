@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\SimulatorApiController;
 use App\Http\Controllers\Api\SimulatorStationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Public\ExamController;
+use App\Http\Controllers\Public\LearningController;
 use App\Http\Controllers\Public\ProgressController;
 use App\Http\Controllers\Public\QuestionBankController;
 use App\Http\Controllers\Public\SchoolController;
@@ -69,6 +70,14 @@ Route::middleware(['auth:sanctum', 'ability:student', 'tenant:student'])->group(
     Route::get('/public/student/deadlines', [StudentInsightsController::class, 'deadlines'])->name('public.student.deadlines');
     Route::get('/public/student/exam-readiness', [StudentInsightsController::class, 'readiness'])->name('public.student.exam-readiness');
     Route::get('/public/student/review', [StudentInsightsController::class, 'review'])->name('public.student.review');
+
+    // Ucenje (teorija): kursevi, teme, napredak i kviz teme (ugovor: contracts/integration-openapi.yaml, tag learning).
+    Route::get('/public/student/learning/courses', [LearningController::class, 'courses'])->name('public.student.learning.courses');
+    Route::get('/public/student/learning/courses/{course}', [LearningController::class, 'course'])->whereUuid('course')->name('public.student.learning.course');
+    Route::get('/public/student/learning/lessons/{lesson}', [LearningController::class, 'lesson'])->whereUuid('lesson')->name('public.student.learning.lesson');
+    Route::get('/public/student/learning/progress', [LearningController::class, 'progress'])->name('public.student.learning.progress');
+    Route::post('/public/student/learning/lessons/{lesson}/progress', [LearningController::class, 'record'])->whereUuid('lesson')->middleware('throttle:60,1')->name('public.student.learning.record');
+    Route::post('/public/student/learning/lessons/{lesson}/quiz', [LearningController::class, 'quiz'])->whereUuid('lesson')->middleware('throttle:30,1')->name('public.student.learning.quiz');
 });
 
 // Integracioni API skole (B4): autentikacija API kljucem skole, ne Sanctum tokenom ni sesijom. Ugovor: contracts/integration-openapi.yaml.

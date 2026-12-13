@@ -1359,6 +1359,138 @@ ALTER TABLE enrollments ADD COLUMN requirements_signed_off_by uuid REFERENCES us
 ALTER TABLE test_attempts DROP CONSTRAINT test_attempts_mode_check;
 ALTER TABLE test_attempts ADD CONSTRAINT test_attempts_mode_check CHECK (mode IN ('exam', 'practice', 'random', 'mistakes', 'due'));
 
+-- Sekcija 70: Modul za ucenje (vidi migraciju 070): kursevi, poglavlja, teme sa blokovima, historija verzija, napredak i obavezne teme.
+-- organization_id NULL = globalni pocetni paket platforme (citljiv svima samo u statusu 'published', pisanje samo uz autoskola.platform_operations).
+-- Objava/odobrenje traze strucni pregled (CHECK reviewed_before_publish). Sve tabele: RLS + FORCE RLS.
+CREATE TABLE learning_courses (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid REFERENCES organizations(id),
+  slug varchar(80) NOT NULL,
+  category varchar(10) NOT NULL,
+  title varchar(200) NOT NULL,
+  summary text,
+  translations jsonb NOT NULL DEFAULT '{}',
+  sort_order integer NOT NULL DEFAULT 0,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'awaiting_review', 'reviewed', 'published', 'archived')),
+  version integer NOT NULL DEFAULT 1 CHECK (version >= 1),
+  reviewed_by uuid REFERENCES users(id),
+  reviewed_at timestamptz,
+  published_at timestamptz,
+  created_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT learning_courses_reviewed_before_publish CHECK (status NOT IN ('reviewed', 'published') OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX learning_courses_slug ON learning_courses (coalesce(organization_id, '00000000-0000-0000-0000-000000000000'::uuid), slug);
+CREATE INDEX learning_courses_org_status ON learning_courses (organization_id, status);
+CREATE INDEX learning_courses_category ON learning_courses (category, sort_order);
+
+CREATE TABLE learning_chapters (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid REFERENCES organizations(id),
+  course_id uuid NOT NULL REFERENCES learning_courses(id) ON DELETE CASCADE,
+  slug varchar(80) NOT NULL,
+  title varchar(200) NOT NULL,
+  summary text,
+  translations jsonb NOT NULL DEFAULT '{}',
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX learning_chapters_slug ON learning_chapters (course_id, slug);
+
+CREATE TABLE learning_lessons (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid REFERENCES organizations(id),
+  slug varchar(80) NOT NULL,
+  course_id uuid NOT NULL REFERENCES learning_courses(id) ON DELETE CASCADE,
+  chapter_id uuid REFERENCES learning_chapters(id) ON DELETE SET NULL,
+  title varchar(200) NOT NULL,
+  summary text,
+  estimated_minutes smallint CHECK (estimated_minutes BETWEEN 1 AND 240),
+  blocks jsonb NOT NULL DEFAULT '[]',
+  question_areas jsonb NOT NULL DEFAULT '[]',
+  prerequisite_ids jsonb NOT NULL DEFAULT '[]',
+  simulator_scenario varchar(60),
+  review_note text,
+  translations jsonb NOT NULL DEFAULT '{}',
+  sort_order integer NOT NULL DEFAULT 0,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'awaiting_review', 'reviewed', 'published', 'archived')),
+  version integer NOT NULL DEFAULT 1 CHECK (version >= 1),
+  reviewed_by uuid REFERENCES users(id),
+  reviewed_at timestamptz,
+  published_at timestamptz,
+  created_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT learning_lessons_reviewed_before_publish CHECK (status NOT IN ('reviewed', 'published') OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX learning_lessons_slug ON learning_lessons (coalesce(organization_id, '00000000-0000-0000-0000-000000000000'::uuid), slug);
+CREATE INDEX learning_lessons_org_status ON learning_lessons (organization_id, status);
+CREATE INDEX learning_lessons_course ON learning_lessons (course_id, sort_order);
+
+CREATE TABLE learning_lesson_revisions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid REFERENCES organizations(id),
+  lesson_id uuid NOT NULL REFERENCES learning_lessons(id) ON DELETE CASCADE,
+  version integer NOT NULL,
+  title varchar(200) NOT NULL,
+  blocks jsonb NOT NULL DEFAULT '[]',
+  status varchar(20) NOT NULL,
+  changed_by uuid REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (lesson_id, version)
+);
+
+CREATE TABLE learning_progress (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  lesson_id uuid NOT NULL REFERENCES learning_lessons(id) ON DELETE CASCADE,
+  lesson_version integer NOT NULL DEFAULT 1,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  last_opened_at timestamptz NOT NULL DEFAULT now(),
+  read_at timestamptz,
+  quiz_attempts integer NOT NULL DEFAULT 0 CHECK (quiz_attempts >= 0),
+  quiz_best_percent smallint CHECK (quiz_best_percent BETWEEN 0 AND 100),
+  quiz_passed_at timestamptz,
+  UNIQUE (organization_id, student_id, lesson_id)
+);
+CREATE INDEX learning_progress_student ON learning_progress (organization_id, student_id, last_opened_at DESC);
+
+CREATE TABLE learning_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  student_id uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  lesson_id uuid NOT NULL REFERENCES learning_lessons(id) ON DELETE CASCADE,
+  assigned_by uuid REFERENCES users(id),
+  due_on date,
+  note varchar(200),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, student_id, lesson_id)
+);
+CREATE INDEX learning_assignments_student ON learning_assignments (organization_id, student_id);
+
+ALTER TABLE test_attempts ADD COLUMN learning_lesson_id uuid REFERENCES learning_lessons(id) ON DELETE SET NULL;
+
+ALTER TABLE learning_courses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_courses FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_courses_scope ON learning_courses USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled' OR (organization_id IS NULL AND status = 'published')) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled');
+ALTER TABLE learning_lessons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_lessons FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_lessons_scope ON learning_lessons USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled' OR (organization_id IS NULL AND status = 'published')) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled');
+ALTER TABLE learning_chapters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_chapters FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_chapters_scope ON learning_chapters USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled' OR (organization_id IS NULL AND EXISTS (SELECT 1 FROM learning_courses c WHERE c.id = course_id AND c.status = 'published'))) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled');
+ALTER TABLE learning_lesson_revisions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_lesson_revisions FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_lesson_revisions_scope ON learning_lesson_revisions USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled') WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid OR current_setting('autoskola.platform_operations', true) = 'enabled');
+ALTER TABLE learning_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_progress FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_progress_scope ON learning_progress USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE learning_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE learning_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY learning_assignments_scope ON learning_assignments USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
 
 -- Sekcija 80: Integracija simulatora i evidencija voznje (vidi migraciju 080): katalog scenarija, dodjele, sesije, prekrsaji, voznja u autu, evidencija pravog ispita (skolska evidencija, nije sluzbeni dokument). Sve FORCE RLS.
 CREATE TABLE simulator_scenarios (

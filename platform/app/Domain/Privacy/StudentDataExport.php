@@ -57,6 +57,8 @@ final class StudentDataExport
             'practice_tests' => $table('test_attempts')->where('student_id', $studentId)->get(['status', 'started_at', 'finished_at', 'score', 'max_score']),
             'deadlines' => $table('student_deadlines')->where('student_id', $studentId)->orderBy('due_on')->get(['kind', 'label', 'due_on', 'done_at']),
             'question_review' => $table('student_question_state')->where('student_id', $studentId)->get(['question_id', 'box', 'due_on', 'times_correct', 'times_wrong', 'last_answered_at']),
+            'learning_progress' => $table('learning_progress')->where('student_id', $studentId)->get(['lesson_id', 'lesson_version', 'started_at', 'last_opened_at', 'read_at', 'quiz_attempts', 'quiz_best_percent', 'quiz_passed_at']),
+            'learning_assignments' => $table('learning_assignments')->where('student_id', $studentId)->get(['lesson_id', 'due_on', 'note', 'created_at']),
             'simulator_sessions' => $table('simulator_sessions')->where('student_id', $studentId)->orderBy('started_at')->get(['id', 'source', 'scenario_key', 'ruleset_key', 'ruleset_version', 'started_at', 'duration_s', 'points', 'passed']),
             'simulator_violations' => DB::table('simulator_violations')->join('simulator_sessions', 'simulator_sessions.id', '=', 'simulator_violations.session_id')
                 ->where('simulator_violations.organization_id', $organizationId)->where('simulator_sessions.organization_id', $organizationId)->where('simulator_sessions.student_id', $studentId)
