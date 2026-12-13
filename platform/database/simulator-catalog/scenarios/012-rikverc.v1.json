@@ -1,0 +1,364 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 10,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "box",
+   "pts": [
+    -1.3,
+    3.6,
+    1.3,
+    8
+   ],
+   "color": "yellow"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "speed",
+   "x": 3.2,
+   "z": 44,
+   "heading": 3.141592653589793,
+   "value": 10
+  }
+ ],
+ "lights": [],
+ "controls": [],
+ "speedZones": [
+  {
+   "id": "rev",
+   "shape": {
+    "rect": [
+     -4,
+     0,
+     4,
+     48
+    ]
+   },
+   "limitKmh": 10
+  }
+ ],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [
+  {
+   "id": "cl-6",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    6,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-6",
+   "kind": "cone",
+   "box": [
+    1.6,
+    6,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-10",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    10,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-10",
+   "kind": "cone",
+   "box": [
+    1.6,
+    10,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-14",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    14,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-14",
+   "kind": "cone",
+   "box": [
+    1.6,
+    14,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-18",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    18,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-18",
+   "kind": "cone",
+   "box": [
+    1.6,
+    18,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-22",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    22,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-22",
+   "kind": "cone",
+   "box": [
+    1.6,
+    22,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-26",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    26,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-26",
+   "kind": "cone",
+   "box": [
+    1.6,
+    26,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-30",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    30,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-30",
+   "kind": "cone",
+   "box": [
+    1.6,
+    30,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-34",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    34,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-34",
+   "kind": "cone",
+   "box": [
+    1.6,
+    34,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-38",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    38,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-38",
+   "kind": "cone",
+   "box": [
+    1.6,
+    38,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cl-42",
+   "kind": "cone",
+   "box": [
+    -1.6,
+    42,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "cr-42",
+   "kind": "cone",
+   "box": [
+    1.6,
+    42,
+    0.4,
+    0.4,
+    0
+   ],
+   "violation": "cone_hit"
+  },
+  {
+   "id": "zid",
+   "kind": "wall",
+   "box": [
+    0,
+    -0.4,
+    5,
+    1.4,
+    0
+   ],
+   "violation": "collision"
+  }
+ ],
+ "parking": [],
+ "traffic": {
+  "lights": {},
+  "agents": []
+ },
+ "route": [
+  {
+   "x": 0,
+   "z": 24,
+   "kmh": 7,
+   "gear": "R"
+  },
+  {
+   "x": 0,
+   "z": 6,
+   "kmh": 6,
+   "gear": "R"
+  },
+  {
+   "x": 0,
+   "z": 5.2,
+   "kmh": 0,
+   "gear": "R",
+   "wait": 1
+  }
+ ],
+ "goals": [
+  "Prebaci u rikverc (R)",
+  "Vozi unazad polako (do 10 km/h) bez dodira čunjeva",
+  "Zaustavi se u označenoj zoni ispred zida"
+ ],
+ "id": "012-rikverc",
+ "title": "Vožnja unazad",
+ "summary": "Vozi unazad pravolinijski između čunjeva i zaustavi se u označenoj zoni (R za rikverc).",
+ "lesson": {
+  "slug": "voznja-unazad",
+  "title": "Vožnja unazad"
+ },
+ "start": {
+  "x": 0,
+  "z": 40,
+  "heading": 0
+ },
+ "maxTimeS": 150,
+ "drivable": [
+  {
+   "rect": [
+    -2.2,
+    0,
+    2.2,
+    46
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -1.2,
+   3.6,
+   1.2,
+   8
+  ],
+  "requireStop": true
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 40,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -70,
+    96.7,
+    -3.5,
+    96.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -70,
+    103.3,
+    -3.5,
+    103.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    -70,
+    100,
+    -3.5,
+    100
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    96.7,
+    70,
+    96.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    103.3,
+    70,
+    103.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    3.5,
+    100,
+    70,
+    100
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -20,
+    -3.3,
+    95.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -20,
+    3.3,
+    95.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -20,
+    0,
+    95.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    104.5,
+    -3.3,
+    260
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    104.5,
+    3.3,
+    260
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    104.5,
+    0,
+    260
+   ],
+   "color": "white"
+  }
+ ],
+ "signs": [],
+ "lights": [],
+ "controls": [
+  {
+   "id": "pr-1",
+   "line": [
+    0,
+    95.5,
+    3.5,
+    95.5
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "yield": {
+    "zone": {
+     "rect": [
+      -4.5,
+      95.5,
+      4.5,
+      104.5
+     ]
+    },
+    "agents": [
+     "vehicle"
+    ],
+    "violation": "priority_right"
+   },
+   "hint": "Nema znakova: vozilo sa desne strane ima prednost."
+  }
+ ],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {},
+  "agents": [
+   {
+    "id": "from-right",
+    "kind": "vehicle",
+    "path": [
+     [
+      55,
+      101.75
+     ],
+     [
+      -60,
+      101.75
+     ]
+    ],
+    "speedKmh": 29,
+    "startWhen": {
+     "near": [
+      1.75,
+      50,
+      10
+     ]
+    }
+   },
+   {
+    "id": "from-left",
+    "kind": "vehicle",
+    "path": [
+     [
+      -55,
+      98.25
+     ],
+     [
+      60,
+      98.25
+     ]
+    ],
+    "speedKmh": 29,
+    "startWhen": {
+     "near": [
+      1.75,
+      52,
+      10
+     ]
+    },
+    "giveWay": [
+     {
+      "s": 50,
+      "zone": {
+       "rect": [
+        -4.5,
+        95.5,
+        4.5,
+        104.5
+       ]
+      },
+      "gapS": 3
+     }
+    ]
+   }
+  ]
+ },
+ "route": [
+  {
+   "x": 1.75,
+   "z": 50,
+   "kmh": 36
+  },
+  {
+   "x": 1.75,
+   "z": 90,
+   "kmh": 25
+  },
+  {
+   "x": 1.75,
+   "z": 125,
+   "kmh": 36
+  },
+  {
+   "x": 1.75,
+   "z": 232,
+   "kmh": 40
+  }
+ ],
+ "goals": [
+  "Priđi raskrsnici umjerenom brzinom (do 40 km/h)",
+  "Ustupi vozilu koje dolazi sa desne strane",
+  "Prođi raskrsnicu i dođi do cilja"
+ ],
+ "id": "003-desno-pravilo",
+ "title": "Raskrsnica bez znakova (prvenstvo desne strane)",
+ "summary": "Na raskrsnici bez znakova ustupi vozilu koje dolazi sa desne strane.",
+ "lesson": {
+  "slug": "prvenstvo-desno",
+  "title": "Prvenstvo prolaza: desno pravilo"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 150,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    260
+   ]
+  },
+  {
+   "rect": [
+    -70,
+    96.5,
+    70,
+    103.5
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   225,
+   3.5,
+   240
+  ]
+ }
+}

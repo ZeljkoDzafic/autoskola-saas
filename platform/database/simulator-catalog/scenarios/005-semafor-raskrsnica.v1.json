@@ -1,0 +1,325 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 50,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -70,
+    116.7,
+    -3.5,
+    116.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -70,
+    123.3,
+    -3.5,
+    123.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    -70,
+    120,
+    -3.5,
+    120
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    116.7,
+    70,
+    116.7
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    123.3,
+    70,
+    123.3
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    3.5,
+    120,
+    70,
+    120
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -20,
+    -3.3,
+    115.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -20,
+    3.3,
+    115.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -20,
+    0,
+    115.5
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    124.5,
+    -3.3,
+    230
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    124.5,
+    3.3,
+    230
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    124.5,
+    0,
+    230
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    0,
+    115.5,
+    3.3,
+    115.5
+   ],
+   "color": "white",
+   "width": 0.45
+  }
+ ],
+ "signs": [],
+ "lights": [
+  {
+   "id": "tl-1",
+   "x": 4.7,
+   "z": 115,
+   "heading": 0,
+   "ctrl": "L1"
+  },
+  {
+   "id": "tl-2w",
+   "x": -6.2,
+   "z": 114.8,
+   "heading": 1.5707963267948966,
+   "ctrl": "L2"
+  },
+  {
+   "id": "tl-2e",
+   "x": 6.2,
+   "z": 125.2,
+   "heading": -1.5707963267948966,
+   "ctrl": "L2"
+  }
+ ],
+ "controls": [
+  {
+   "id": "tl-ctrl",
+   "line": [
+    0,
+    115.5,
+    3.5,
+    115.5
+   ],
+   "dir": [
+    0,
+    1
+   ],
+   "light": {
+    "id": "L1",
+    "red": "red_light",
+    "yellow": "yellow_avoidable"
+   },
+   "hint": "Prati semafor ispred raskrsnice."
+  }
+ ],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [],
+ "obstacles": [],
+ "parking": [],
+ "traffic": {
+  "lights": {
+   "L1": {
+    "green": 10,
+    "yellow": 3,
+    "red": 11
+   },
+   "L2": {
+    "green": 6,
+    "yellow": 2,
+    "red": 16,
+    "offset": 10
+   }
+  },
+  "agents": [
+   {
+    "id": "x-east",
+    "kind": "vehicle",
+    "path": [
+     [
+      70,
+      121.75
+     ],
+     [
+      -70,
+      121.75
+     ]
+    ],
+    "speedKmh": 36,
+    "startS": 0,
+    "repeat": {
+     "everyS": 4.2,
+     "count": 55,
+     "jitterS": 0.8
+    },
+    "speedJitterPct": 4,
+    "obey": [
+     {
+      "lightId": "L2",
+      "s": 65
+     }
+    ]
+   },
+   {
+    "id": "x-west",
+    "kind": "vehicle",
+    "path": [
+     [
+      -70,
+      118.25
+     ],
+     [
+      70,
+      118.25
+     ]
+    ],
+    "speedKmh": 36,
+    "startS": 1,
+    "repeat": {
+     "everyS": 4.6,
+     "count": 50,
+     "jitterS": 0.8
+    },
+    "speedJitterPct": 4,
+    "obey": [
+     {
+      "lightId": "L2",
+      "s": 65
+     }
+    ]
+   }
+  ]
+ },
+ "route": [
+  {
+   "x": 1.75,
+   "z": 60,
+   "kmh": 45
+  },
+  {
+   "x": 1.75,
+   "z": 110,
+   "kmh": 35
+  },
+  {
+   "x": 1.75,
+   "z": 205,
+   "kmh": 45
+  }
+ ],
+ "goals": [
+  "Crveno: stani ispred linije",
+  "Žuto: stani ako možeš bezbjedno",
+  "Prođi na zeleno"
+ ],
+ "id": "005-semafor-raskrsnica",
+ "title": "Semaforizovana raskrsnica",
+ "summary": "Priđi raskrsnici sa semaforom: zeleno prođi, žuto stani ako možeš bezbjedno, crveno stani.",
+ "lesson": {
+  "slug": "semafori",
+  "title": "Semafori i ponašanje pri žutom svjetlu"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 0,
+  "heading": 0
+ },
+ "maxTimeS": 180,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -20,
+    3.5,
+    230
+   ]
+  },
+  {
+   "rect": [
+    -70,
+    116.5,
+    70,
+    123.5
+   ]
+  }
+ ],
+ "finish": {
+  "type": "reach",
+  "rect": [
+   -3.5,
+   195,
+   3.5,
+   210
+  ]
+ }
+}

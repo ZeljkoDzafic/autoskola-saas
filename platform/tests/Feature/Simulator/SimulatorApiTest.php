@@ -43,8 +43,8 @@ final class SimulatorApiTest extends DatabaseTestCase
     private function payload(array $over = []): array
     {
         return $over + [
-            'sessionId' => 'sess-'.bin2hex(random_bytes(6)), 'client' => 'web', 'scenarioId' => '001-stop-semafor', 'scenarioVersion' => '0.1.0',
-            'rulesetId' => 'ilustrativni-b', 'rulesetVersion' => '0.1.0', 'startedAt' => now()->subMinutes(5)->toIso8601String(), 'durationS' => 240,
+            'sessionId' => 'sess-'.bin2hex(random_bytes(6)), 'client' => 'web', 'scenarioId' => '001-stop-semafor', 'scenarioVersion' => '1.0.0',
+            'rulesetId' => 'ilustrativni-b', 'rulesetVersion' => '1.0.0', 'startedAt' => now()->subMinutes(5)->toIso8601String(), 'durationS' => 240,
             'points' => 3, 'passed' => true, 'contentHash' => hash('sha256', random_bytes(8)),
             'violations' => [['type' => 'speeding', 't' => 61.5, 'z' => 140.2, 'note' => '58 km/h u zoni 50']],
         ];
@@ -71,7 +71,7 @@ final class SimulatorApiTest extends DatabaseTestCase
         $this->asSimulator($user);
 
         $item = $this->getJson('/simulator/v1/assignments')->assertOk()->json('data.0');
-        $this->assertSame(['ilustrativni-b', '0.1.0', 5, false], [$item['ruleset']['id'], $item['ruleset']['version'], $item['ruleset']['failAtPoints'], $item['ruleset']['official']]);
+        $this->assertSame(['ilustrativni-b', '1.0.0', 5, false], [$item['ruleset']['id'], $item['ruleset']['version'], $item['ruleset']['failAtPoints'], $item['ruleset']['official']]);
         $this->assertSame([2, 0, false], [$item['requiredPasses'], $item['passes'], $item['completed']]);
         $this->assertSame(3, $item['ruleset']['violations']['speeding']['points']);
     }

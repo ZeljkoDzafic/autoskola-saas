@@ -1,0 +1,188 @@
+{
+ "version": "1.0.0",
+ "ruleset": "ilustrativni-b",
+ "limitKmh": 30,
+ "twoWay": true,
+ "markings": [
+  {
+   "kind": "line",
+   "pts": [
+    -3.3,
+    -10,
+    -3.3,
+    200
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.3,
+    -10,
+    3.3,
+    200
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "dashed",
+   "pts": [
+    0,
+    -10,
+    0,
+    200
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "line",
+   "pts": [
+    3.5,
+    20,
+    3.5,
+    150
+   ],
+   "color": "white"
+  },
+  {
+   "kind": "box",
+   "pts": [
+    3.9,
+    58,
+    6.1,
+    64
+   ],
+   "color": "white"
+  }
+ ],
+ "signs": [
+  {
+   "kind": "no_parking",
+   "x": 7,
+   "z": 100,
+   "heading": 0
+  },
+  {
+   "kind": "parking",
+   "x": 7,
+   "z": 48,
+   "heading": 0
+  }
+ ],
+ "lights": [],
+ "controls": [],
+ "speedZones": [],
+ "signals": [],
+ "oppositeLanes": [],
+ "noStop": [
+  {
+   "id": "zabrana",
+   "shape": {
+    "rect": [
+     3.5,
+     100,
+     6.5,
+     140
+    ]
+   },
+   "violation": "illegal_parking"
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "car-front",
+   "kind": "car",
+   "box": [
+    5,
+    66.2,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  },
+  {
+   "id": "car-back",
+   "kind": "car",
+   "box": [
+    5,
+    55.8,
+    1.8,
+    4.2,
+    0
+   ],
+   "violation": "parking_touch"
+  }
+ ],
+ "parking": [
+  {
+   "id": "p-par",
+   "type": "parallel",
+   "box": [
+    5,
+    61,
+    6.2,
+    2.6
+   ],
+   "heading": 0,
+   "tolerance": {
+    "along": 0.9,
+    "across": 0.6,
+    "angleDeg": 10
+   },
+   "area": {
+    "rect": [
+     3,
+     45,
+     6.6,
+     78
+    ]
+   }
+  }
+ ],
+ "traffic": {
+  "lights": {},
+  "agents": []
+ },
+ "route": [],
+ "goals": [
+  "Pronađi označeno mjesto između parkiranih vozila",
+  "Uđi unazad uz što manje korekcija",
+  "Uključi ručnu kočnicu (H) kada si u mjestu"
+ ],
+ "id": "010-parking-paralelno",
+ "title": "Paralelno parkiranje",
+ "summary": "Parkiraj paralelno između dva parkirana vozila, uključi ručnu kočnicu i zaustavi se.",
+ "lesson": {
+  "slug": "parkiranje",
+  "title": "Parkiranje: paralelno i upravno"
+ },
+ "start": {
+  "x": 1.75,
+  "z": 30,
+  "heading": 0
+ },
+ "maxTimeS": 240,
+ "drivable": [
+  {
+   "rect": [
+    -3.5,
+    -10,
+    3.5,
+    200
+   ]
+  },
+  {
+   "rect": [
+    3.5,
+    20,
+    6.5,
+    150
+   ]
+  }
+ ],
+ "finish": {
+  "type": "park",
+  "spotId": "p-par"
+ }
+}

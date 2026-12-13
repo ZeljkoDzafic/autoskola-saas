@@ -1,0 +1,16 @@
+{
+  "note": "Metapodaci koje Vozacka dodaje scenarijima iz repoa simulatora (kategorija za preporuke, tezina 1-3). Izvorni scenariji ih ne nose; ovo je jedini rucno vodjen fajl kataloga.",
+  "001-stop-semafor": { "category": "intersections", "difficulty": 1 },
+  "002-osnove": { "category": "basics", "difficulty": 1 },
+  "003-desno-pravilo": { "category": "intersections", "difficulty": 2 },
+  "004-znakovi-prvenstva": { "category": "intersections", "difficulty": 2 },
+  "005-semafor-raskrsnica": { "category": "intersections", "difficulty": 2 },
+  "006-kruzni-tok": { "category": "intersections", "difficulty": 3 },
+  "007-pjesacki-prelaz": { "category": "safety", "difficulty": 2 },
+  "008-lijevo-skretanje": { "category": "intersections", "difficulty": 3 },
+  "009-ogranicenja-brzine": { "category": "speed", "difficulty": 1 },
+  "010-parking-paralelno": { "category": "parking", "difficulty": 2 },
+  "011-parking-upravno": { "category": "parking", "difficulty": 1 },
+  "012-rikverc": { "category": "parking", "difficulty": 2 },
+  "013-pretjecanje": { "category": "lane", "difficulty": 3 }
+}

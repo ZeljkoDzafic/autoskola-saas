@@ -1584,6 +1584,21 @@ CREATE TABLE simulator_scenarios (
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (organization_id, key)
 );
+CREATE TABLE simulator_scenario_versions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id),
+  scenario_id uuid NOT NULL REFERENCES simulator_scenarios(id) ON DELETE CASCADE,
+  scenario_key varchar(80) NOT NULL,
+  scenario_version varchar(20) NOT NULL,
+  ruleset_key varchar(80) NOT NULL,
+  ruleset_version varchar(20) NOT NULL,
+  ruleset_official boolean NOT NULL DEFAULT false,
+  fail_at_points integer NOT NULL CHECK (fail_at_points > 0),
+  violation_rules jsonb NOT NULL DEFAULT '{}',
+  retired_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, scenario_key, scenario_version, ruleset_key, ruleset_version)
+);
+CREATE INDEX simulator_scenario_versions_scenario ON simulator_scenario_versions (organization_id, scenario_id);
 CREATE TABLE simulator_assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES organizations(id),
@@ -1678,6 +1693,9 @@ CREATE INDEX real_exam_records_student ON real_exam_records (organization_id, st
 ALTER TABLE simulator_scenarios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE simulator_scenarios FORCE ROW LEVEL SECURITY;
 CREATE POLICY simulator_scenarios_tenant_isolation ON simulator_scenarios USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
+ALTER TABLE simulator_scenario_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE simulator_scenario_versions FORCE ROW LEVEL SECURITY;
+CREATE POLICY simulator_scenario_versions_tenant_isolation ON simulator_scenario_versions USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
 ALTER TABLE simulator_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE simulator_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY simulator_assignments_tenant_isolation ON simulator_assignments USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);

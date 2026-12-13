@@ -1,0 +1,18 @@
+{
+  "id": "ilustrativni-b",
+  "version": "0.1.0",
+  "official": false,
+  "note": "ILUSTRATIVNE vrijednosti za prototip. Nisu iz zvanicnog pravilnika ni obrasca ispita. TREBA PROVJERU prije bilo koje upotrebe u nastavi.",
+  "violations": {
+    "stop_not_made": { "label": "Nisi se zaustavio ispred znaka STOP", "points": 5, "critical": true },
+    "red_light": { "label": "Prošao si kroz crveno svjetlo", "points": 5, "critical": true },
+    "speeding": { "label": "Prekoračenje dozvoljene brzine", "points": 3, "critical": false },
+    "off_road": { "label": "Izlazak sa kolovoza", "points": 2, "critical": false }
+  },
+  "scoring": {
+    "failAtPoints": 5,
+    "speedToleranceKmh": 3,
+    "stopSpeedMs": 0.3,
+    "offRoadGraceS": 1.0
+  }
+}

@@ -12,6 +12,7 @@ use App\Domain\Payments\MonriGateway;
 use App\Domain\Payments\MonriRefundGateway;
 use App\Domain\Payments\PaymentGateway;
 use App\Domain\Payments\RefundGateway;
+use App\Domain\Simulator\CatalogSource;
 use App\Http\Middleware\ScopePracticeUpdates;
 use App\Models\AccessAuditLog;
 use App\Models\BookingSetting;
@@ -172,6 +173,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->extend('translation.loader', static fn (Loader $loader): Loader => new SerbianLatinTranslationLoader($loader));
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(CatalogSource::class);
         $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
         $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
             ? new FakeRefundGateway
