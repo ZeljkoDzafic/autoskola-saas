@@ -60,6 +60,7 @@ class ExamRequirementSettingResource extends PracticeResource
             TextInput::make('min_driving_minutes')->label(__('smart.requirements.driving_minutes'))->integer()->minValue(0)->maxValue(100000),
             TextInput::make('min_theory_hours')->label(__('smart.requirements.theory_hours'))->numeric()->minValue(0)->maxValue(1000),
             TextInput::make('min_simulator_minutes')->label(__('smart.requirements.simulator_minutes'))->integer()->minValue(0)->maxValue(100000),
+            TextInput::make('min_simulator_passed_sessions')->label(__('smart.requirements.simulator_passes'))->integer()->minValue(0)->maxValue(1000),
             TextInput::make('min_passed_practice_tests')->label(__('smart.requirements.passed_tests'))->integer()->minValue(0)->maxValue(1000),
             Toggle::make('require_signoff')->label(__('smart.requirements.signoff'))->columnSpanFull(),
             TextInput::make('note')->label(__('smart.requirements.note'))->maxLength(300)->columnSpanFull(),
@@ -73,6 +74,7 @@ class ExamRequirementSettingResource extends PracticeResource
             TextColumn::make('min_driving_minutes')->label(__('smart.requirements.driving_minutes'))->placeholder('-'),
             TextColumn::make('min_theory_hours')->label(__('smart.requirements.theory_hours'))->placeholder('-'),
             TextColumn::make('min_simulator_minutes')->label(__('smart.requirements.simulator_minutes'))->placeholder('-'),
+            TextColumn::make('min_simulator_passed_sessions')->label(__('smart.requirements.simulator_passes'))->placeholder('-'),
             TextColumn::make('min_passed_practice_tests')->label(__('smart.requirements.passed_tests'))->placeholder('-'),
             IconColumn::make('require_signoff')->label(__('smart.requirements.signoff'))->boolean(),
         ])->defaultSort('category');

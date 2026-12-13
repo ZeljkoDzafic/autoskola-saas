@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Driving\DrivingLog;
 use App\Domain\Guardians\GuardianAccess;
 use App\Domain\Skills\SkillRatings;
+use App\Domain\Simulator\SimulatorInsights;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Lesson;
@@ -42,6 +44,8 @@ final class GuardianView
                     ->whereHas('enrollment', fn ($q) => $q->where('organization_id', $organizationId)->where('student_id', $student->id))
                     ->orderBy('starts_at')->limit(20)->get(),
                 'skills' => $this->skillMaps($student),
+                'sim' => app(SimulatorInsights::class)->summary($student, 1),
+                'driving' => app(DrivingLog::class)->summary($student),
                 'exams' => Exam::query()->where('organization_id', $organizationId)->where('student_id', $student->id)->orderBy('scheduled_at')->limit(10)->get(),
             ];
         }));
