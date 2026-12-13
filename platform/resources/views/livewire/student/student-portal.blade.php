@@ -7,6 +7,7 @@
         </form>
     </header>
     <nav class="portal-nav" aria-label="{{ __('landing.navigation') }}">
+        <a class="signpost signpost-go" href="{{ route('student.learning.index') }}">{{ __('learning.portal.title') }}</a>
         <a class="signpost signpost-go" href="{{ route('student.tests.index') }}">{{ __('training.tests') }}</a>
         <a class="signpost signpost-go" href="{{ route('student.booking.index') }}">{{ __('selfbooking.title') }}</a>
         <a class="signpost signpost-go" href="{{ route('student.simulator.index') }}">{{ __('simulator.portal.title') }}</a>

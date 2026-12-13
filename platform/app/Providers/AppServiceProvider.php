@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\Plans\EntitlementService;
+use App\Domain\Learning\LessonRevisions;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Payments\FakeRefundGateway;
 use App\Domain\Payments\MonriGateway;
@@ -23,6 +24,9 @@ use App\Models\Instructor;
 use App\Models\InstructorAvailability;
 use App\Models\Invoice;
 use App\Models\InvoiceInstallment;
+use App\Models\LearningAssignment;
+use App\Models\LearningCourse;
+use App\Models\LearningLesson;
 use App\Models\Lesson;
 use App\Models\LessonRequest;
 use App\Models\LessonWaitlistEntry;
@@ -65,6 +69,9 @@ use App\Policies\ExamRequirementSettingPolicy;
 use App\Policies\InstructorAvailabilityPolicy;
 use App\Policies\InstructorPolicy;
 use App\Policies\InvoicePolicy;
+use App\Policies\LearningAssignmentPolicy;
+use App\Policies\LearningCoursePolicy;
+use App\Policies\LearningLessonPolicy;
 use App\Policies\LessonPolicy;
 use App\Policies\LessonRequestPolicy;
 use App\Policies\LocationPolicy;
@@ -112,6 +119,9 @@ use Livewire\Livewire;
 class AppServiceProvider extends ServiceProvider
 {
     private const array AUDITED_WRITE_MODELS = [
+        LearningCourse::class,
+        LearningLesson::class,
+        LearningAssignment::class,
         Location::class,
         Instructor::class,
         Vehicle::class,
@@ -246,6 +256,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VehicleFuelRecord::class, VehicleFuelRecordPolicy::class);
         Gate::policy(StudentDeadline::class, StudentDeadlinePolicy::class);
         Gate::policy(ExamRequirementSetting::class, ExamRequirementSettingPolicy::class);
+        Gate::policy(LearningCourse::class, LearningCoursePolicy::class);
+        Gate::policy(LearningLesson::class, LearningLessonPolicy::class);
+        Gate::policy(LearningAssignment::class, LearningAssignmentPolicy::class);
+        LessonRevisions::register();
         Gate::policy(SimulatorAssignment::class, SimulatorAssignmentPolicy::class);
         Gate::policy(DrivingSession::class, DrivingSessionPolicy::class);
         Gate::policy(RealExamRecord::class, RealExamRecordPolicy::class);
