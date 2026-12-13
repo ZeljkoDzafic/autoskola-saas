@@ -57,6 +57,17 @@ Sve je isključeno dok zastavica i ključevi nisu postavljeni (fail-closed). Taj
 
 Scheduler (`routes/console.php`): `reminders:send` svakih 10 minuta (bez omogućenog kanala ne radi ništa), `vehicles:notify-alerts` dnevno u 07:00. Migracija 046 traži ekstenziju `btree_gist` (`CREATE EXTENSION`); ako postojeći podaci imaju preklapanja instruktora ili vozila, migracija pada i podaci se prvo moraju ispraviti.
 
+## Web simulator (public/simulator)
+
+Izgrađeni web simulator se servira kao `/simulator/index.html` (`SIMULATOR_WEB_URL` zadano pokazuje tu). Build nije u git-u (osim placeholdera `index.html`). Prije izgradnje Docker slike (ili ručno na hostu) pokreni:
+
+```
+SIM_BUILD=1 scripts/simulator-web-sync.sh      # gradi ../autoskola-simulator sa VITE_BASE=/simulator/ i kopira dist
+scripts/simulator-web-sync.sh [putanja/do/dist] # samo kopira postojeći dist
+```
+
+Skripta staje bez izmjena ako dist ne postoji. Poslije izdanja simulatora pokreni i `php artisan simulator:catalog-load` (vidi CF2-03). Provjera sa stvarnim preglednikom ostaje ručna (CF2-08); tok razmjena koda, dodjele i slanje sesije iz klijentskog payload-a pokriva `SimulatorClientFlowTest`.
+
 ## Poznata ograničenja
 
 - Starije tenant tabele nemaju `FORCE ROW LEVEL SECURITY` (novije imaju). Zaštita se oslanja na to da aplikacijska rola nije vlasnik, što `deploy:check` provjerava.

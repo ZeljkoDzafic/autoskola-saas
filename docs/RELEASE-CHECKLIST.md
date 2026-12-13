@@ -11,7 +11,8 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [x] Fiskalizacija (BA FBiH/SRP, RS, MK), Monri, Infobip, Viber, Telegram: sve iza zastavica, isključeno
 - [x] Dizajn (`docs/DESIGN-VOZACKA.md`), preimenovanje (`docs/RENAME-VOZACKA.md`), PWA manifesti učenika i instruktora
 - [x] `scripts/smoke.sh <URL>` (health, glavna, prijava, manifesti, zaglavlja)
-- [ ] Preostalo (`docs/spremnost-proizvoda.md`): klijentska integracija simulatora (ADR 0002 u `autoskola-simulator`), push poruke — ja-kod, kasnije
+- [x] Klijentska integracija simulatora: server (`/simulator/v1`) i web klijent (repo simulatora, grana `feat/close-final-2`) usklađeni, tok pokriva `SimulatorClientFlowTest`; build se kopira skriptom `scripts/simulator-web-sync.sh`
+- [ ] Preostalo (`docs/spremnost-proizvoda.md`): push poruke — ja-kod, kasnije (zavisi od odluke o nativnoj aplikaciji, odjeljak F)
 
 ## B. Za live instancu: verifikacija i redeploy
 - [ ] Pročitati "Promjene od zadnjeg deploya" u `docs/DEPLOYMENT.md`; novi env u `platform/.env.production.example` — ti

@@ -70,6 +70,17 @@ final class SchoolController extends Controller
                 break;
             }
         }
+        $known = false;
+        if ($name === null) {
+            // Poznat grad bez skola: stranica sa praznim stanjem (noindex), ne 404; nepoznat grad je i dalje 404.
+            foreach ((array) config('directory.known_cities', []) as $candidate) {
+                if (is_string($candidate) && Str::slug($candidate) === $city) {
+                    $name = $candidate;
+                    $known = true;
+                    break;
+                }
+            }
+        }
         abort_if($name === null, 404);
         $filters = [
             'city' => $name, 'category' => $request->string('category')->trim()->toString(), 'q' => $request->string('q')->trim()->toString(),
@@ -81,10 +92,12 @@ final class SchoolController extends Controller
         $sort = $sort === 'distance' && $nearLat === null ? 'rating' : $sort;
         $schools = $directory->search($name, $filters['category'], $sort, $filters['q'], $filters['max_price'] === '' ? null : (float) $filters['max_price'], $nearLat, $nearLng);
 
-        return response()->view('public.schools', [
+        $response = response()->view('public.schools', [
             'schools' => $schools, 'cities' => $cities, 'categories' => $categories,
             'filters' => $filters + ['sort' => $sort], 'unclaimed' => $this->unclaimed($profiles, $filters), 'seoCity' => $name, 'near' => $nearLat === null ? null : [$nearLat, $nearLng],
         ]);
+
+        return $known ? $response->header('X-Robots-Tag', 'noindex') : $response;
     }
 
     /** @return array{0: float|null, 1: float|null} koordinate posjetioca (obje ili nijedna); samo za racunanje udaljenosti, ne cuvaju se */

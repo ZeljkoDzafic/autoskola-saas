@@ -63,6 +63,25 @@ final class LearningPanelActionsTest extends DatabaseTestCase
         }
     }
 
+    public function test_translations_are_edited_per_topic_in_the_admin_form_and_served_in_that_language(): void
+    {
+        $this->asStaff();
+        $course = LearningCourse::create(['organization_id' => $this->org->id, 'slug' => 'moj', 'category' => 'B', 'title' => 'Moj kurs']);
+        $lesson = LearningLesson::create(['organization_id' => $this->org->id, 'course_id' => $course->id, 'slug' => 't1', 'title' => 'Tema',
+            'blocks' => [['type' => 'text', 'data' => ['body' => 'Izvorni tekst']]]]);
+
+        Livewire::test(EditLearningLesson::class, ['record' => $lesson->getKey()])
+            ->fillForm(['translations' => ['en' => ['title' => 'Topic', 'summary' => 'Short summary']]])
+            ->call('save')->assertHasNoFormErrors();
+
+        $saved = $lesson->fresh();
+        $this->assertSame('Topic', $saved->translations['en']['title'] ?? null);
+        app()->setLocale('en');
+        $this->assertSame('Topic', $saved->localized('title'));
+        app()->setLocale('hr');
+        $this->assertSame('Tema', $saved->localized('title'), 'jezik bez prijevoda pada na izvorni tekst');
+    }
+
     public function test_publish_is_refused_while_the_lesson_still_carries_a_verification_marker(): void
     {
         $this->asStaff();
