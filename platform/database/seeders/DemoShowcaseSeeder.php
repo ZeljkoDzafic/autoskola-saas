@@ -29,7 +29,7 @@ final class DemoShowcaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->isLocal() && ! config('security.demo_seed_enabled') && ! app()->environment('testing')) {
+        if (! app()->isLocal() && ! config('security.demo_seed_enabled')) {
             throw new \RuntimeException('Demo showcase data is available only locally or when DEMO_SEED_ENABLED=true.');
         }
         $organization = DemoSeeder::DEMO_ORGANIZATION;

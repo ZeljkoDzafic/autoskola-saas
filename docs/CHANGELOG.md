@@ -2,6 +2,12 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Zatvaranje kodnih stavki (grana `feat/close-final`, nespojeno)
+- PHPStan: modul za učenje očišćen, `phpstan-baseline-learning.neon` obrisan; zajednički baseline manji za 174 linije.
+- Preporuke simulatora vezane za teme učenja po slugu; "Nazad na temu" poslije kviza; kopiranje kursa na drugu kategoriju (oznaka [PROVJERA] na svakoj temi).
+- Test "Moj dan" deterministički + test zone škole; testovi radnji panela učenja i roditeljskog pregleda sa simulatorom.
+- 360 px provjera u headless Chromium-u (108 provjera), popravljen skrol na `/api-docs` i koracima kursa; screenshotovi u `marketing/screenshots/`.
+
 ## Talas 4 (grana `feat/wave4`, nespojeno)
 - Rokovi: veza sa ispitom, ICS, obavijest skrbniku uz pristanak; obavijest instruktoru o polaznicima u riziku; opcioni dnevni podsjetnik za ponavljanje.
 - Serije termina vožnje, ocjena vještina po terminu, serija dana, značke i rang lista pod pseudonimom (opt-in), udaljenost škola u imeniku bez provajdera mape; migracija 068 (četiri nove tabele, FORCE RLS); dvije nove API rute i parametri imenika u OpenAPI ugovoru.
