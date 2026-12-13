@@ -89,6 +89,8 @@ Route::middleware(['auth', 'tenant:student'])->group(function (): void {
     Route::get('/student/rang-lista', [StudentProgress::class, 'leaderboard'])->name('student.leaderboard');
     Route::post('/student/rang-lista/ucestvuj', [StudentProgress::class, 'join'])->middleware('throttle:10,1')->name('student.leaderboard.join');
     Route::post('/student/rang-lista/izlaz', [StudentProgress::class, 'leave'])->middleware('throttle:10,1')->name('student.leaderboard.leave');
+});
+
 // Ucenje (teorija): kursevi, teme i kratki kviz; samo objavljen sadrzaj i vlastiti napredak.
 Route::middleware(['auth', 'tenant:student'])->prefix('student/ucenje')->name('student.learning.')->group(function (): void {
     Route::get('/', [Learning::class, 'index'])->name('index');
