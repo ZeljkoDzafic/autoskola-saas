@@ -73,6 +73,10 @@ final class DiscoveryAndClaimsTest extends DatabaseTestCase
             ->assertSee('<meta name="description"', false)->assertSee('ItemList', false)->assertSee('Skola Mostar')
             ->assertSee('<link rel="canonical" href="'.rtrim(config('app.url'), '/').'/autoskole/mostar">', false);
         $this->get('/autoskole/nepoznat')->assertNotFound();
+        $empty = $this->get('/autoskole/tuzla')->assertOk()->assertSee('Tuzla');
+        $this->assertSame('noindex', $empty->headers->get('X-Robots-Tag'));
+        $this->assertNull($this->get('/autoskole/mostar')->headers->get('X-Robots-Tag'));
+        $this->get('/sitemap.xml')->assertDontSee('/autoskole/tuzla', false);
         $this->get('/sitemap.xml')->assertSee('/autoskole/mostar', false);
     }
 

@@ -2,6 +2,11 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Zatvaranje preostalih kodnih stavki (grana `feat/finish-all`, nespojeno)
+- Gradske stranice `/autoskole/{grad}` za poznate gradove bez škola (prazno stanje, noindex, van sitemap-a) umjesto 404.
+- `scripts/simulator-web-sync.sh`: kopira build web simulatora u `public/simulator`; `SimulatorClientFlowTest` (tok portal -> razmjena koda -> dodjele -> sesija iz klijentskog payload-a).
+- Test prijevoda teme kroz admin formu; PHPStan baseline 491 -> 424; audit preostalih stavki u [tasks.md](../.specify/specs/001-competitive-parity/tasks.md).
+
 ## Usklađivanje servera i klijenata simulatora (grana `feat/close-final-2`, nespojeno)
 - Katalog simulatora iz zajedničkog izvora: kopija `shared/` iz repoa simulatora (`database/simulator-catalog`, manifest sa commitom i SHA-256), 13 scenarija i ruleset v1 (23 tipa prekršaja); komande `simulator:catalog-import` i `simulator:catalog-load`.
 - Verzionisanje kataloga (migracija 081): starija izdanja ostaju prihvatljiva za stare klijente i boduju se po svojim pravilima; škole sa v0 katalogom se podižu u mjestu.

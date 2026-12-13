@@ -153,6 +153,28 @@ Nove tabele (sve FORCE RLS + politika, test izolacije): `learning_courses`, `lea
 | L-05 | Škola: obavezne teme (rok), izvještaj napretka po polazniku, CSV | [x] `LearningPanelTest` |
 | L-06 | API (Sanctum, polaznik): kursevi, kurs, tema, napredak, upis napretka, pokretanje kviza; OpenAPI izvor i servirana kopija, test usklađenosti obuhvata rute | [x] `LearningApiTest`, `ApiKeyTest` |
 | L-07 | Privatnost: izvoz i brisanje naloga obuhvataju napredak i dodjele | [x] `LearningPanelTest` |
-| L-08 | Prijevodi sadržaja (osim UI) i kopiranje paketa na druge kategorije (A, C...), veza sa stvarnim scenarijima web simulatora | [~] kopiranje kursa na drugu kategoriju je urađeno (radnja "Kopiraj na drugu kategoriju"; svaka tema dobija oznaku [PROVJERA] pa se ne može objaviti bez pregleda; `LearningPanelActionsTest`); veza prekršaja simulatora sa temom je urađena (SI-15). OTVORENO (stručnjak/Odluka): prijevod samog sadržaja tema na druge jezike i stvarni tekst za kategorije A/C (nije kodni zadatak), stvarni scenariji web simulatora (u repou simulatora) |
+| L-08 | Prijevodi sadržaja (osim UI) i kopiranje paketa na druge kategorije (A, C...), veza sa stvarnim scenarijima web simulatora | [x] kod: kopiranje kursa na drugu kategoriju (`app/Domain/Learning/CourseCloner.php`, radnja "Kopiraj na drugu kategoriju", svaka tema [PROVJERA], `LearningPanelActionsTest`); admin UI za prijevode po jeziku za kurs i temu (`LearningCourseResource`, `LearningLessonResource`, kartice jezika; sačuvanje i čitanje pokriva `LearningPanelActionsTest::test_translations_are_edited_per_topic...`, API `?lang=` u `LearningApiTest`); veza prekršaja sa temom (SI-15). OTVORENO (stručnjak): stvarni tekst za kategorije A/C i prijevod samog sadržaja (nije kodni zadatak) |
 
 Razvrstavanje (nije kod): stručni pregled i odobravanje svake teme (instruktor/pravni stručnjak po državi, entitetu, kantonu, Brčko) = Odluka/Z4; tačnost crteža znakova prema važećem pravilniku = stručni pregled; ručna provjera 360 px na uređaju.
+
+## Dodatno u grani `feat/finish-all` (kod): audit preostalih stavki
+
+Audit svih `[~]` i `[ ]` stavki u ovom i ostalim `tasks.md`, `docs/RELEASE-CHECKLIST.md` (A, C) i `NA-VAMA-2026-12.md`. Razvrstavanje: (a) kod sada, (b) odluka, (c) podešavanje, (d) treća strana/regulatorno, (e) već urađeno. Ovo je preporuka za ljudski pregled, ne definitivan zaključak.
+
+| Stavka | Razvrstavanje | Ishod |
+|---|---|---|
+| L-08 kopiranje kursa na kategoriju (struktura i UI) | (e) | Već urađeno: `CourseCloner`, radnja u panelu, `LearningPanelActionsTest`; checkbox ispravljen |
+| L-08 admin UI za prijevode sadržaja | (e) | Već urađeno (kartice jezika u resursima kursa i teme); dodan test sačuvanja i čitanja |
+| L-08 tekst A/C i prijevod samog sadržaja | (d) | Stručnjak, ne kod |
+| Build web simulatora u `public/simulator` | (a) | `scripts/simulator-web-sync.sh` (+ `SIM_BUILD=1`), `docs/DEPLOYMENT.md`, `.gitignore` za `public/simulator/assets/` |
+| CF2-08 tok razmjena koda -> dodjele -> sesije iz klijentskog payload-a | (a) | `SimulatorClientFlowTest`; provjera stvarnim preglednikom na produkciji ostaje (c) |
+| `ruleset.schema.json` drift (v1 koristi `params`) | (a) | Ažurirano u repou simulatora, lokalna grana `fix/ruleset-schema-v1` (nije pushano) |
+| `/autoskole/tuzla` 404 | (a) | `config/directory.php` `known_cities`: poznat grad bez škola dobija stranicu praznog stanja (noindex, van sitemap-a); nepoznat grad je i dalje 404; test u `DiscoveryAndClaimsTest`. Podaci o školama se ne izmišljaju: popunjavaju ih uvoz profila i preuzimanje |
+| PHPStan zajednički baseline | (a) | 491 -> 424 nalaza (`DownloadRegister`, `ExportPassRate`, `PassRateReport`); ostatak (`BihTemplate`, `SelfBooking`, `ManageOperations`, ...) traži veće tipiziranje ili promjenu ponašanja pa nije dirano |
+| Z1-Z7, T-11, T-15, T-16, T-20, T-22, T-23, T-26, T-27, T-28, B1, B2, B5, T504 | (c)/(d) | Kod gotov; ostaje podešavanje, ugovor ili pravna potvrda kao u samim redovima |
+| T-17, T-24, T-25, T-21 | (b)/(d) | Pilot, obrasci po zemlji, odluka o regionalnim integracijama, fiskalizacija: čovjek/treća strana |
+| W-09 offline vježba u PWA | (b)/(d) | Čeka pravni osnov za sadržaj pitanja (T-23); ne gradi se |
+| T704, T705 | (c)/(d) | Restore drill (podešavanje), pentest (treća strana) |
+| CF2-09, SI-17 | (d) | Službeni izvor bodovanja, pravni pregled |
+| RELEASE-CHECKLIST B, D, E, G, H | (c)/(d) | Operativno: deploy, Coolify, mail, Cloudflare, marketing, pilot |
+| RELEASE-CHECKLIST C | (b) | Odluke vlasnika (planovi, kanali, Monri, fiskalizacija, TOTP, provajderi) |
