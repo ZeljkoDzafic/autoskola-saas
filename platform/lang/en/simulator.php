@@ -27,6 +27,7 @@ return [
         'lane' => 'Practise lane keeping',
     ],
     'reco_count' => ':n violations in the latest sessions',
+    'reco_lesson' => 'Lesson to review: :title',
     'violation' => [
         'stop_not_made' => 'Did not stop at the STOP sign',
         'red_light' => 'Ran a red light',

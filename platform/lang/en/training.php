@@ -2,6 +2,7 @@
 
 return [
     'tests' => 'Practice tests',
+    'back_to_lesson' => 'Back to the lesson',
     'start' => 'Start test',
     'history' => 'My attempts',
     'resume' => 'Resume test',

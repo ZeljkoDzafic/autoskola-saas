@@ -56,7 +56,9 @@ final class ScenarioCatalog
             'scenario' => ['id' => $scenario->key, 'version' => $scenario->version, 'title' => $scenario->title, 'category' => $scenario->category, 'difficulty' => $scenario->difficulty],
             'ruleset' => [
                 'id' => $scenario->ruleset_key, 'version' => $scenario->ruleset_version, 'official' => $scenario->ruleset_official,
-                'failAtPoints' => $scenario->fail_at_points, 'violations' => (object) $scenario->violation_rules,
+                'failAtPoints' => $scenario->fail_at_points,
+                // Ugovor v1 nosi samo bodove i kriticnost; veza prekrsaja sa temom ucenja (`lesson`) ostaje na strani Vozacke.
+                'violations' => (object) array_map(static fn (array $rule): array => ['points' => $rule['points'], 'critical' => $rule['critical']], $scenario->violation_rules),
             ],
         ];
     }

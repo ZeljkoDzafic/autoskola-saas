@@ -54,6 +54,9 @@ return [
         'clone' => 'Kopiraj v mojo šolo',
         'clone_hint' => 'Naredi se kopija kot osnutek. Šola prevzame odgovornost za besedilo: prilagodi ga in ga pred objavo sama strokovno odobri.',
         'cloned' => 'Kopija je narejena kot osnutek.',
+        'copy_category' => 'Kopiraj v drugo kategorijo',
+        'copy_category_hint' => 'Ustvari se osnutek za izbrano kategorijo. Besedilo je napisano za izvorno kategorijo in vsaka tema dobi oznako [PROVJERA]: pred objavo vsebino preglej in prilagodi.',
+        'category_marker' => '[PROVJERA] Tema je kopirana iz kategorije :from v kategorijo :to. Preglej in prilagodi besedilo in risbe za kategorijo :to ter odstrani to opombo.',
     ],
     'lesson' => [
         'nav' => 'Teme učenja',

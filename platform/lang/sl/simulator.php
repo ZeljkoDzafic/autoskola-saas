@@ -27,6 +27,7 @@ return [
         'lane' => 'Vadi vožnjo v pasu',
     ],
     'reco_count' => ':n kršitev v zadnjih sejah',
+    'reco_lesson' => 'Učna tema: :title',
     'violation' => [
         'stop_not_made' => 'Nisi se ustavil pred znakom STOP',
         'red_light' => 'Vožnja skozi rdečo luč',

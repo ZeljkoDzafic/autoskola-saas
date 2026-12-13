@@ -95,6 +95,18 @@ final class LearningPortalTest extends DatabaseTestCase
         $this->assertSame(50, app(LearningCatalog::class)->course($this->student, $this->course)['percent']);
     }
 
+    public function test_attempt_page_and_history_link_back_to_the_lesson_after_the_quiz(): void
+    {
+        $lesson = $this->lessons[0];
+        $this->as()->post('/student/ucenje/tema/'.$lesson->id.'/kviz')->assertRedirect();
+        $attempt = TestAttempt::query()->where('learning_lesson_id', $lesson->id)->firstOrFail();
+        $this->as()->post('/student/testovi/'.$attempt->id, ['answers' => $this->answers($attempt, true)])->assertRedirect();
+
+        $back = route('student.learning.lesson', ['lesson' => $lesson->id]);
+        $this->as()->get('/student/testovi/'.$attempt->id)->assertOk()->assertSee($back, false)->assertSee(__('training.back_to_lesson'));
+        $this->as()->get('/student/testovi')->assertOk()->assertSee($back, false);
+    }
+
     public function test_weak_area_produces_a_repeat_topic_recommendation(): void
     {
         $lesson = $this->lessons[0];

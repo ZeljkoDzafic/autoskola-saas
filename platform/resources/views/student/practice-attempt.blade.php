@@ -2,6 +2,9 @@
     <main class="shell portal-content" id="main">
         <header class="portal-header">
             <a href="{{ route('student.tests.index') }}">{{ __('training.tests') }}</a>
+            @if ($test->learning_lesson_id)
+                <a href="{{ route('student.learning.lesson', ['lesson' => $test->learning_lesson_id]) }}">{{ __('training.back_to_lesson') }}</a>
+            @endif
         </header>
         <h1>{{ $test->status === 'completed' ? __('training.result') : __('training.modes.'.$test->mode) }}</h1>
         @if ($test->status === 'completed')

@@ -8,19 +8,22 @@ use App\Domain\Driving\DrivingLog;
 use App\Domain\Simulator\ScenarioCatalog;
 use App\Domain\Simulator\SimulatorInsights;
 use App\Models\DrivingSession;
+use App\Models\LearningLesson;
 use App\Models\SimulatorAssignment;
+use App\Models\SimulatorScenario;
 use App\Models\SimulatorSession;
 use App\Models\SimulatorViolation;
 use App\Models\Student;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Tests\Concerns\BuildsLearning;
 use Tests\Concerns\BuildsSchool;
 use Tests\DatabaseTestCase;
 
 final class SimulatorPortalTest extends DatabaseTestCase
 {
-    use BuildsSchool;
+    use BuildsLearning, BuildsSchool;
 
     /** @param list<string> $types */
     private function makeSession(Student $student, bool $passed, array $types = [], ?string $at = null): SimulatorSession
@@ -91,6 +94,35 @@ final class SimulatorPortalTest extends DatabaseTestCase
 
         $this->actingAs($user)->get('/student/simulator')->assertOk()
             ->assertSee(__('simulator.reco.intersections'))->assertSee(__('simulator.violation.red_light'))->assertSee('<svg class="sim-chart"', false);
+    }
+
+    public function test_recommendation_links_the_learning_lesson_only_when_its_slug_is_published_for_the_student(): void
+    {
+        $this->school();
+        [$student, $enrollment, $user] = $this->student();
+        $this->makeSession($student, false, ['red_light', 'stop_not_made', 'red_light']);
+        $insights = app(SimulatorInsights::class);
+
+        $this->assertNull($insights->recommendations($student)[0]['lesson'], 'bez objavljene teme nema veze');
+
+        $course = $this->publishedCourse($this->org, 'kurs-sim', 'B', 1);
+        $lesson = LearningLesson::query()->where('course_id', $course->id)->firstOrFail();
+        $this->assertNull($insights->recommendations($student)[0]['lesson'], 'slug se ne poklapa');
+
+        $lesson->forceFill(['slug' => 'raskrsnice-kruzni-tok-semafor'])->save();
+        $reco = $insights->recommendations($student)[0];
+        $this->assertSame(['id' => $lesson->id, 'slug' => 'raskrsnice-kruzni-tok-semafor', 'title' => $lesson->title], $reco['lesson']);
+        $this->actingAs($user)->get('/student/simulator')->assertOk()->assertSee(route('student.learning.lesson', ['lesson' => $lesson->id]), false);
+
+        // slug iz pravila skupa pravila ima prednost pred zadanom mapom
+        $other = LearningLesson::withoutGlobalScopes()->create(['organization_id' => $this->org->id, 'course_id' => $course->id, 'slug' => 'moja-tema', 'title' => 'Moja tema', 'status' => 'published',
+            'blocks' => [['type' => 'text', 'data' => ['body' => 'x']]], 'published_at' => now(), 'reviewed_by' => $lesson->reviewed_by, 'reviewed_at' => now()]);
+        $scenario = SimulatorScenario::query()->where('organization_id', $this->org->id)->where('key', '001-stop-semafor')->firstOrFail();
+        $rules = $scenario->violation_rules;
+        $rules['red_light']['lesson'] = 'moja-tema';
+        $scenario->forceFill(['violation_rules' => $rules])->save();
+        $this->assertSame($other->id, $insights->recommendations($student)[0]['lesson']['id'] ?? null);
+        $this->assertArrayNotHasKey('lesson', (array) ScenarioCatalog::payload($scenario->fresh())['ruleset']['violations']->red_light, 'ugovor v1 ne nosi vezu sa temom');
     }
 
     public function test_assignment_progress_counts_only_passes_since_assignment(): void

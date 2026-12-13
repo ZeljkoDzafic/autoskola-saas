@@ -47,6 +47,15 @@ return [
         'speed' => ['speeding'],
         'lane' => ['off_road', 'wrong_lane'],
     ],
+    // Tip prekrsaja -> slug teme u modulu za ucenje (pocetni paket). Pravilo skupa pravila moze imati vlastiti `lesson` slug koji ima prednost
+    // (violation_rules.<tip>.lesson); veza se pokazuje samo ako tema sa tim slugom postoji i objavljena je za polaznika.
+    'violation_lessons' => [
+        'stop_not_made' => 'raskrsnice-kruzni-tok-semafor',
+        'red_light' => 'raskrsnice-kruzni-tok-semafor',
+        'priority_not_given' => 'prvenstvo-prolaza',
+        'yield_not_given' => 'prvenstvo-prolaza',
+        'speeding' => 'brzina-zaustavni-put',
+    ],
     // Preporuka se daje tek kad je u zadnjih `window` sesija bar `min_count` prekrsaja teme.
     'recommendation' => ['window' => 10, 'min_count' => 3],
 

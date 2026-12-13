@@ -2,7 +2,15 @@
 // Prije upotrebe: npm i puppeteer-core; promijeni B i ORG prema okruženju. Lozinka je demo lozinka iz DemoSeeder-a.
 import puppeteer from 'puppeteer-core';
 const B = process.env.BASE ?? 'http://127.0.0.1:8123', ORG = 'f1200000-0000-4000-8000-000000000001', PW = 'Vozacka-Demo-2026!';
-const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+// CHROME: putanja do Chrome/Chromium (u Dockeru /usr/bin/chromium; zadano macOS Chrome). SHOTS: direktorij za screenshotove (svijetla tema, 360 px).
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: process.env.CHROME ? ['--no-sandbox', '--disable-dev-shm-usage'] : [] });
+const SHOTS = process.env.SHOTS;
+const shot = async (p, scheme, label, path) => {
+  if (!SHOTS || scheme !== 'light') return;
+  const { mkdirSync } = await import('node:fs'); mkdirSync(SHOTS, { recursive: true });
+  const name = (label + '-' + (path || 'home')).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 90);
+  await p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+};
 const probe = () => {
   const vw = document.documentElement.clientWidth, out = [];
   for (const el of document.querySelectorAll('body *')) {
@@ -27,6 +35,18 @@ async function run(label, login, paths) {
       await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0', timeout: 90000 }).catch(() => {}), p.keyboard.press('Enter')]);
     }
     for (const path of paths) {
+      if (path === '@learning') { // prvi kurs, pa prva tema iz tog kursa (ako je paket objavljen)
+        await p.goto(B + '/student/ucenje', { waitUntil: 'networkidle0', timeout: 90000 });
+        for (const [kind, sel] of [['kurs', 'a[href*="/student/ucenje/kurs/"]'], ['tema', 'a[href*="/student/ucenje/tema/"]']]) {
+          const href = await p.evaluate(q => document.querySelector(q)?.href ?? null, sel);
+          if (!href) { console.log(`skip     ${label} ${scheme} learning-${kind} (nema sadrzaja)`); break; }
+          await p.goto(href, { waitUntil: 'networkidle0', timeout: 90000 });
+          const m = await p.evaluate(probe);
+          console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} ${label} ${scheme} learning-${kind} ${new URL(p.url()).pathname} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
+          await shot(p, scheme, label, 'ucenje-' + kind);
+        }
+        continue;
+      }
       if (path === '@attempt') { // pokusaj testa: jedan ispit i jedna vjezba iz prve banke, pa stranica pokusaja
         for (const mode of ['exam', 'practice']) {
           await p.goto(B + '/student/testovi', { waitUntil: 'networkidle0', timeout: 90000 });
@@ -43,6 +63,7 @@ async function run(label, login, paths) {
       await new Promise(r => setTimeout(r, 500));
       const m = await p.evaluate(probe);
       console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} ${label} ${scheme} ${path} status=${r.status()} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
+      await shot(p, scheme, label, path);
     }
     await ctx.close();
   }
@@ -60,6 +81,7 @@ async function demoFlow() {
     const report = async (path) => {
       await new Promise(r => setTimeout(r, 400));
       const m = await p.evaluate(probe);
+      await shot(p, scheme, 'demo', path);
       console.log(`${m.sw > m.vw ? 'OVERFLOW' : 'ok      '} demo ${scheme} ${path} sw=${m.sw}/${m.vw} ${m.sw > m.vw ? JSON.stringify(m.off) : ''}`);
     };
     await p.goto(B + '/demo-test', { waitUntil: 'networkidle0', timeout: 90000 });
@@ -76,6 +98,6 @@ async function demoFlow() {
   }
 }
 if(!process.argv[2]) await demoFlow();
-if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/vjestine', '/student/rang-lista', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '@attempt']);
-await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/pregled-skole', '/practice/dospjele-uplate', '/practice/spremnost-za-ispit', '/practice/rokovi-polaznika', '/practice/serije-termina', '/practice/uslovi-za-ispit', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
+if(!process.argv[2]) await run('student', { url: '/student/prijava', email: 'polaznik@vozacka.test' }, ['/student', '/student/testovi', '/student/vjestine', '/student/rang-lista', '/student/termini', '/student/zakazivanje', '/student/racuni', '/student/privatnost', '/student/ucenje', '@learning', '/student/simulator', '/student/zadaci', '@attempt']);
+await run('practice', { url: '/practice/login', email: 'osoblje@vozacka.test' }, ['/practice', '/practice/lessons', '/practice/students', '/practice/profil-skole', '/practice/vehicles', '/practice/sedmica-vozila', '/practice/pregled-skole', '/practice/dospjele-uplate', '/practice/spremnost-za-ispit', '/practice/rokovi-polaznika', '/practice/serije-termina', '/practice/ucenje-kursevi', '/practice/ucenje-teme', '/practice/ucenje-obavezne-teme', '/practice/ucenje-izvjestaj', '/practice/simulator-dodjele', '/practice/rezultati-simulatora', '/practice/konzola-kokpita', '/practice/voznje', '/practice/pravi-ispiti', '/practice/uslovi-za-ispit', '/practice/price-items', '/practice/question-banks', '/practice/questions', '/instruktor']);
 await b.close();

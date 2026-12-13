@@ -18,6 +18,6 @@ Oznake: `[x]` urađeno u kodu i testirano, `[ ]` nije urađeno, `OTVORENO` = če
 | SI-12 | Portal polaznika: web simulator u okviru, CSP `frame-src` samo konfigurisani izvor, moje sesije i prekršaji, preporuke, vožnja i potvrda | [x] `SimulatorPortalTest` |
 | SI-13 | Privatnost: izvoz podataka i brisanje naloga obuhvataju nove podatke; sesije bez ličnih podataka | [x] `SimulatorPrivacyTest` |
 | SI-14 | Lokalizacija `simulator.php` na 6 jezika; termin umjesto "čas" | [x] `TerminologyTest`, `LocaleTest` |
-| SI-15 | Veza preporuka sa lekcijama modula za učenje | [ ] čeka modul za učenje u mainu (polje `lesson` je `null`) |
-| SI-16 | Skrbnik (T-22): prikaz simulatora i vožnje u roditeljskom pregledu | [ ] nije rađeno |
+| SI-15 | Veza preporuka sa temama modula za učenje: prekršaj -> slug teme (`simulator.violation_lessons`, ili `lesson` u pravilu prekršaja scenarija koje ima prednost); polje `lesson` je `{id, slug, title}` kad tema sa tim slugom postoji i objavljena je za polaznika, inače `null`; link u portalu simulatora; link "Nazad na temu" poslije kviza teme (stranica pokušaja i historija na `/student/testovi`). Ugovor v1 ne nosi `lesson` (rule payload se čisti) | [x] `SimulatorPortalTest`, `LearningPortalTest` |
+| SI-16 | Skrbnik (T-22): prikaz simulatora i vožnje u roditeljskom pregledu | [x] već u `/roditelj/{token}` (sažetak simulatora i vožnje, samo čitanje, bez imena i bodova po prekršaju); dodan test `GuardianAccessTest` |
 | SI-17 | Pravila bodovanja iz službenih izvora, priznavanje simulatora u satnici, obavijest o privatnosti, rok čuvanja rezultata | OTVORENO (stručnjak, pravni pregled Z4) |

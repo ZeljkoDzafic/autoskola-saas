@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $ruleset_version
  * @property bool $ruleset_official
  * @property int $fail_at_points
- * @property array<string, array{points: int, critical: bool}> $violation_rules
+ * @property array<string, array{points: int, critical: bool, lesson?: string}> $violation_rules
  * @property bool $is_active
  */
 class SimulatorScenario extends Model

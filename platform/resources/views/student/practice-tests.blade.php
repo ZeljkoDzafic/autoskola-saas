@@ -140,7 +140,7 @@
                             @else
                                 {{ __('training.resume') }}
                             @endif
-                        </a></li>
+                        </a>@if ($attempt->learning_lesson_id) <a href="{{ route('student.learning.lesson', ['lesson' => $attempt->learning_lesson_id]) }}">{{ __('training.back_to_lesson') }}</a>@endif</li>
                     @endforeach
                 </ul>
             </section>

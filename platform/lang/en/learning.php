@@ -54,6 +54,9 @@ return [
         'clone' => 'Copy to my school',
         'clone_hint' => 'A draft copy is created. The school takes responsibility for the text: adapt it to your jurisdiction and approve it yourself before publishing.',
         'cloned' => 'A draft copy was created.',
+        'copy_category' => 'Copy to another category',
+        'copy_category_hint' => 'A draft is created for the chosen category. The text was written for the source category and every lesson gets a [PROVJERA] marker: review and adapt the content before publishing.',
+        'category_marker' => '[PROVJERA] This lesson was copied from category :from to category :to. Review and adapt the text and drawings for category :to, then remove this note.',
     ],
     'lesson' => [
         'nav' => 'Learning topics',

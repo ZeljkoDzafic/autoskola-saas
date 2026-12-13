@@ -27,6 +27,7 @@ return [
         'lane' => 'Vežbaj vožnju u traci',
     ],
     'reco_count' => ':n prekršaja u poslednjim sesijama',
+    'reco_lesson' => 'Tema za učenje: :title',
     'violation' => [
         'stop_not_made' => 'Nisi se zaustavio ispred znaka STOP',
         'red_light' => 'Prolazak kroz crveno svetlo',
