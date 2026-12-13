@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Practice;
 
 use App\Domain\Reports\PassRateReport;
 use App\Models\Exam;
+use App\Models\User;
 use App\Support\Authorization\InstructorScope;
+use App\Support\Cast;
 use App\Support\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -22,8 +24,14 @@ final class ExportPassRate
         $data = $request->validate(['from' => ['required', 'date_format:Y-m-d'], 'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from']]);
         $orgId = app(TenantContext::class)->id();
         $user = $request->user();
+        abort_unless($user instanceof User && $orgId !== null, 403);
+        $fromText = Cast::str($data['from']);
+        $toText = Cast::str($data['to']);
+        $from = CarbonImmutable::createFromFormat('!Y-m-d', $fromText);
+        $to = CarbonImmutable::createFromFormat('!Y-m-d', $toText);
+        abort_if($from === null || $to === null, 422);
         $own = InstructorScope::restricted($user) ? (InstructorScope::instructorId($user) ?? '00000000-0000-0000-0000-000000000000') : null;
-        $result = $report->build($orgId, CarbonImmutable::createFromFormat('!Y-m-d', $data['from']), CarbonImmutable::createFromFormat('!Y-m-d', $data['to']), $own);
+        $result = $report->build($orgId, $from, $to, $own);
 
         DB::table('access_audit_logs')->insert([
             'actor_user_id' => $user->id, 'acting_organization_id' => $orgId, 'action' => 'reports.pass_rate_exported',
@@ -32,7 +40,11 @@ final class ExportPassRate
 
         return response()->streamDownload(function () use ($result): void {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF");
+            /** @param list<array<string, mixed>> $rows */
             $section = function (string $title, array $rows, bool $label = false) use ($out): void {
                 fputcsv($out, [$title], escape: '');
                 fputcsv($out, array_filter([__('passreport.group'), $label ? __('passreport.label') : null, __('passreport.passed'), __('passreport.failed'), __('passreport.rate')], fn ($v) => $v !== null), escape: '');
@@ -47,7 +59,7 @@ final class ExportPassRate
             $section(__('passreport.trend'), $result['trend']);
             fputcsv($out, [__('passreport.no_shows'), __('passreport.exams').': '.$result['no_shows']['exams'], __('passreport.lessons').': '.$result['no_shows']['lessons'], __('passreport.theory').': '.$result['no_shows']['theory']], escape: '');
             fclose($out);
-        }, "pass-rate-{$data['from']}-{$data['to']}.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+        }, "pass-rate-{$fromText}-{$toText}.csv", ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
     }
 
     private function cell(string $text): string
