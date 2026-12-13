@@ -45,3 +45,13 @@ Oznake: `[x]` urađeno u kodu i testirano, `[ ]` nije urađeno, `OTVORENO` = če
 | CF2-07 | Repo simulatora (grana `feat/close-final-2`): web klijent šalje stvarni ugovor (camelCase, ravno tijelo, `contentHash`, odgovori u `{data}`, 409 = odbijeno), isti SHA-256 `contentHash` kao C# uz zajedničke vektore, `shared/contracts/vozacka-api.v1.yaml` prepisan, ADR 0009 | [x] vitest |
 | CF2-08 | Poslije spajanja oba repoa: na produkciji pokrenuti `php artisan simulator:catalog-load` (ili čekati prvu upotrebu škole) i provjeriti sa stvarnim web klijentom end-to-end (razmjena koda, dodjele, slanje sesije) | [x] kod: tok iz klijentskog payload-a pokriva `SimulatorClientFlowTest`; skripta `scripts/simulator-web-sync.sh` kopira build u `public/simulator` (`docs/DEPLOYMENT.md`). OTVORENO (deploy): pokrenuti skriptu, `simulator:catalog-load` i provjeriti stvarnim preglednikom |
 | CF2-09 | Pragovi i bodovi pravila v1 su ILUSTRATIVNI; službeni izvor i pravni pregled ostaju kao u SI-17 | OTVORENO (stručnjak) |
+
+## Produkcijsko izdanje web simulatora (grana `feat/simulator-production`)
+
+| ID | Opis | Status |
+|---|---|---|
+| SP-01 | Komanda `simulator:publish-build {zip\|dir}`: SHA-256, manifest, kompatibilnost sa katalogom, `public/simulator/<verzija>/`, pokazivač `current`, zadržavanje prethodne 2 verzije, `--rollback` | [x] `SimulatorBuildTest` |
+| SP-02 | Ruta `/simulator-app/{path}` (zaglavlja: immutable za hash fajlove, no-cache za index/manifest, CSP bez inline skripti, `X-Frame-Options: SAMEORIGIN`); portal učitava `current` i prosljeđuje `parent_origin` | [x] `SimulatorBuildTest` |
+| SP-03 | `token_expired` -> `POST /student/simulator/kod` -> `vozacka:init` sa novim kodom | [x] `SimulatorBuildTest` (serverska strana); skripta u iframe-u provjerena u pregledniku samo u simulatoru sa lažnim roditeljem |
+| SP-04 | E2E tok: portal kod -> razmjena -> zadaci -> POST sesije (idempotentno) -> rezultat u portalu | [x] `SimulatorBuildTest::test_end_to_end_*` |
+| SP-05 | Objava builda na produkciji i ručni test (laptop, volan, Safari) | OTVORENO (ti) |
