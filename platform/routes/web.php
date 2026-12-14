@@ -4,6 +4,7 @@ use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Instructor\MyDay;
 use App\Http\Controllers\Payments\MonriCallback;
+use App\Http\Controllers\Payments\SubscriptionWebhook;
 use App\Http\Controllers\Platform\ManageDirectory;
 use App\Http\Controllers\Platform\ManageOperations;
 use App\Http\Controllers\Platform\OnboardSchool;
@@ -184,6 +185,7 @@ Route::middleware(['auth', 'tenant:staff'])->prefix('instruktor')->name('instruc
     Route::post('/predavanje/{class}', [MyDay::class, 'recordTheory'])->whereUuid('class')->middleware('throttle:60,1')->name('theory.record');
 });
 
+Route::post('/placanje/pretplata/{driver}/webhook', SubscriptionWebhook::class)->where('driver', '[a-z]{3,16}')->middleware('throttle:120,1')->name('payments.subscription.webhook');
 Route::post('/placanje/monri/{organization}/callback', MonriCallback::class)->whereUuid('organization')->middleware('throttle:120,1')->name('payments.monri.callback');
 
 // Roditeljski pregled (T-22): tajna veza, read-only, bez sesije.

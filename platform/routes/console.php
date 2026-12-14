@@ -7,6 +7,9 @@ Schedule::command('lessons:send-reminders')->everyTenMinutes()->withoutOverlappi
 
 Schedule::command('reminders:send')->everyTenMinutes()->withoutOverlapping(10);
 
+// Podsjetnik za otvorene rucne naloge za uplatu pretplate (docs/PAYMENTS.md); najvise jednom dnevno po nalogu.
+Schedule::command('payments:remind-subscriptions')->dailyAt('09:00')->withoutOverlapping(30);
+
 Schedule::command('plans:expire-trials')->dailyAt('02:30')->withoutOverlapping(30);
 
 Schedule::command('accounts:process-erasures')->dailyAt('03:10')->withoutOverlapping(30);

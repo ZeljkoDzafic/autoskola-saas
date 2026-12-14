@@ -2,6 +2,10 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Zamjenjivi payment gateway (grana `feat/payment-gateways`, nespojeno)
+- `PAYMENTS_DRIVER=manual|monri|stripe` (zadano `manual`, fail-closed) upravlja i pretplatom škole i online plaćanjem računa polaznika; interfejs `PaymentGateway`, `PaymentGatewayManager`, jedinstven model `subscription_payments` + idempotentan webhook, događaj `payment.confirmed`. Vidi [PAYMENTS.md](PAYMENTS.md).
+- Ručno plaćanje pretplate: nalog sa pozivom na broj i podacima iz `LEGAL_COMPANY_*`, rok, podsjetnik (`payments:remind-subscriptions`), platformska stranica „Uplate pretplata“ sa akcijom „Označi plaćeno“ i audit zapisom.
+
 ## Zatvaranje preostalih kodnih stavki (grana `feat/finish-all`, nespojeno)
 - Gradske stranice `/autoskole/{grad}` za poznate gradove bez škola (prazno stanje, noindex, van sitemap-a) umjesto 404.
 - `scripts/simulator-web-sync.sh`: kopira build web simulatora u `public/simulator`; `SimulatorClientFlowTest` (tok portal -> razmjena koda -> dodjele -> sesija iz klijentskog payload-a).

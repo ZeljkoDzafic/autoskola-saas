@@ -8,6 +8,12 @@ use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Learning\LessonRevisions;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Payments\FakeRefundGateway;
+use App\Domain\Payments\Gateway\Drivers\DisabledGateway;
+use App\Domain\Payments\Gateway\Drivers\ManualGateway;
+use App\Domain\Payments\Gateway\Drivers\MonriGateway as MonriDriver;
+use App\Domain\Payments\Gateway\Drivers\StripeGateway;
+use App\Domain\Payments\Gateway\PaymentGateway as SubscriptionGateway;
+use App\Domain\Payments\Gateway\PaymentGatewayManager;
 use App\Domain\Payments\MonriGateway;
 use App\Domain\Payments\MonriRefundGateway;
 use App\Domain\Payments\PaymentGateway;
@@ -174,10 +180,23 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->singleton(CatalogSource::class);
-        $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
+        // Online placanje racuna polaznika: Monri je dostupan samo kad je PAYMENTS_DRIVER=monri (izbor provajdera je konfiguracija).
+        $this->app->bind(PaymentGateway::class, static function (): PaymentGateway {
+            $config = (array) config('payments.monri', []);
+            if (config('payments.driver') !== 'monri') {
+                $config['enabled'] = false;
+            }
+
+            return new MonriGateway($config);
+        });
+
+        // Naplata pretplate skole: driver iz config/payments.php (manual|monri|stripe, zadano manual); nepoznat driver = DisabledGateway.
+        $this->app->tag([ManualGateway::class, MonriDriver::class, StripeGateway::class], 'payment.gateways');
+        $this->app->singleton(PaymentGatewayManager::class, fn ($app): PaymentGatewayManager => new PaymentGatewayManager($app->tagged('payment.gateways')));
+        $this->app->bind(SubscriptionGateway::class, fn ($app): SubscriptionGateway => $app->make(PaymentGatewayManager::class)->lookup($app->make(PaymentGatewayManager::class)->configuredDriver()) ?? new DisabledGateway);
         $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
             ? new FakeRefundGateway
-            : new MonriRefundGateway(config()->array('payments.monri', [])));
+            : new MonriRefundGateway(config('payments.driver') === 'monri' ? config()->array('payments.monri', []) : ['enabled' => false] + config()->array('payments.monri', [])));
         $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 

@@ -26,7 +26,7 @@ final class MonriTest extends DatabaseTestCase
 
     private function enable(): void
     {
-        config(['payments.monri' => self::CONFIG]);
+        config(['payments.driver' => 'monri', 'payments.monri' => self::CONFIG]);
     }
 
     /** @return array{0: Student, 1: Invoice} */
