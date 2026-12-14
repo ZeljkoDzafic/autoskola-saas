@@ -24,7 +24,7 @@ final class SeoController extends Controller
     public function sitemap(): Response
     {
         $base = rtrim(config()->string('app.url'), '/');
-        $urls = [$base.'/', $base.'/skole', $base.'/student/prijava', $base.'/demo-test'];
+        $urls = [$base.'/', $base.'/skole', $base.'/cijene', $base.'/student/prijava', $base.'/demo-test'];
         // Imenik: stranica po gradu i profil svake aktivne skole.
         $cities = collect([...app(SchoolDirectory::class)->cities(), ...app(ProfileDirectory::class)->cities()])->map(fn (string $c): string => Str::slug($c))->unique();
         foreach ($cities as $slug) {

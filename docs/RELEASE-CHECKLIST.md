@@ -30,7 +30,7 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Ručni test simulatora na laptopu/volanu/Safari (FPS, osjećaj vožnje) — ti
 
 ## C. Odluke vlasnika
-- [ ] Planovi, cijene i probni period; `PLANS_SELF_SERVE_BILLING` (zadano false) — ti
+- [ ] Planovi, cijene i probni period; `PLANS_SELF_SERVE_BILLING` (zadano false) — ti. Javna stranica `/cijene` postoji i čita `config/pricing.php`; cijene su postavljene kao PREPORUKA od 2026-12-14 (start 69 KM (35 EUR), pro 139 KM (71 EUR), business 249 KM (127 EUR) mjesečno; izvor `CIJENE-TRZISTE-2026-12.md`). Prije objave: potvrda cijena (preporuka, nije konačna odluka), `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
 - [ ] Koji se kanali uključuju (SMS, Viber, Telegram); zadano ništa — ti
 - [ ] Monri: ugovor i potvrda potpisa callbacka; `MONRI_ENABLED` ostaje false do tada — ti
 - [ ] Fiskalizacija po zemlji: uključiti tek uz pravnu potvrdu — ti

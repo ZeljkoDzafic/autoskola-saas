@@ -9,6 +9,7 @@ use App\Filament\Platform\Pages\RetentionOverview;
 use App\Filament\Platform\Resources\Organizations\OrganizationResource;
 use App\Filament\Platform\Resources\SchoolReviews\SchoolReviewResource;
 use App\Filament\Platform\Resources\Users\UserResource;
+use App\Filament\Platform\Widgets\PricingOverviewWidget;
 use App\Filament\Shared\Pages\Profile;
 use App\Support\Authorization\StaffMfa;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -39,6 +40,7 @@ class PlatformPanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
+            ->widgets([PricingOverviewWidget::class])
             ->pages([Dashboard::class, PlatformOperations::class, RetentionOverview::class, DirectoryRequests::class, LearningStarterPack::class])
             ->middleware([
                 'web',
