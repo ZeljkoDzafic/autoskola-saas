@@ -2,6 +2,10 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Rotacija e-pošte (grana `feat/mail-rotation`, nespojeno)
+- `MAIL_MAILER=rotating`: rotacija besplatnih SMTP provajdera sa kvotama po satu/danu/mjesecu, rezervom za kritične poruke, circuit breakerom i trajnim agregatima (`mail_rotation_stats`, migracija 082); komande `mail:rotation:status` i `mail:rotation:check`; stranica "Pošta" u panelu Platforma. Preuzeto iz veterinar-saas, vidi [MAIL-ROTATION.md](MAIL-ROTATION.md).
+- Oznake prioriteta na postojećim porukama (kod za potvrdu naloga i zahtjeve za brisanje/izvoz = kritično, obavijesti = normalno); Filament poruke za prijavu kodom i reset lozinke se označavaju kao kritične.
+
 ## Zatvaranje preostalih kodnih stavki (grana `feat/finish-all`, nespojeno)
 - Gradske stranice `/autoskole/{grad}` za poznate gradove bez škola (prazno stanje, noindex, van sitemap-a) umjesto 404.
 - `scripts/simulator-web-sync.sh`: kopira build web simulatora u `public/simulator`; `SimulatorClientFlowTest` (tok portal -> razmjena koda -> dodjele -> sesija iz klijentskog payload-a).

@@ -1712,3 +1712,16 @@ ALTER TABLE real_exam_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE real_exam_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY real_exam_records_tenant_isolation ON real_exam_records USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
 ALTER TABLE exam_requirement_settings ADD COLUMN min_simulator_passed_sessions integer CHECK (min_simulator_passed_sessions >= 0);
+CREATE TABLE mail_rotation_stats (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider varchar(40) NOT NULL,
+  bucket_hour timestamptz NOT NULL,
+  priority varchar(16) NOT NULL,
+  outcome varchar(40) NOT NULL,
+  count integer NOT NULL DEFAULT 0,
+  duration_ms_total bigint NOT NULL DEFAULT 0,
+  created_at timestamptz,
+  updated_at timestamptz,
+  CONSTRAINT mail_rotation_stats_unique UNIQUE (provider, bucket_hour, priority, outcome)
+);
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON mail_rotation_stats (bucket_hour);
