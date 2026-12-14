@@ -8,6 +8,7 @@ use App\Domain\Billing\Plans\PlanCatalog;
 use App\Filament\Platform\Resources\Organizations\Pages\ListOrganizations;
 use App\Filament\Shared\Support\StatusTone;
 use App\Models\Organization;
+use App\Support\Geo\Filament\GeoFields;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -45,7 +46,7 @@ class OrganizationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            TextInput::make('city')->label(__('directory.city'))->maxLength(80),
+            ...GeoFields::city('city', 'city_id', null, null, 80),
             Select::make('subscription_plan')->label(__('subscription.plan'))->options(fn (): array => collect(app(PlanCatalog::class)->codes())->mapWithKeys(fn (string $c): array => [$c => $c])->all())->in(fn (): array => app(PlanCatalog::class)->codes()),
             Select::make('subscription_status')->label(__('practice.fields.status'))
                 ->options(collect(['unconfigured', 'trial', 'active', 'past_due', 'cancelled'])
@@ -77,7 +78,7 @@ class OrganizationResource extends Resource
                 ->action(fn (Organization $record): bool => $record->update(['status' => 'active'])),
             EditAction::make()->label(__('subscription.title'))->button()->mutateRecordDataUsing(
                 fn (array $data, Organization $record): array => $data + $record->only([
-                    'city', 'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
+                    'city', 'city_id', 'subscription_plan', 'subscription_status', 'subscription_amount', 'subscription_currency', 'subscription_period_ends_on',
                 ]),
             ),
         ])->columns([

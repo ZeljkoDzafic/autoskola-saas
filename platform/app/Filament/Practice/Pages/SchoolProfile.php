@@ -7,6 +7,7 @@ namespace App\Filament\Practice\Pages;
 use App\Domain\Directory\SchoolGallery;
 use App\Filament\Practice\Support\PracticeNavigationGroup;
 use App\Models\User;
+use App\Support\Geo\Filament\GeoFields;
 use App\Support\Tenancy\TenantContext;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -108,9 +109,9 @@ final class SchoolProfile extends Page
                     }
                 }),
             Action::make('edit')->modalDescription(__('hybrid.profile.help'))
-                ->fillForm(fn (): array => (array) DB::table('organizations')->where('id', app(TenantContext::class)->id())->first(['city', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'latitude', 'longitude']))
+                ->fillForm(fn (): array => (array) DB::table('organizations')->where('id', app(TenantContext::class)->id())->first(['city', 'city_id', 'description', 'contact_phone', 'contact_email', 'opening_hours', 'latitude', 'longitude']))
                 ->schema([
-                    TextInput::make('city')->label(__('directory.city'))->maxLength(80),
+                    ...GeoFields::city('city', 'city_id', null, null, 80),
                     Textarea::make('description')->label(__('hybrid.about'))->maxLength(2000),
                     TextInput::make('contact_phone')->label(__('hybrid.phone'))->tel()->maxLength(40),
                     TextInput::make('contact_email')->label(__('hybrid.email'))->email()->maxLength(254),
@@ -122,6 +123,7 @@ final class SchoolProfile extends Page
                     abort_unless(self::canAccess(), 403);
                     $organizationId = app(TenantContext::class)->id();
                     $clean = [];
+                    $clean['city_id'] = is_numeric($data['city_id'] ?? null) ? (int) $data['city_id'] : null;
                     foreach (['city', 'description', 'contact_phone', 'contact_email', 'opening_hours'] as $key) {
                         $value = is_string($data[$key] ?? null) ? trim($data[$key]) : '';
                         $clean[$key] = $value === '' ? null : $value;

@@ -25,7 +25,7 @@ final class DirectoryProfile extends Model
     protected $table = 'directory_profiles';
 
     /** @var list<string> */
-    protected $fillable = ['name', 'city', 'municipality', 'entity', 'canton', 'address', 'phone', 'email', 'website', 'categories', 'status', 'claimed_organization_id', 'verified_at', 'updated_at'];
+    protected $fillable = ['name', 'city', 'city_id', 'municipality', 'entity', 'canton', 'address', 'phone', 'email', 'website', 'categories', 'status', 'claimed_organization_id', 'verified_at', 'updated_at'];
 
     protected function casts(): array
     {
