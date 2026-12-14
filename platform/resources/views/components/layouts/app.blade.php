@@ -1,4 +1,3 @@
-@props(['legalFooter' => true])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -13,7 +12,6 @@
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>
     {{ $slot }}
-    @if($legalFooter)<footer class="shell legal-foot" aria-label="{{ __('legal.footer_label') }}"><x-legal.links /></footer>@endif
-    
+    @if($legalFooter ?? true)<footer class="shell legal-foot" aria-label="{{ __('legal.footer_label') }}"><x-legal.links /></footer>@endif
 </body>
 </html>

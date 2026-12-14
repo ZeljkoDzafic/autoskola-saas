@@ -25,7 +25,7 @@ class ContactController extends Controller
     public function show(): View
     {
         /** @var view-string $view */
-        $view = 'contact';
+        $view = 'public.contact';
 
         return view($view, [
             'enabled' => $this->address() !== null,

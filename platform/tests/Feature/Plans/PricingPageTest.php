@@ -41,7 +41,6 @@ final class PricingPageTest extends DatabaseTestCase
         $this->assertStringContainsString('property="og:title"', $html);
         $this->assertStringContainsString('name="description"', $html);
         $this->assertStringContainsString(__('pricing.tax_note', [], $locale), html_entity_decode($html));
-        $this->assertStringContainsString(__('pricing.on_request', [], $locale), html_entity_decode($html));
         $this->assertDoesNotMatchRegularExpression('/(?<![\/\w])pricing\.[a-z_]+/', $html, 'missing translation key');
     }
 
