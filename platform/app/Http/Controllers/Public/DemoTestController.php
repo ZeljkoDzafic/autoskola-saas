@@ -9,6 +9,7 @@ use App\Domain\Training\DemoTest;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Cast;
+use App\Support\Legal\LegalAcceptance;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,8 +98,9 @@ final class DemoTestController extends Controller
             'email' => ['required', 'email:rfc', 'max:160'],
             'password' => ['required', 'string', Password::min(10)->max(128)],
             'marketing' => ['nullable', 'boolean'],
+            'accept_legal' => ['accepted'],
             'website' => ['nullable', 'max:0'],
-        ]);
+        ], ['accept_legal.accepted' => __('legal.register_required')]);
 
         $email = $request->string('email')->toString();
         if (User::query()->where('email', $email)->exists()) {
@@ -110,6 +112,7 @@ final class DemoTestController extends Controller
             'email' => $email, 'password_hash' => Hash::make($request->string('password')->toString()), 'locale' => app()->getLocale(),
             'mfa_required' => false, 'is_platform_admin' => false, 'has_email_authentication' => false,
         ]);
+        LegalAcceptance::record($user->id, 'demo_registration');
         if ($request->boolean('marketing')) {
             DB::table('users')->where('id', $user->id)->update(['marketing_opt_in_at' => now()]);
         }

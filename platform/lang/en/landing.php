@@ -10,6 +10,8 @@ return [
     'platform' => 'Platform',
     'portal' => 'Learner portal',
     'directory' => 'School directory',
+    'how' => 'How it works',
+    'contact' => 'Contact',
     'login' => 'Staff sign-in',
     'eyebrow' => 'Driving school software',
     'hero' => 'Run your driving school',

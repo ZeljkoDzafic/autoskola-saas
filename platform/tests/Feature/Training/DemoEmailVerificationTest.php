@@ -26,7 +26,7 @@ final class DemoEmailVerificationTest extends DatabaseTestCase
     private function register(string $email = 'novi@example.com'): User
     {
         $this->finishedAttempt();
-        $this->post('/demo-test/registracija', ['email' => $email, 'password' => 'dovoljno-duga-lozinka'])->assertRedirect('/demo-test/potvrda');
+        $this->post('/demo-test/registracija', ['email' => $email, 'accept_legal' => '1', 'password' => 'dovoljno-duga-lozinka'])->assertRedirect('/demo-test/potvrda');
 
         return User::query()->where('email', $email)->firstOrFail();
     }

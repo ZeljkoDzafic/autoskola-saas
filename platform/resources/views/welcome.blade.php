@@ -6,32 +6,12 @@
     <meta name="description" content="{{ __('landing.description') }}">
     <title>{{ config('app.name') }} | {{ __('landing.title') }}</title>
     @include('partials.brand-head')
+    @include('partials.structured-data')
+    <link rel="stylesheet" href="{{ asset('css/legal.css') }}">
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>
-    <header class="site-header">
-        <div class="shell header-inner">
-            <a class="brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }}"><x-brand-logo /></a>
-            <nav class="nav" aria-label="{{ __('landing.navigation') }}">
-                <a href="#platforma">{{ __('landing.platform') }}</a>
-                <a href="{{ route('student.login-page') }}">{{ __('landing.portal') }}</a>
-                <a href="{{ route('schools.directory') }}">{{ __('landing.directory') }}</a>
-                <a href="{{ route('demo.intro') }}">{{ __('training.demo.nav') }}</a>
-            </nav>
-            <div class="header-tools">
-                <details class="language">
-                    <summary class="button button-outline" aria-label="{{ __('landing.language') }}: {{ strtoupper(app()->getLocale()) }}">{{ strtoupper(app()->getLocale()) }} <span aria-hidden="true">⌄</span></summary>
-                    <form method="post" action="{{ route('locale.update') }}">
-                        @csrf
-                        @foreach (['sr' => 'Srpski', 'bs' => 'Bosanski', 'hr' => 'Hrvatski', 'sl' => 'Slovenščina', 'mk' => 'Македонски', 'en' => 'English'] as $code => $name)
-                            <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ $name }}</button>
-                        @endforeach
-                    </form>
-                </details>
-                <a class="button button-dark header-action" href="{{ route('filament.practice.auth.login') }}">{{ __('landing.login') }} <span aria-hidden="true">↗</span></a>
-            </div>
-        </div>
-    </header>
+    @include('partials.site-header')
 
     <main id="main">
         <section class="shell hero" aria-labelledby="hero-title">
@@ -170,18 +150,6 @@
         </section>
     </main>
 
-    <footer class="site-footer">
-        <div class="shell footer-inner">
-            <a class="brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }}"><x-brand-logo /></a>
-            @auth
-                <form method="post" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="button button-outline" type="submit">{{ __('landing.logout') }}</button>
-                </form>
-            @endauth
-            <a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a>
-            <a href="{{ route('filament.platform.auth.login') }}">{{ __('landing.admin') }} <span aria-hidden="true">↗</span></a>
-        </div>
-    </footer>
+    @include('partials.site-footer')
 </body>
 </html>

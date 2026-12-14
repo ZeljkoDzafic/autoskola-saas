@@ -4,11 +4,14 @@ namespace App\Providers\Filament;
 
 use App\Filament\Platform\Pages\DirectoryRequests;
 use App\Filament\Platform\Pages\LearningStarterPack;
+use App\Filament\Platform\Pages\MailRotationPage;
 use App\Filament\Platform\Pages\PlatformOperations;
 use App\Filament\Platform\Pages\RetentionOverview;
+use App\Filament\Platform\Pages\SubscriptionPayments;
 use App\Filament\Platform\Resources\Organizations\OrganizationResource;
 use App\Filament\Platform\Resources\SchoolReviews\SchoolReviewResource;
 use App\Filament\Platform\Resources\Users\UserResource;
+use App\Filament\Platform\Widgets\PricingOverviewWidget;
 use App\Filament\Shared\Pages\Profile;
 use App\Support\Authorization\StaffMfa;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -39,7 +42,8 @@ class PlatformPanelProvider extends PanelProvider
                 isRequired: fn (): bool => StaffMfa::required(),
             )
             ->profile(Profile::class, isSimple: false)
-            ->pages([Dashboard::class, PlatformOperations::class, RetentionOverview::class, DirectoryRequests::class, LearningStarterPack::class])
+            ->widgets([PricingOverviewWidget::class])
+            ->pages([Dashboard::class, PlatformOperations::class, RetentionOverview::class, DirectoryRequests::class, LearningStarterPack::class, SubscriptionPayments::class, MailRotationPage::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,

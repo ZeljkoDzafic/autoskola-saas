@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Public;
 use App\Domain\Directory\ProfileDirectory;
 use App\Domain\Directory\SchoolDirectory;
 use App\Http\Controllers\Controller;
+use App\Support\Legal\LegalPages;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -24,7 +25,13 @@ final class SeoController extends Controller
     public function sitemap(): Response
     {
         $base = rtrim(config()->string('app.url'), '/');
-        $urls = [$base.'/', $base.'/skole', $base.'/student/prijava', $base.'/demo-test'];
+        $urls = [$base.'/', $base.'/kako-radi', $base.'/kontakt', $base.'/skole', $base.'/cijene', $base.'/student/prijava', $base.'/demo-test'];
+        // Pravne stranice su u sitemap-u tek kad su pravno pregledane (inače su noindex).
+        if ((bool) config('legal.reviewed')) {
+            foreach (LegalPages::keys() as $legalKey) {
+                $urls[] = LegalPages::url($legalKey);
+            }
+        }
         // Imenik: stranica po gradu i profil svake aktivne skole.
         $cities = collect([...app(SchoolDirectory::class)->cities(), ...app(ProfileDirectory::class)->cities()])->map(fn (string $c): string => Str::slug($c))->unique();
         foreach ($cities as $slug) {

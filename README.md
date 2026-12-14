@@ -30,6 +30,7 @@ Svaka autoskola je zasebni tenant (organizacija). Polaznik ima jedan identitet n
 |---|---|
 | [AGENTS.md](AGENTS.md) | Kanonski izvor pravila za AI agente |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Redoslijed izdanja, DB role, MFA, fiskalizacija i `deploy:check` release gate |
+| [docs/MAIL-ROTATION.md](docs/MAIL-ROTATION.md) | Rotacija besplatnih SMTP provajdera (`MAIL_MAILER=rotating`): kvote, circuit breaker, stranica "Pošta"; samo transakcione poruke |
 | [docker-compose.yml](docker-compose.yml) | Lokalni Docker servisi |
 | `platform/db/schema.sql` | Pregledni PostgreSQL DDL snapshot |
 | `platform/tests/` | Testovi (tenant izolacija, feature, unit) |

@@ -30,7 +30,7 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Ručni test simulatora na laptopu/volanu/Safari (FPS, osjećaj vožnje) — ti
 
 ## C. Odluke vlasnika
-- [ ] Planovi, cijene i probni period; `PLANS_SELF_SERVE_BILLING` (zadano false) — ti
+- [ ] Planovi, cijene i probni period; `PLANS_SELF_SERVE_BILLING` (zadano false) — ti. Javna stranica `/cijene` postoji i čita `config/pricing.php`; cijene su postavljene kao PREPORUKA od 2026-12-14 (start 69 KM (35 EUR), pro 139 KM (71 EUR), business 249 KM (127 EUR) mjesečno; izvor `CIJENE-TRZISTE-2026-12.md`). Prije objave: potvrda cijena (preporuka, nije konačna odluka), `SALES_CONTACT_EMAIL`, provjera PDV/fiskalne napomene [PROVJERA]. Vidi `docs/PRICING.md`.
 - [ ] Koji se kanali uključuju (SMS, Viber, Telegram); zadano ništa — ti
 - [ ] Monri: ugovor i potvrda potpisa callbacka; `MONRI_ENABLED` ostaje false do tada — ti
 - [ ] Fiskalizacija po zemlji: uključiti tek uz pravnu potvrdu — ti
@@ -46,7 +46,9 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Restore drill — ti
 
 ## E. Treće strane i pravno
-- [ ] Advokat: uslovi, privatnost, DPA sa autoškolama, pristanci (marketing, poruke o ispitu) — treća strana
+- [x] Javne pravne stranice `/uslovi-koristenja`, `/politika-privatnosti`, `/politika-kolacica`, `/obrada-podataka`, `/pravne-informacije`, `/zahtjev-podataka`, linkovi u podnožju i kvačica pri registraciji (demo test, pozivnica škole) postoje kao NACRT; vidi `docs/LEGAL.md` — gotovo u kodu
+- [ ] Popuniti/potvrditi `LEGAL_COMPANY_*` i `LEGAL_PRIVACY_EMAIL` u produkciji; `LEGAL_REVIEWED=true` TEK poslije pisanog odobrenja advokata (dok je false: baner, noindex, upozorenje u admin panelu) — ti
+- [ ] Advokat: uslovi, privatnost, DPA sa autoškolama, pristanci (marketing, poruke o ispitu), roditeljski pregled, imenik, simulator (spisak u `docs/LEGAL.md` §8) — treća strana
 - [ ] Stručni pregled sadržaja: pitanja za teoriju, lekcije, upute, znakovi (usklađenost sa važećim propisima po zemlji) — treća strana
 - [ ] Provajderi: Monri, Infobip, Viber, Telegram — ugovori — treća strana
 - [ ] DPIA (podaci maloljetnika/kandidata, matična knjiga) — treća strana

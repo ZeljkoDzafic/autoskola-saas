@@ -8,6 +8,12 @@ use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Learning\LessonRevisions;
 use App\Domain\Messaging\ChannelRegistry;
 use App\Domain\Payments\FakeRefundGateway;
+use App\Domain\Payments\Gateway\Drivers\DisabledGateway;
+use App\Domain\Payments\Gateway\Drivers\ManualGateway;
+use App\Domain\Payments\Gateway\Drivers\MonriGateway as MonriDriver;
+use App\Domain\Payments\Gateway\Drivers\StripeGateway;
+use App\Domain\Payments\Gateway\PaymentGateway as SubscriptionGateway;
+use App\Domain\Payments\Gateway\PaymentGatewayManager;
 use App\Domain\Payments\MonriGateway;
 use App\Domain\Payments\MonriRefundGateway;
 use App\Domain\Payments\PaymentGateway;
@@ -106,6 +112,7 @@ use App\Support\Audit\ReadAuditAggregator;
 use App\Support\Localization\SerbianLatinTranslationLoader;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -174,10 +181,29 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TenantContext::class, static fn (): TenantContext => new TenantContext);
         $this->app->singleton(AuditLogger::class);
         $this->app->singleton(CatalogSource::class);
-        $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MonriGateway((array) config('payments.monri', [])));
+        // Online placanje racuna polaznika: Monri je dostupan samo kad je PAYMENTS_DRIVER=monri (izbor provajdera je konfiguracija).
+        $this->app->bind(PaymentGateway::class, static function (): PaymentGateway {
+            /** @var array<string, mixed> $config */
+            $config = (array) config('payments.monri', []);
+            if (config('payments.driver') !== 'monri') {
+                $config['enabled'] = false;
+            }
+
+            return new MonriGateway($config);
+        });
+
+        // Naplata pretplate skole: driver iz config/payments.php (manual|monri|stripe, zadano manual); nepoznat driver = DisabledGateway.
+        $this->app->tag([ManualGateway::class, MonriDriver::class, StripeGateway::class], 'payment.gateways');
+        $this->app->singleton(PaymentGatewayManager::class, static function (Application $app): PaymentGatewayManager {
+            /** @var iterable<SubscriptionGateway> $gateways */
+            $gateways = $app->tagged('payment.gateways');
+
+            return new PaymentGatewayManager($gateways);
+        });
+        $this->app->bind(SubscriptionGateway::class, fn (Application $app): SubscriptionGateway => $app->make(PaymentGatewayManager::class)->lookup($app->make(PaymentGatewayManager::class)->configuredDriver()) ?? new DisabledGateway);
         $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
             ? new FakeRefundGateway
-            : new MonriRefundGateway(config()->array('payments.monri', [])));
+            : new MonriRefundGateway(config('payments.driver') === 'monri' ? config()->array('payments.monri', []) : ['enabled' => false] + config()->array('payments.monri', [])));
         $this->app->singleton(ChannelRegistry::class);
         $this->app->singleton(ReadAuditAggregator::class);
 
@@ -195,6 +221,7 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict($this->app->isLocal());
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
+        RateLimiter::for('contact', static fn (Request $request) => [Limit::perMinute(2)->by($request->ip() ?? 'unknown'), Limit::perHour(8)->by($request->ip() ?? 'unknown')]);
         RateLimiter::for('public', static fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'));
         RateLimiter::for('student-login', static function (Request $request): Limit {
             $email = $request->input('email');

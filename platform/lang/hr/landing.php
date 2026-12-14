@@ -10,6 +10,8 @@ return [
     'platform' => 'Platforma',
     'portal' => 'Portal polaznika',
     'directory' => 'Imenik autoškola',
+    'how' => 'Kako radi',
+    'contact' => 'Kontakt',
     'login' => 'Prijava za osoblje',
     'eyebrow' => 'Softver za autoškole',
     'hero' => 'Vodite autoškolu',

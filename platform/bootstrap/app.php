@@ -8,6 +8,7 @@ use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCacheControlHeader;
 use App\Http\Middleware\SetUiLocale;
+use App\Http\Middleware\VideoEmbedCsp;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -34,8 +35,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: SetUiLocale::class);
 
+        // Hands `frame-src https://fast.wistia.net` to SecurityHeaders only on the page that renders a video (docs/HOW-IT-WORKS.md).
+        $middleware->web(append: VideoEmbedCsp::class);
+
         // Potpisani webhookovi provajdera nemaju sesiju ni CSRF token; vjerodostojnost dokazuje potpis/secret (vidi kontrolere).
-        $middleware->validateCsrfTokens(except: ['placanje/monri/*/callback', 'webhooks/*']);
+        $middleware->validateCsrfTokens(except: ['placanje/monri/*/callback', 'placanje/pretplata/*/webhook', 'webhooks/*']);
 
         $middleware->alias([
             'tenant' => ResolveTenant::class,

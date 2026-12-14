@@ -10,6 +10,8 @@ return [
     'platform' => 'Platforma',
     'portal' => 'Portal za kandidate',
     'directory' => 'Imenik avtošol',
+    'how' => 'Kako deluje',
+    'contact' => 'Stik',
     'login' => 'Prijava za osebje',
     'eyebrow' => 'Programska oprema za avtošole',
     'hero' => 'Vodite avtošolo',

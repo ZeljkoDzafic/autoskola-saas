@@ -34,7 +34,7 @@ final class PayOnlineAndRefundTest extends DatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['payments.monri' => self::MONRI, 'payments.refund_driver' => 'fake']);
+        config(['payments.driver' => 'monri', 'payments.monri' => self::MONRI, 'payments.refund_driver' => 'fake']);
         FakeRefundGateway::reset();
     }
 
