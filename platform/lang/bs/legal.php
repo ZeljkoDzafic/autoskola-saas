@@ -80,7 +80,7 @@ return [
         'head' => ['Kategorija podataka', 'Svrha', 'Pravni osnov', 'Rok čuvanja'],
         'rows' => [
             [
-                'Polaznik: ime i prezime, e-pošta, telefon, JMBG, datum rođenja, datoteka lekarskog uvjerenja, upis, termini vožnje, ocene veština, ispiti, računi i uplate',
+                'Polaznik: ime i prezime, e-pošta, telefon, JMBG, datum rođenja, datoteka lekarskog uvjerenja, upis, termini vožnje, ocjene veština, ispiti, računi i uplate',
                 'Evidencija obuke i vođenje škole (škola je rukovalac)',
                 'Izvršenje ugovora sa polaznikom, zakonske obaveze škole :pending',
                 'Određuju propisi o autoškolama i računovodstvu :pending; nalog polaznika se anonimizuje :grace dana nakon potvrđenog zahtjeva; neaktivni polaznici: predlog :inactive_months mjeseci (nepotvrđeno) :pending',
@@ -99,7 +99,7 @@ return [
             ],
             [
                 'Rezultati simulatora: sesija, scenario, trajanje, bodovi, prekršaji (tip, vrijeme, položaj na putu, slobodan tekst napomene do 200 znakova), da li je položeno',
-                'Obuka i ocena vožnje u simulatoru',
+                'Obuka i ocjena vožnje u simulatoru',
                 'Izvršenje ugovora (škola je rukovalac) :pending',
                 'Uz evidenciju polaznika :pending',
             ],
@@ -111,7 +111,7 @@ return [
             ],
             [
                 'Saglasnost za poruke o ispitu (exam_messages) sa verzijom teksta i vrijemenom; povezani kanali (Telegram, Viber, telefon)',
-                'Obavještenja o ispitu i podsetnici',
+                'Obavještenja o ispitu i podsjetnici',
                 'Saglasnost',
                 'Do opoziva; dnevnik poruka :msg_months mjeseci; kodovi za povezivanje kanala :code_months mjesec',
             ],
@@ -124,7 +124,7 @@ return [
             [
                 'Nalog osoblja škole: ime, e-pošta, uloge, drugi faktor (kod e-poštom, opciono TOTP)',
                 'Pristup panelu škole',
-                'Izvršenje ugovora sa školom, legitimni interes (bezbednost)',
+                'Izvršenje ugovora sa školom, legitimni interes (sigurnostnost)',
                 'Trajanje ugovora; nakon toga :pending',
             ],
             [
@@ -134,7 +134,7 @@ return [
                 'Dopisuje se i ne mijenja; rok nije definisan u kodu :pending',
             ],
             [
-                'Javni profil škole u imeniku: naziv, grad, opština, adresa, telefon, e-pošta, veb sajt, kategorije; ocene polaznika i galerija preuzetih profila',
+                'Javni profil škole u imeniku: naziv, grad, opština, adresa, telefon, e-pošta, veb sajt, kategorije; ocjene polaznika i galerija preuzetih profila',
                 'Javni imenik autoškola',
                 'Legitimni interes :pending',
                 'Do ispravke ili uklanjanja; zahtjev za uklanjanje se obrađuje u roku od :days dana :pending',
@@ -284,13 +284,13 @@ return [
                 [
                     'h' => '6. Simulator vožnje',
                     'p' => [
-                        'Simulator beleži rezultate vožnje (bodove, prekršaje, trajanje) i prikazuje ih polazniku i školi. Rezultat u simulatoru nije zvanična ocena vožnje. Podaci simulatora su opisani u Politici privatnosti.',
+                        'Simulator beleži rezultate vožnje (bodove, prekršaje, trajanje) i prikazuje ih polazniku i školi. Rezultat u simulatoru nije zvanična ocjena vožnje. Podaci simulatora su opisani u Politici privatnosti.',
                     ],
                 ],
                 [
-                    'h' => '7. Javni imenik i ocene',
+                    'h' => '7. Javni imenik i ocjene',
                     'p' => [
-                        'Imenik sadrži javno dostupne poslovne podatke škola. Profil koji škola nije preuzela označen je kao nepotvrđen. Škola može preuzeti profil, tražiti ispravku ili uklanjanje. Sadržaj (ocene, galerija) možete prijaviti preko stranice Prijavi sadržaj. Pravila javnog sadržaja i moderacije čekaju advokata. :pending',
+                        'Imenik sadrži javno dostupne poslovne podatke škola. Profil koji škola nije preuzela označen je kao nepotvrđen. Škola može preuzeti profil, tražiti ispravku ili uklanjanje. Sadržaj (ocjene, galerija) možete prijaviti preko stranice Prijavi sadržaj. Pravila javnog sadržaja i moderacije čekaju advokata. :pending',
                     ],
                 ],
                 [
@@ -318,15 +318,15 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Izmene uslova',
+                    'h' => '12. Izmjene uslova',
                     'p' => [
-                        'Uslove možemo mijenjati; važeća verzija je :version. O bitnim izmenama obavještavamo korisnike. :pending',
+                        'Uslove možemo mijenjati; važeća verzija je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
                 [
-                    'h' => '13. Merodavno pravo i nadležnost',
+                    'h' => '13. Mjerodavno pravo i nadležnost',
                     'p' => [
-                        'Merodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
+                        'Mjerodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
                     ],
                 ],
                 [
@@ -337,13 +337,13 @@ return [
         ],
         'privacy' => [
             'title' => 'Politika privatnosti',
-            'lead' => 'Kako Vozačka obrađuje lične podatke polaznika, osoblja škola i posetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
+            'lead' => 'Kako Vozačka obrađuje lične podatke polaznika, osoblja škola i posjetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
             'sections' => [
                 [
                     'h' => '1. Ko je rukovalac, a ko obrađivač',
                     'p' => [
                         'Za podatke polaznika koje škola vodi (upis, termini, ispiti, računi, matična knjiga, rezultati simulatora), rukovalac (kontrolor) je autoškola, a :company je obrađivač koji ih obrađuje po uputstvima škole.',
-                        'Za naloge osoblja, bezbednosne zapise, naplatu pretplate, demo test, javni imenik (nepreuzeti profili) i portal polaznika (nalog), :company je rukovalac. Granica uloga za portal i imenik čeka advokata. :pending',
+                        'Za naloge osoblja, sigurnostnosne zapise, naplatu pretplate, demo test, javni imenik (nepreuzeti profili) i portal polaznika (nalog), :company je rukovalac. Granica uloga za portal i imenik čeka advokata. :pending',
                         'Kontakt za zaštitu podataka: :email.',
                     ],
                 ],
@@ -357,12 +357,12 @@ return [
                 [
                     'h' => '3. Svrhe i pravni osnovi',
                     'p' => [
-                        'Svrhe su evidencija i izvođenje obuke, prijava i bezbednost, termini, obavještenja o ispitu (uz saglasnost), naplata, javni imenik, demo test i, uz saglasnost, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
-                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamenjuje raniji zakon :pending',
+                        'Svrhe su evidencija i izvođenje obuke, prijava i sigurnostnost, termini, obavještenja o ispitu (uz saglasnost), naplata, javni imenik, demo test i, uz saglasnost, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
+                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamjenjuje raniji zakon :pending',
                     ],
                 ],
                 [
-                    'h' => '4. Posebne kategorije i osetljivi podaci',
+                    'h' => '4. Posebne kategorije i osjetljivi podaci',
                     'p' => [
                         'Platforma čuva JMBG, datum rođenja i datoteku lekarskog uvjerenja polaznika (podatak o zdravstvenoj sposobnosti). Da li i kada se na njih primenjuje poseban režim, utvrđuje advokat. :pending',
                         'Pri brisanju naloga polaznika datoteka lekarskog uvjerenja se briše, a JMBG i datum rođenja se uklanjaju iz evidencije polaznika.',
@@ -429,7 +429,7 @@ return [
                     'p' => [
                         'Imenik autoškola sadrži javno dostupne poslovne podatke (naziv, adresa, telefon, e-pošta, veb sajt, kategorije). Za profile koje škola nije preuzela izvor podataka i pravni osnov (legitimni interes) čekaju advokata. :pending',
                         'Ispravka ili uklanjanje: svaki nepreuzeti profil ima vezu za ispravku/uklanjanje (/profil/{profil}/ukloni); zahtjev pregleda administrator. Možete pisati i na :email. Rok za odgovor: :days dana :verify. Neprikladan sadržaj prijavite na stranici Prijavi sadržaj.',
-                        'Ocene u imeniku daju polaznici škole; objavljene ocene su javne. Anonimnost autora i pravila moderacije čekaju advokata. :pending',
+                        'Ocjene u imeniku daju polaznici škole; objavljene ocjene su javne. Anonimnost autora i pravila moderacije čekaju advokata. :pending',
                     ],
                 ],
                 [
@@ -441,7 +441,7 @@ return [
                 [
                     'h' => '15. Sigurnost',
                     'p' => [
-                        'Primenjene mere uključuju izolaciju podataka po školi na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke i tajne veze, ograničenje broja pokušaja. Nijedna mera ne garantuje potpunu sigurnost.',
+                        'Primenjene mjere uključuju izolaciju podataka po školi na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke i tajne veze, ograničenje broja pokušaja. Nijedna mjera ne garantuje potpunu sigurnost.',
                     ],
                 ],
                 [
@@ -451,9 +451,9 @@ return [
                     ],
                 ],
                 [
-                    'h' => '17. Izmene i verzija',
+                    'h' => '17. Izmjene i verzija',
                     'p' => [
-                        'Važeća verzija dokumenta je :version. O bitnim izmenama obavještavamo korisnike. :pending',
+                        'Važeća verzija dokumenta je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
             ],
@@ -511,9 +511,9 @@ return [
                     'p' => ['Osoblje sa pristupom je obavezno na povjerljivost. :pending'],
                 ],
                 [
-                    'h' => '5. Mere sigurnosti',
+                    'h' => '5. Mjere sigurnosti',
                     'p' => [
-                        'Izolacija podataka po školi na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke, ograničenje broja pokušaja. Potpun opis mera čeka advokata i tehnički pregled. :pending',
+                        'Izolacija podataka po školi na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke, ograničenje broja pokušaja. Potpun opis mjera čeka advokata i tehnički pregled. :pending',
                     ],
                 ],
                 [
@@ -532,7 +532,7 @@ return [
                 [
                     'h' => '8. Pomoć rukovaocu',
                     'p' => [
-                        'Obrađivač pomaže školi oko zahtjeva lica na koja se podaci odnose, procene uticaja i povreda podataka. Polaznik može sam izvesti ili tražiti brisanje podataka naloga.',
+                        'Obrađivač pomaže školi oko zahtjeva lica na koja se podaci odnose, procjene uticaja i povreda podataka. Polaznik može sam izvesti ili tražiti brisanje podataka naloga.',
                     ],
                 ],
                 [
@@ -554,7 +554,7 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Odgovornost i merodavno pravo',
+                    'h' => '12. Odgovornost i mjerodavno pravo',
                     'p' => ['Čeka advokata. :pending'],
                 ],
             ],

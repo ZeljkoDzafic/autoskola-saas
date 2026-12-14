@@ -28,7 +28,7 @@ return [
         'type_processor' => 'Podizvršitelj obrade',
         'type_authority' => 'Primatelj po zakonu (organ vlasti)',
         'none' => 'Nema uključenih dodatnih servisa.',
-        'note' => 'Spisak se generiše iz servisa koji su u ovoj instalaciji stvarno uključeni i podešeni; isključeni kanali i provajderi se ne navode. Lokacije obrade su pretpostavke koje se potvrđuju prije objave i prilažu se uz ugovor o obradi :pending',
+        'note' => 'Popis se generira iz servisa koji su u ovoj instalaciji stvarno uključeni i postavljeni; isključeni kanali i pružatelji se ne navode. Lokacije obrade su pretpostavke koje se potvrđuju prije objave i prilažu se uz ugovor o obradi :pending',
     ],
     'cookies' => [
         'head' => ['Naziv', 'Svrha', 'Trajanje', 'Vrsta'],
@@ -74,13 +74,13 @@ return [
         'details' => 'Opis zahtjeva (bez zdravstvenih podataka i bez lozinki)',
         'submit' => 'Pošalji zahtjev',
         'sent' => 'Zahtjev je poslat. Odgovor stiže na navedenu e-adresu.',
-        'no_email' => 'Kontakt adresa za zahtjeve još nije podešena (LEGAL_PRIVACY_EMAIL). Do tada se obratite licu navedenom na stranici Pravne informacije :pending',
+        'no_email' => 'Kontakt adresa za zahtjeve još nije postavljena (LEGAL_PRIVACY_EMAIL). Do tada se obratite licu navedenom na stranici Pravne informacije :pending',
     ],
     'inventory' => [
         'head' => ['Kategorija podataka', 'Svrha', 'Pravni osnov', 'Rok čuvanja'],
         'rows' => [
             [
-                'Polaznik: ime i prezime, e-pošta, telefon, JMBG, datum rođenja, datoteka lekarskog uvjerenja, upis, termini vožnje, ocene veština, ispiti, računi i uplate',
+                'Polaznik: ime i prezime, e-pošta, telefon, JMBG, datum rođenja, datoteka lekarskog uvjerenja, upis, termini vožnje, ocjene veština, ispiti, računi i uplate',
                 'Evidencija obuke i vođenje škole (škola je voditelj obrade)',
                 'Izvršenje ugovora sa polaznikom, zakonske obaveze škole :pending',
                 'Određuju propisi o autoškolama i računovodstvu :pending; račun polaznika se anonimizuje :grace dana nakon potvrđenog zahtjeva; neaktivni polaznici: predlog :inactive_months mjeseci (nepotvrđeno) :pending',
@@ -99,7 +99,7 @@ return [
             ],
             [
                 'Rezultati simulatora: sesija, scenario, trajanje, bodovi, prekršaji (tip, vrijeme, položaj na putu, slobodan tekst napomene do 200 znakova), da li je položeno',
-                'Obuka i ocena vožnje u simulatoru',
+                'Obuka i ocjena vožnje u simulatoru',
                 'Izvršenje ugovora (škola je voditelj obrade) :pending',
                 'Uz evidenciju polaznika :pending',
             ],
@@ -111,7 +111,7 @@ return [
             ],
             [
                 'Privola za poruke o ispitu (exam_messages) sa verzijom teksta i vrijemenom; povezani kanali (Telegram, Viber, telefon)',
-                'Obavještenja o ispitu i podsetnici',
+                'Obavještenja o ispitu i podsjetnici',
                 'Privola',
                 'Do opoziva; dnevnik poruka :msg_months mjeseci; kodovi za povezivanje kanala :code_months mjesec',
             ],
@@ -124,7 +124,7 @@ return [
             [
                 'Račun osoblja škole: ime, e-pošta, uloge, drugi faktor (kod e-poštom, opciono TOTP)',
                 'Pristup panelu škole',
-                'Izvršenje ugovora sa školom, legitimni interes (bezbednost)',
+                'Izvršenje ugovora sa školom, legitimni interes (sigurnostnost)',
                 'Trajanje ugovora; nakon toga :pending',
             ],
             [
@@ -134,7 +134,7 @@ return [
                 'Dopisuje se i ne mijenja; rok nije definisan u kodu :pending',
             ],
             [
-                'Javni profil škole u imeniku: naziv, grad, opština, adresa, telefon, e-pošta, veb sajt, kategorije; ocene polaznika i galerija preuzetih profila',
+                'Javni profil škole u imeniku: naziv, grad, opština, adresa, telefon, e-pošta, veb sajt, kategorije; ocjene polaznika i galerija preuzetih profila',
                 'Javni imenik autoškola',
                 'Legitimni interes :pending',
                 'Do ispravke ili uklanjanja; zahtjev za uklanjanje se obrađuje u roku od :days dana :pending',
@@ -191,10 +191,10 @@ return [
             'location' => 'Nije potvrđeno [PROVJERA lokacije]',
         ],
         'smtp_other' => [
-            'name' => 'SMTP provajder (podešen u okruženju)',
+            'name' => 'SMTP pružatelj (postavljen u okruženju)',
             'purpose' => 'Slanje e-pošte',
             'data' => 'E-adresa, sadržaj poruke',
-            'location' => 'Zavisi od provajdera [PROVJERA lokacije]',
+            'location' => 'Zavisi od pružatelja [PROVJERA lokacije]',
         ],
         'telegram' => [
             'name' => 'Telegram Messenger',
@@ -278,19 +278,19 @@ return [
                 [
                     'h' => '5. Plaćanja i računi',
                     'p' => [
-                        'Online naplata postoji samo ako je škola uključila provajdera plaćanja; tada se kartična plaćanja obrađuju preko provajdera iz liste podizvršitelja obrade. Povraćaj, rate, potrošačka prava i fiskalni računi zavise od škole i važećih propisa. :pending',
+                        'Online naplata postoji samo ako je škola uključila pružatelja plaćanja; tada se kartična plaćanja obrađuju preko pružatelja iz liste podizvršitelja obrade. Povraćaj, rate, potrošačka prava i fiskalni računi zavise od škole i važećih propisa. :pending',
                     ],
                 ],
                 [
                     'h' => '6. Simulator vožnje',
                     'p' => [
-                        'Simulator beleži rezultate vožnje (bodove, prekršaje, trajanje) i prikazuje ih polazniku i školi. Rezultat u simulatoru nije zvanična ocena vožnje. Podaci simulatora su opisani u Politici privatnosti.',
+                        'Simulator beleži rezultate vožnje (bodove, prekršaje, trajanje) i prikazuje ih polazniku i školi. Rezultat u simulatoru nije zvanična ocjena vožnje. Podaci simulatora su opisani u Politici privatnosti.',
                     ],
                 ],
                 [
-                    'h' => '7. Javni imenik i ocene',
+                    'h' => '7. Javni imenik i ocjene',
                     'p' => [
-                        'Imenik sadrži javno dostupne poslovne podatke škola. Profil koji škola nije preuzela označen je kao nepotvrđen. Škola može preuzeti profil, tražiti ispravku ili uklanjanje. Sadržaj (ocene, galerija) možete prijaviti preko stranice Prijavi sadržaj. Pravila javnog sadržaja i moderacije čekaju advokata. :pending',
+                        'Imenik sadrži javno dostupne poslovne podatke škola. Profil koji škola nije preuzela označen je kao nepotvrđen. Škola može preuzeti profil, tražiti ispravku ili uklanjanje. Sadržaj (ocjene, galerija) možete prijaviti preko stranice Prijavi sadržaj. Pravila javnog sadržaja i moderacije čekaju advokata. :pending',
                     ],
                 ],
                 [
@@ -318,15 +318,15 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Izmene uvjeta',
+                    'h' => '12. Izmjene uvjeta',
                     'p' => [
-                        'Uvjete možemo mijenjati; važeća verzija je :version. O bitnim izmenama obavještavamo korisnike. :pending',
+                        'Uvjete možemo mijenjati; važeća verzija je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
                 [
-                    'h' => '13. Merodavno pravo i nadležnost',
+                    'h' => '13. Mjerodavno pravo i nadležnost',
                     'p' => [
-                        'Merodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
+                        'Mjerodavno pravo, nadležni sud i potrošački propisi određuju se uz advokata. :pending',
                     ],
                 ],
                 [
@@ -337,13 +337,13 @@ return [
         ],
         'privacy' => [
             'title' => 'Politika privatnosti',
-            'lead' => 'Kako Vozačka obrađuje lične podatke polaznika, osoblja škola i posetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
+            'lead' => 'Kako Vozačka obrađuje osobne podatke polaznika, osoblja škola i posjetilaca. Radna verzija; klauzule označene :pending potvrđuje advokat.',
             'sections' => [
                 [
                     'h' => '1. Ko je voditelj obrade, a ko izvršitelj obrade',
                     'p' => [
                         'Za podatke polaznika koje škola vodi (upis, termini, ispiti, računi, matična knjiga, rezultati simulatora), voditelj obrade (voditelj obrade) je autoškola, a :company je izvršitelj obrade koji ih obrađuje po uputstvima škole.',
-                        'Za račune osoblja, bezbednosne zapise, naplatu pretplate, demo test, javni imenik (nepreuzeti profili) i portal polaznika (račun), :company je voditelj obrade. Granica uloga za portal i imenik čeka advokata. :pending',
+                        'Za račune osoblja, sigurnostnosne zapise, naplatu pretplate, demo test, javni imenik (nepreuzeti profili) i portal polaznika (račun), :company je voditelj obrade. Granica uloga za portal i imenik čeka advokata. :pending',
                         'Kontakt za zaštitu podataka: :email.',
                     ],
                 ],
@@ -357,12 +357,12 @@ return [
                 [
                     'h' => '3. Svrhe i pravni osnovi',
                     'p' => [
-                        'Svrhe su evidencija i izvođenje obuke, prijava i bezbednost, termini, obavještenja o ispitu (uz privolu), naplata, javni imenik, demo test i, uz privolu, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
-                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti osobnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamenjuje raniji zakon :pending',
+                        'Svrhe su evidencija i izvođenje obuke, prijava i sigurnostnost, termini, obavještenja o ispitu (uz privolu), naplata, javni imenik, demo test i, uz privolu, marketing. Pravni osnov po svrsi je naveden u tabeli. :pending',
+                        'Kao pretpostavku za advokata navodimo novi Zakon o zaštiti ličnih podataka BiH ("Sl. glasnik BiH" 12/25), usklađen sa GDPR-om :verify. Nije potvrđeno ni da li zamjenjuje raniji zakon :pending',
                     ],
                 ],
                 [
-                    'h' => '4. Posebne kategorije i osetljivi podaci',
+                    'h' => '4. Posebne kategorije i osjetljivi podaci',
                     'p' => [
                         'Platforma čuva JMBG, datum rođenja i datoteku lekarskog uvjerenja polaznika (podatak o zdravstvenoj sposobnosti). Da li i kada se na njih primenjuje poseban režim, utvrđuje advokat. :pending',
                         'Pri brisanju računa polaznika datoteka lekarskog uvjerenja se briše, a JMBG i datum rođenja se uklanjaju iz evidencije polaznika.',
@@ -371,7 +371,7 @@ return [
                 [
                     'h' => '5. Maloljetni polaznici i roditeljski pregled',
                     'p' => [
-                        'Škola može izdati roditelju ili staratelju tajnu vezu (/roditelj/{token}) samo za maloljetnog polaznika (mlađeg od 18 godina sa upisanim datumom rođenja), uz zabilježen privola (pisani u dosijeu ili lično u školi). Veza je samo za čitanje, bez prijave, važi najviše :guardian_days dana (zadano :guardian_default_days) i prestaje opozivom, istekom ili punoletstvom polaznika.',
+                        'Škola može izdati roditelju ili staratelju tajnu vezu (/roditelj/{token}) samo za maloljetnog polaznika (mlađeg od 18 godina sa upisanim datumom rođenja), uz zabilježen privola (pisani u dosijeu ili osobno u školi). Veza je samo za čitanje, bez prijave, važi najviše :guardian_days dana (zadano :guardian_default_days) i prestaje opozivom, istekom ili punoletstvom polaznika.',
                         'Neobavezna obavještenja roditelju o rokovima e-poštom šalju se samo uz upisanu e-poštu i zabilježen privola, bez navođenja vrste roka.',
                         'Granica punoletstva po državama, starosna granica za usluge informacionog društva (pretpostavka 16 godina prema Zakonu 12/25 :verify), pravni osnov pristupa roditelja i privola roditelja za račun maloljetnika čekaju advokata. :pending',
                         'Rang lista i javni sadržaj: maloljetnici ne učestvuju u rang listi dok vlasnik i advokat ne odluče drugačije.',
@@ -380,7 +380,7 @@ return [
                 [
                     'h' => '6. Simulator vožnje',
                     'p' => [
-                        'Simulator šalje na server rezultat sesije: oznaku sesije, scenario, trajanje, bodove, prekršaje (tip, vrijeme, položaj na putu, bodovi i slobodan tekst napomene do 200 znakova) i da li je vožnja položena. Napomena je slobodan tekst i može sadržati lične podatke; škola ga ne bi trebalo da unosi. Rezultate vidje polaznik i njegova škola; izvoz i brisanje računa obuhvataju podatke simulatora.',
+                        'Simulator šalje na server rezultat sesije: oznaku sesije, scenario, trajanje, bodove, prekršaje (tip, vrijeme, položaj na putu, bodovi i slobodan tekst napomene do 200 znakova) i da li je vožnja položena. Napomena je slobodan tekst i može sadržati osobne podatke; škola ga ne bi trebalo da unosi. Rezultate vidje polaznik i njegova škola; izvoz i brisanje računa obuhvataju podatke simulatora.',
                         'Rang lista koristi pseudonim, samo uz izričito učešće, i prikazuje se tek kad ima bar :min_leaderboard učesnika (u maloj grupi pseudonim može biti prepoznatljiv).',
                         'Da li simulator šalje snimke vožnje ili telemetriju van uređaja nije potvrđeno u ovom repou i mora se provjeriti prije objave :pending :verify.',
                     ],
@@ -388,13 +388,13 @@ return [
                 [
                     'h' => '7. Poruke o ispitu i kanali',
                     'p' => [
-                        'Poruke o ispitu (exam_messages) šalju se samo uz privolu polaznika, sa zapisanom verzijom teksta i vrijemenom (podešavanje je zadano uključeno; da li je to prihvatljivo kao servisna poruka ili traži izričit privola, čeka advokata :pending). Kanali (e-pošta, SMS, Viber, Telegram) su isključeni dok ih ne uključi škola i dok nisu podešeni; Viber i Telegram zahtjevaju da polaznik sam poveže račun. Dnevnik poruka se čuva :msg_months mjeseci.',
+                        'Poruke o ispitu (exam_messages) šalju se samo uz privolu polaznika, sa zapisanom verzijom teksta i vrijemenom (postavke je zadano uključeno; da li je to prihvatljivo kao servisna poruka ili traži izričit privola, čeka advokata :pending). Kanali (e-pošta, SMS, Viber, Telegram) su isključeni dok ih ne uključi škola i dok nisu postavljeni; Viber i Telegram zahtjevaju da polaznik sam poveže račun. Dnevnik poruka se čuva :msg_months mjeseci.',
                     ],
                 ],
                 [
                     'h' => '8. Primatelji i podizvršitelji obrade',
                     'p' => [
-                        'Lista se generiše iz servisa koji su u ovoj instalaciji uključeni i podešeni.',
+                        'Lista se generira iz servisa koji su u ovoj instalaciji uključeni i postavljeni.',
                     ],
                     'block' => 'processors',
                 ],
@@ -429,7 +429,7 @@ return [
                     'p' => [
                         'Imenik autoškola sadrži javno dostupne poslovne podatke (naziv, adresa, telefon, e-pošta, veb sajt, kategorije). Za profile koje škola nije preuzela izvor podataka i pravni osnov (legitimni interes) čekaju advokata. :pending',
                         'Ispravka ili uklanjanje: svaki nepreuzeti profil ima vezu za ispravku/uklanjanje (/profil/{profil}/ukloni); zahtjev pregleda administrator. Možete pisati i na :email. Rok za odgovor: :days dana :verify. Neprikladan sadržaj prijavite na stranici Prijavi sadržaj.',
-                        'Ocene u imeniku daju polaznici škole; objavljene ocene su javne. Anonimnost autora i pravila moderacije čekaju advokata. :pending',
+                        'Ocjene u imeniku daju polaznici škole; objavljene ocjene su javne. Anonimnost autora i pravila moderacije čekaju advokata. :pending',
                     ],
                 ],
                 [
@@ -441,19 +441,19 @@ return [
                 [
                     'h' => '15. Sigurnost',
                     'p' => [
-                        'Primenjene mere uključuju izolaciju podataka po školi na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke i tajne veze, ograničenje broja pokušaja. Nijedna mera ne garantuje potpunu sigurnost.',
+                        'Primenjene mjere uključuju izolaciju podataka po školi na nivou baze (RLS), drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke i tajne veze, ograničenje broja pokušaja. Nijedna mjera ne garantuje potpunu sigurnost.',
                     ],
                 ],
                 [
                     'h' => '16. Pritužba nadzornom organu',
                     'p' => [
-                        'Pritužbu možete podnijeti nadležnom nadzornom organu (Agencija za zaštitu osobnih podataka u BiH) :verify.',
+                        'Pritužbu možete podnijeti nadležnom nadzornom organu (Agencija za zaštitu ličnih podataka u BiH) :verify.',
                     ],
                 ],
                 [
-                    'h' => '17. Izmene i verzija',
+                    'h' => '17. Izmjene i verzija',
                     'p' => [
-                        'Važeća verzija dokumenta je :version. O bitnim izmenama obavještavamo korisnike. :pending',
+                        'Važeća verzija dokumenta je :version. O bitnim izmjenama obavještavamo korisnike. :pending',
                     ],
                 ],
             ],
@@ -465,7 +465,7 @@ return [
                 [
                     'h' => '1. Šta koristimo',
                     'p' => [
-                        'Tabela se generiše iz podešavanja aplikacije (naziv i trajanje sesije). Aplikacija ne koristi lokalno skladište preglednika ni servisne radnike.',
+                        'Tabela se generira iz postavka aplikacije (naziv i trajanje sesije). Aplikacija ne koristi lokalno skladište preglednika ni servisne radnike.',
                     ],
                     'block' => 'cookies',
                 ],
@@ -478,7 +478,7 @@ return [
                 [
                     'h' => '3. Kako upravljati',
                     'p' => [
-                        'Neophodne kolačiće nije moguće isključiti bez gubitka prijave. Kolačiće možete obrisati u podešavanjima preglednika.',
+                        'Neophodne kolačiće nije moguće isključiti bez gubitka prijave. Kolačiće možete obrisati u postavkima preglednika.',
                     ],
                 ],
             ],
@@ -511,15 +511,15 @@ return [
                     'p' => ['Osoblje sa pristupom je obavezno na povjerljivost. :pending'],
                 ],
                 [
-                    'h' => '5. Mere sigurnosti',
+                    'h' => '5. Mjere sigurnosti',
                     'p' => [
-                        'Izolacija podataka po školi na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke, ograničenje broja pokušaja. Potpun opis mera čeka advokata i tehnički pregled. :pending',
+                        'Izolacija podataka po školi na nivou baze (RLS), uloge i dozvole, drugi faktor za osoblje, zapisnik pristupa koji se ne može mijenjati, heširane lozinke, ograničenje broja pokušaja. Potpun opis mjera čeka advokata i tehnički pregled. :pending',
                     ],
                 ],
                 [
                     'h' => '6. Podizvršitelji obrade',
                     'p' => [
-                        'Lista ispod se generiše iz servisa koji su u ovoj instalaciji uključeni. O promjeni liste škole se obavještavaju i imaju pravo prigovora. :pending',
+                        'Lista ispod se generira iz servisa koji su u ovoj instalaciji uključeni. O promjeni liste škole se obavještavaju i imaju pravo prigovora. :pending',
                     ],
                     'block' => 'processors',
                 ],
@@ -532,7 +532,7 @@ return [
                 [
                     'h' => '8. Pomoć voditelju obrade',
                     'p' => [
-                        'Izvršitelj obrade pomaže školi oko zahtjeva lica na koja se podaci odnose, procene uticaja i povreda osobnih podataka. Polaznik može sam izvesti ili tražiti brisanje podataka računa.',
+                        'Izvršitelj obrade pomaže školi oko zahtjeva lica na koja se podaci odnose, procjene uticaja i povreda osobnih podataka. Polaznik može sam izvesti ili tražiti brisanje podataka računa.',
                     ],
                 ],
                 [
@@ -554,14 +554,14 @@ return [
                     ],
                 ],
                 [
-                    'h' => '12. Odgovornost i merodavno pravo',
+                    'h' => '12. Odgovornost i mjerodavno pravo',
                     'p' => ['Čeka advokata. :pending'],
                 ],
             ],
         ],
         'imprint' => [
             'title' => 'Pravne informacije',
-            'lead' => 'Podaci o izdavaocu platforme Vozačka. Vrednosti dolaze iz podešavanja okruženja (LEGAL_COMPANY_*); neispunjena polja su označena sa [POPUNITI].',
+            'lead' => 'Podaci o izdavaocu platforme Vozačka. Vrednosti dolaze iz postavka okruženja (LEGAL_COMPANY_*); neispunjena polja su označena sa [POPUNITI].',
             'sections' => [
                 [
                     'h' => 'Izdavatelj',
@@ -569,7 +569,7 @@ return [
                 ],
                 [
                     'h' => 'Nadzorni organ za zaštitu podataka',
-                    'p' => ['Agencija za zaštitu osobnih podataka u BiH :verify. :pending'],
+                    'p' => ['Agencija za zaštitu ličnih podataka u BiH :verify. :pending'],
                 ],
             ],
         ],
