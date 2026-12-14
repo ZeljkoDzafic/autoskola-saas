@@ -45,9 +45,18 @@ final class PricingPageTest extends DatabaseTestCase
         $this->assertDoesNotMatchRegularExpression('/(?<![\/\w])pricing\.[a-z_]+/', $html, 'missing translation key');
     }
 
+    /** Prices are set in config/pricing.php (CIJENE-TRZISTE-2026-12.md); tests of the "not set" paths clear them first. */
+    private function clearPrices(): void
+    {
+        foreach (['start', 'pro', 'business'] as $plan) {
+            config(["pricing.plans.{$plan}.price" => ['BAM' => null, 'EUR' => null]]);
+        }
+    }
+
     #[Test]
     public function null_price_shows_on_request_and_no_number_or_offer(): void
     {
+        $this->clearPrices();
         $html = $this->page();
 
         $this->assertStringContainsString('Cijena na upit', $html);
@@ -63,6 +72,7 @@ final class PricingPageTest extends DatabaseTestCase
     #[Test]
     public function configured_price_is_shown_from_config_with_offer_and_others_stay_on_request(): void
     {
+        $this->clearPrices();
         config(['pricing.plans.pro.price' => ['BAM' => 49, 'EUR' => 25], 'pricing.recommended' => 'pro']);
 
         $html = $this->page();
@@ -78,12 +88,28 @@ final class PricingPageTest extends DatabaseTestCase
     #[Test]
     public function proposed_price_is_hidden_unless_publish_flag_is_on(): void
     {
+        $this->clearPrices();
         config(['pricing.plans.start.price' => ['BAM' => 29, 'EUR' => 15], 'pricing.plans.start.proposed' => true]);
 
         $this->assertStringNotContainsString('pr-amount', $this->page());
 
         config(['pricing.publish_proposed' => true]);
         $this->assertStringContainsString('pr-amount">29<', $this->page());
+    }
+
+    #[Test]
+    public function recommended_prices_from_market_research_are_live_with_one_offer_per_plan(): void
+    {
+        $html = $this->page();
+
+        foreach (['start' => 69, 'pro' => 139, 'business' => 249] as $plan => $km) {
+            $this->assertMatchesRegularExpression('/data-plan="'.$plan.'".*?pr-amount">'.$km.'</s', $html);
+            $this->assertSame($km, config("pricing.plans.{$plan}.price.BAM"));
+        }
+        $this->assertSame([35, 71, 127], [config('pricing.plans.start.price.EUR'), config('pricing.plans.pro.price.EUR'), config('pricing.plans.business.price.EUR')]);
+        $this->assertSame(3, substr_count($html, '"@type":"Offer"'));
+        $this->assertStringNotContainsString('data-on-request', $html);
+        $this->assertStringNotContainsString('data-plan="free"', $html);
     }
 
     #[Test]
@@ -130,6 +156,7 @@ final class PricingPageTest extends DatabaseTestCase
     {
         $this->school();
         DB::table('organizations')->where('id', $this->org->id)->update(['subscription_plan' => 'pro', 'subscription_status' => 'active']);
+        $this->clearPrices();
         config(['pricing.plans.pro.price' => ['BAM' => 49, 'EUR' => null]]);
         $this->actingAs(User::factory()->create(['is_platform_admin' => true]));
 

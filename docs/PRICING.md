@@ -13,18 +13,18 @@ Stanje: 2026-12-14. Ovaj dokument je preporuka za ljudski pregled, ne konačna o
 
 ## Šta je odlučeno
 
-Ništa o cijenama: nijedna cijena nije odluka vlasnika proizvoda (`price => null`). Pragovi limita u `config/plans.php` su PREPORUKA za pregled vlasnika, ne konačna odluka.
+Stanje 2026-12-14: cijene u `platform/config/pricing.php` su PREPORUKA za vlasnika iz `CIJENE-TRZISTE-2026-12.md` (analiza tržišta, izvori s datumom), koju je vlasnik potvrdio instrukcijom "stavi cijenu" (2026-12-14). To nije konačna poslovna odluka i podložno je promjeni. Vozačka: start 69 KM (35 EUR), pro 139 KM (71 EUR), business 249 KM (127 EUR) mjesečno; probni period 30 dana (plan `start`, iz `config/plans.php`); dodatna lokacija: nema (`null`). Cijene su oko 15-30% ispod najbližih javnih evropskih cijena; lokalni (BiH/region) konkurenti nemaju javne cijene. EUR je zaokruženi ekvivalent (1 EUR = 1,95583 KM). PDV: ne tvrdi se da su iznosi sa ili bez PDV-a; stranica ima samo neutralnu napomenu (`tax_note`). Nazivi planova nisu mijenjani. Limiti u planovima ostaju PRIMJERI/preporuka i ne provode se dok je zastavica isključena (vidi "Provođenje limita").
 
 ## Šta je otvoreno
 
-- Cijene po planu (BAM/EUR), preporučeni plan (`recommended`), `PLANS_SELF_SERVE_BILLING` (automatska naplata nije implementirana).
+- Potvrda ili korekcija preporučenih cijena, preporučeni plan (`recommended`, ostaje `null`), `PLANS_SELF_SERVE_BILLING` (automatska naplata nije implementirana).
 - Konačni limiti i sadržaj planova.
 - PDV/fiskalni tretman: stranica ispisuje samo neutralnu napomenu iz `lang/<locale>/pricing.php` (`tax_note`). [PROVJERA] tekst i tvrdnje prije objave.
 - `SALES_CONTACT_EMAIL`: bez njega se dugme "Javite nam se" ne prikazuje.
 
-## Ponašanje dok cijena nije odlučena
+## Ponašanje kad cijena nije postavljena
 
-Plan se prikazuje sa "Cijena na upit", bez broja, uz napomenu da su cijene u pripremi. Schema.org `Offer` se emituje samo za plan kojem je cijena postavljena u valuti stranice.
+Plan sa `price` null (npr. ako se cijena ukloni) se prikazuje sa "Cijena na upit", bez broja, uz napomenu da su cijene u pripremi. Schema.org `Offer` se emituje samo za plan kojem je cijena postavljena u valuti stranice.
 
 ## Provođenje limita
 

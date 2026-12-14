@@ -3,9 +3,10 @@
 /*
  * Javni cjenovnik (/cijene). JEDINI izvor cijena za javnu stranicu, komponentu <x-pricing.plans> i platform widget.
  *
- * STANJE: cijene NISU odluka vlasnika proizvoda, pa je svaki `price` namjerno null: stranica prikazuje plan i
- * "Cijena na upit" (nikad izmišljen iznos). Kad vlasnik odluči, upisuje iznose SAMO ovdje (po valuti), npr.
- * 'price' => ['BAM' => 49, 'EUR' => 25]. Ništa drugo se ne mijenja.
+ * STANJE (2026-12-14): iznosi su PREPORUKA iz CIJENE-TRZISTE-2026-12.md koju je vlasnik potvrdio instrukcijom
+ * "stavi cijenu"; nisu konačna poslovna odluka i mogu se mijenjati. Iznos null ostaje "Cijena na upit". Cijene se
+ * mijenjaju SAMO ovdje (po valuti), npr. 'price' => ['BAM' => 49, 'EUR' => 25]. EUR je zaokruženi ekvivalent
+ * (1 EUR = 1,95583 KM).
  *
  * Limiti, kanali i funkcije se NE ponavljaju ovdje: čitaju se iz config/plans.php preko `plan_code`. Plan `free` nije na
  * javnoj stranici: to je fail-closed plan škole bez pretplate, ne ponuda.
@@ -42,8 +43,8 @@ return [
     // Kanali iz config/plans.php (osim e-pošte, koja je uvijek dozvoljena).
     'show_channels' => ['telegram', 'viber', 'sms'],
     'plans' => [
-        'start' => ['plan_code' => 'start', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => 'plans', 'proposed' => false],
-        'pro' => ['plan_code' => 'pro', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
-        'business' => ['plan_code' => 'business', 'price' => ['BAM' => null, 'EUR' => null], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
+        'start' => ['plan_code' => 'start', 'price' => ['BAM' => 69, 'EUR' => 35], 'extra_location' => null, 'trial_days' => 'plans', 'proposed' => false],
+        'pro' => ['plan_code' => 'pro', 'price' => ['BAM' => 139, 'EUR' => 71], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
+        'business' => ['plan_code' => 'business', 'price' => ['BAM' => 249, 'EUR' => 127], 'extra_location' => null, 'trial_days' => null, 'proposed' => false],
     ],
 ];
