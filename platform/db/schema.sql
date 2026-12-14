@@ -1730,7 +1730,7 @@ ALTER TABLE ONLY legal_acceptances
 CREATE INDEX legal_acceptances_user ON legal_acceptances (user_id, accepted_at);
 
 -- Sekcija 83: integracija 2026-12 (geo gradovi: migracija 000099 u app/Support/Geo i 083; evidencija rotacije e-pošte: 082; naplata pretplate: 090). DDL izveden iz migrirane baze.
-CREATE TABLE public.geo_cities (
+CREATE TABLE geo_cities (
     id bigint NOT NULL,
     geonames_id bigint NOT NULL,
     country_code character(2) NOT NULL,
@@ -1748,14 +1748,14 @@ CREATE TABLE public.geo_cities (
     search text NOT NULL,
     is_active boolean DEFAULT true NOT NULL
 );
-CREATE SEQUENCE public.geo_cities_id_seq
+CREATE SEQUENCE geo_cities_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.geo_cities_id_seq OWNED BY public.geo_cities.id;
-CREATE TABLE public.geo_countries (
+ALTER SEQUENCE geo_cities_id_seq OWNED BY geo_cities.id;
+CREATE TABLE geo_countries (
     code character(2) NOT NULL,
     iso3 character(3),
     name_sr character varying(255),
@@ -1769,7 +1769,7 @@ CREATE TABLE public.geo_countries (
     geonames_id bigint,
     separate_mode_only boolean DEFAULT false NOT NULL
 );
-CREATE TABLE public.geo_regions (
+CREATE TABLE geo_regions (
     id bigint NOT NULL,
     code character varying(40) NOT NULL,
     country_code character(2) NOT NULL,
@@ -1785,14 +1785,14 @@ CREATE TABLE public.geo_regions (
     lon double precision,
     population integer
 );
-CREATE SEQUENCE public.geo_regions_id_seq
+CREATE SEQUENCE geo_regions_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.geo_regions_id_seq OWNED BY public.geo_regions.id;
-CREATE TABLE public.mail_rotation_stats (
+ALTER SEQUENCE geo_regions_id_seq OWNED BY geo_regions.id;
+CREATE TABLE mail_rotation_stats (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     provider character varying(40) NOT NULL,
     bucket_hour timestamp(0) with time zone NOT NULL,
@@ -1803,7 +1803,7 @@ CREATE TABLE public.mail_rotation_stats (
     created_at timestamp(0) with time zone,
     updated_at timestamp(0) with time zone
 );
-CREATE TABLE public.payment_webhook_events (
+CREATE TABLE payment_webhook_events (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     driver character varying(16) NOT NULL,
     event_id character varying(120) NOT NULL,
@@ -1811,7 +1811,7 @@ CREATE TABLE public.payment_webhook_events (
     outcome character varying(24) NOT NULL,
     received_at timestamp with time zone DEFAULT now() NOT NULL
 );
-CREATE TABLE public.subscription_payments (
+CREATE TABLE subscription_payments (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     organization_id uuid NOT NULL,
     plan_code character varying(100) NOT NULL,
@@ -1836,50 +1836,50 @@ CREATE TABLE public.subscription_payments (
     CONSTRAINT subscription_payments_refunded_amount_minor_check CHECK ((refunded_amount_minor >= 0)),
     CONSTRAINT subscription_payments_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'paid'::character varying, 'failed'::character varying, 'cancelled'::character varying, 'refunded'::character varying])::text[])))
 );
-ALTER TABLE ONLY public.subscription_payments FORCE ROW LEVEL SECURITY;
-ALTER TABLE ONLY public.geo_cities ALTER COLUMN id SET DEFAULT nextval('public.geo_cities_id_seq'::regclass);
-ALTER TABLE ONLY public.geo_regions ALTER COLUMN id SET DEFAULT nextval('public.geo_regions_id_seq'::regclass);
-ALTER TABLE ONLY public.geo_cities
+ALTER TABLE ONLY subscription_payments FORCE ROW LEVEL SECURITY;
+ALTER TABLE ONLY geo_cities ALTER COLUMN id SET DEFAULT nextval('geo_cities_id_seq'::regclass);
+ALTER TABLE ONLY geo_regions ALTER COLUMN id SET DEFAULT nextval('geo_regions_id_seq'::regclass);
+ALTER TABLE ONLY geo_cities
     ADD CONSTRAINT geo_cities_geonames_id_unique UNIQUE (geonames_id);
-ALTER TABLE ONLY public.geo_cities
+ALTER TABLE ONLY geo_cities
     ADD CONSTRAINT geo_cities_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.geo_countries
+ALTER TABLE ONLY geo_countries
     ADD CONSTRAINT geo_countries_pkey PRIMARY KEY (code);
-ALTER TABLE ONLY public.geo_regions
+ALTER TABLE ONLY geo_regions
     ADD CONSTRAINT geo_regions_code_unique UNIQUE (code);
-ALTER TABLE ONLY public.geo_regions
+ALTER TABLE ONLY geo_regions
     ADD CONSTRAINT geo_regions_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.mail_rotation_stats
+ALTER TABLE ONLY mail_rotation_stats
     ADD CONSTRAINT mail_rotation_stats_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.mail_rotation_stats
+ALTER TABLE ONLY mail_rotation_stats
     ADD CONSTRAINT mail_rotation_stats_unique UNIQUE (provider, bucket_hour, priority, outcome);
-ALTER TABLE ONLY public.payment_webhook_events
+ALTER TABLE ONLY payment_webhook_events
     ADD CONSTRAINT payment_webhook_events_driver_event_id_key UNIQUE (driver, event_id);
-ALTER TABLE ONLY public.payment_webhook_events
+ALTER TABLE ONLY payment_webhook_events
     ADD CONSTRAINT payment_webhook_events_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.subscription_payments
+ALTER TABLE ONLY subscription_payments
     ADD CONSTRAINT subscription_payments_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.subscription_payments
+ALTER TABLE ONLY subscription_payments
     ADD CONSTRAINT subscription_payments_reference_number_key UNIQUE (reference_number);
-CREATE INDEX geo_cities_country_code_area_code_index ON public.geo_cities USING btree (country_code, area_code);
-CREATE INDEX geo_cities_country_code_population_index ON public.geo_cities USING btree (country_code, population);
-CREATE INDEX geo_cities_name_index ON public.geo_cities USING btree (name);
-CREATE INDEX geo_cities_region_id_index ON public.geo_cities USING btree (region_id);
-CREATE INDEX geo_regions_country_code_index ON public.geo_regions USING btree (country_code);
-CREATE INDEX geo_regions_country_code_type_index ON public.geo_regions USING btree (country_code, type);
-CREATE INDEX geo_regions_parent_id_index ON public.geo_regions USING btree (parent_id);
-CREATE INDEX mail_rotation_stats_bucket_hour_index ON public.mail_rotation_stats USING btree (bucket_hour);
-CREATE INDEX subscription_payments_due ON public.subscription_payments USING btree (driver, status, due_on);
-CREATE UNIQUE INDEX subscription_payments_one_pending ON public.subscription_payments USING btree (organization_id) WHERE ((status)::text = 'pending'::text);
-CREATE INDEX subscription_payments_org ON public.subscription_payments USING btree (organization_id, status);
-ALTER TABLE ONLY public.subscription_payments
-    ADD CONSTRAINT subscription_payments_confirmed_by_user_id_fkey FOREIGN KEY (confirmed_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public.subscription_payments
-    ADD CONSTRAINT subscription_payments_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public.subscription_payments
-    ADD CONSTRAINT subscription_payments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id);
-ALTER TABLE public.subscription_payments ENABLE ROW LEVEL SECURITY;
-CREATE POLICY subscription_payments_scope ON public.subscription_payments USING (((current_setting('autoskola.platform_operations'::text, true) = 'enabled'::text) OR (organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid))) WITH CHECK (((current_setting('autoskola.platform_operations'::text, true) = 'enabled'::text) OR (organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)));
+CREATE INDEX geo_cities_country_code_area_code_index ON geo_cities USING btree (country_code, area_code);
+CREATE INDEX geo_cities_country_code_population_index ON geo_cities USING btree (country_code, population);
+CREATE INDEX geo_cities_name_index ON geo_cities USING btree (name);
+CREATE INDEX geo_cities_region_id_index ON geo_cities USING btree (region_id);
+CREATE INDEX geo_regions_country_code_index ON geo_regions USING btree (country_code);
+CREATE INDEX geo_regions_country_code_type_index ON geo_regions USING btree (country_code, type);
+CREATE INDEX geo_regions_parent_id_index ON geo_regions USING btree (parent_id);
+CREATE INDEX mail_rotation_stats_bucket_hour_index ON mail_rotation_stats USING btree (bucket_hour);
+CREATE INDEX subscription_payments_due ON subscription_payments USING btree (driver, status, due_on);
+CREATE UNIQUE INDEX subscription_payments_one_pending ON subscription_payments USING btree (organization_id) WHERE ((status)::text = 'pending'::text);
+CREATE INDEX subscription_payments_org ON subscription_payments USING btree (organization_id, status);
+ALTER TABLE ONLY subscription_payments
+    ADD CONSTRAINT subscription_payments_confirmed_by_user_id_fkey FOREIGN KEY (confirmed_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY subscription_payments
+    ADD CONSTRAINT subscription_payments_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY subscription_payments
+    ADD CONSTRAINT subscription_payments_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES organizations(id);
+ALTER TABLE subscription_payments ENABLE ROW LEVEL SECURITY;
+CREATE POLICY subscription_payments_scope ON subscription_payments USING (((current_setting('autoskola.platform_operations'::text, true) = 'enabled'::text) OR (organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid))) WITH CHECK (((current_setting('autoskola.platform_operations'::text, true) = 'enabled'::text) OR (organization_id = (NULLIF(current_setting('autoskola.organization_id'::text, true), ''::text))::uuid)));
 ALTER TABLE organizations ADD COLUMN city_id bigint;
 ALTER TABLE directory_profiles ADD COLUMN city_id bigint;
 ALTER TABLE ONLY organizations
