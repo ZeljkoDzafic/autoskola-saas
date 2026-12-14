@@ -8,6 +8,7 @@ use App\Domain\Payments\SubscriptionPayments;
 use App\Mail\SubscriptionPaymentReminder;
 use App\Models\SubscriptionPayment;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -26,7 +27,7 @@ final class RemindSubscriptionPayments extends Command
         $sent = $payments->remindDue(function (SubscriptionPayment $payment): void {
             $recipients = DB::table('organization_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
                 ->where('m.organization_id', $payment->organization_id)->whereIn('m.role', ['owner', 'admin'])
-                ->where('m.active_from', '<=', today())->where(fn ($q) => $q->whereNull('m.active_until')->orWhere('m.active_until', '>=', today()))
+                ->where('m.active_from', '<=', today())->where(fn (Builder $q) => $q->whereNull('m.active_until')->orWhere('m.active_until', '>=', today()))
                 ->whereNotNull('u.email')->get(['u.email', 'u.locale'])->unique('email');
 
             foreach ($recipients as $recipient) {

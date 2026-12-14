@@ -112,6 +112,7 @@ use App\Support\Audit\ReadAuditAggregator;
 use App\Support\Localization\SerbianLatinTranslationLoader;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -182,6 +183,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CatalogSource::class);
         // Online placanje racuna polaznika: Monri je dostupan samo kad je PAYMENTS_DRIVER=monri (izbor provajdera je konfiguracija).
         $this->app->bind(PaymentGateway::class, static function (): PaymentGateway {
+            /** @var array<string, mixed> $config */
             $config = (array) config('payments.monri', []);
             if (config('payments.driver') !== 'monri') {
                 $config['enabled'] = false;
@@ -192,8 +194,13 @@ class AppServiceProvider extends ServiceProvider
 
         // Naplata pretplate skole: driver iz config/payments.php (manual|monri|stripe, zadano manual); nepoznat driver = DisabledGateway.
         $this->app->tag([ManualGateway::class, MonriDriver::class, StripeGateway::class], 'payment.gateways');
-        $this->app->singleton(PaymentGatewayManager::class, fn ($app): PaymentGatewayManager => new PaymentGatewayManager($app->tagged('payment.gateways')));
-        $this->app->bind(SubscriptionGateway::class, fn ($app): SubscriptionGateway => $app->make(PaymentGatewayManager::class)->lookup($app->make(PaymentGatewayManager::class)->configuredDriver()) ?? new DisabledGateway);
+        $this->app->singleton(PaymentGatewayManager::class, static function (Application $app): PaymentGatewayManager {
+            /** @var iterable<SubscriptionGateway> $gateways */
+            $gateways = $app->tagged('payment.gateways');
+
+            return new PaymentGatewayManager($gateways);
+        });
+        $this->app->bind(SubscriptionGateway::class, fn (Application $app): SubscriptionGateway => $app->make(PaymentGatewayManager::class)->lookup($app->make(PaymentGatewayManager::class)->configuredDriver()) ?? new DisabledGateway);
         $this->app->bind(RefundGateway::class, fn (): RefundGateway => config('payments.refund_driver') === 'fake' && ! $this->app->isProduction()
             ? new FakeRefundGateway
             : new MonriRefundGateway(config('payments.driver') === 'monri' ? config()->array('payments.monri', []) : ['enabled' => false] + config()->array('payments.monri', [])));

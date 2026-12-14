@@ -30,6 +30,7 @@ class VideoEmbedCsp
 
     public function handle(Request $request, Closure $next): Response
     {
+        /** @var Response $response */
         $response = $next($request);
 
         $used = $request->attributes->get(self::ATTRIBUTE);

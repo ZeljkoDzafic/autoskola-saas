@@ -13,6 +13,7 @@ use App\Support\MailRotation\StatsReader;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
@@ -77,7 +78,7 @@ final class MailRotationPage extends Page
         }
 
         try {
-            Mail::mailer('rotating')->raw('Testna poruka sa stranice Pošta. Nema potrebe za odgovorom.', function ($m) use ($address) {
+            Mail::mailer('rotating')->raw('Testna poruka sa stranice Pošta. Nema potrebe za odgovorom.', function (Message $m) use ($address): void {
                 $m->to($address)->subject(config()->string('app.name').': test rotacije pošte');
                 $m->getSymfonyMessage()->getHeaders()->addTextHeader(MessagePriority::HEADER, MessagePriority::Critical->value);
             });

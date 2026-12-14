@@ -11,6 +11,7 @@ use App\Domain\Payments\Gateway\PaymentGatewayException;
 use App\Domain\Payments\Gateway\RefundResult;
 use App\Domain\Payments\Gateway\WebhookEvent;
 use App\Models\SubscriptionPayment;
+use App\Support\Cast;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -95,7 +96,7 @@ final class StripeGateway implements PaymentGateway
                 $signatures[] = $v;
             }
         }
-        $tolerance = (int) config('payments.stripe.webhook_tolerance_seconds', 300);
+        $tolerance = Cast::int(config('payments.stripe.webhook_tolerance_seconds', 300));
         if ($timestamp === null || $signatures === [] || abs(time() - $timestamp) > $tolerance) {
             throw PaymentGatewayException::because(PaymentGatewayException::INVALID_SIGNATURE);
         }
@@ -173,15 +174,17 @@ final class StripeGateway implements PaymentGateway
     /** @return array<string, mixed> */
     private function fetchSession(SubscriptionPayment $payment): array
     {
-        if ($payment->provider_reference === null) {
+        $reference = $payment->provider_reference;
+        if ($reference === null) {
             throw PaymentGatewayException::because(PaymentGatewayException::PROVIDER_ERROR);
         }
-        $response = $this->send(fn () => $this->http()->get($this->url('/v1/checkout/sessions/'.rawurlencode($payment->provider_reference))));
+        $response = $this->send(fn () => $this->http()->get($this->url('/v1/checkout/sessions/'.rawurlencode($reference))));
         $json = $response->json();
         if (! $response->successful() || ! is_array($json)) {
             throw PaymentGatewayException::because(PaymentGatewayException::PROVIDER_ERROR);
         }
 
+        /** @var array<string, mixed> $json */
         return $json;
     }
 
@@ -194,12 +197,12 @@ final class StripeGateway implements PaymentGateway
 
     private function http(): PendingRequest
     {
-        return Http::withToken((string) config('payments.stripe.secret_key'))->timeout(15);
+        return Http::withToken(Cast::str(config('payments.stripe.secret_key')))->timeout(15);
     }
 
     private function url(string $path): string
     {
-        return rtrim((string) config('payments.stripe.api_base', 'https://api.stripe.com'), '/').$path;
+        return rtrim(Cast::str(config('payments.stripe.api_base', 'https://api.stripe.com')), '/').$path;
     }
 
     /** @param  callable(): Response  $call */

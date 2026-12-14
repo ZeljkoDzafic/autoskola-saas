@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessageMail;
+use App\Support\Cast;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,10 @@ class ContactController extends Controller
 
     public function show(): View
     {
-        return view('contact', [
+        /** @var view-string $view */
+        $view = 'contact';
+
+        return view($view, [
             'enabled' => $this->address() !== null,
             'stamp' => Crypt::encryptString((string) now()->timestamp),
             'sent' => session('contact_sent') === true,
@@ -43,15 +47,15 @@ class ContactController extends Controller
             'stamp' => ['required', 'string'],
         ]);
 
-        if ($this->looksLikeBot((string) $data['stamp'])) {
+        if ($this->looksLikeBot(Cast::str($data['stamp']))) {
             // Same answer as a real submission: a bot learns nothing.
             return redirect()->route('contact')->with('contact_sent', true);
         }
 
         Mail::to($this->address())->queue(new ContactMessageMail(
-            $data['name'],
-            $data['email'],
-            $data['message'],
+            Cast::str($data['name']),
+            Cast::str($data['email']),
+            Cast::str($data['message']),
             app()->getLocale(),
         ));
 
@@ -72,7 +76,7 @@ class ContactController extends Controller
     private function looksLikeBot(string $stamp): bool
     {
         try {
-            $age = now()->timestamp - (int) Crypt::decryptString($stamp);
+            $age = (int) now()->timestamp - (int) Crypt::decryptString($stamp);
         } catch (\Throwable) {
             return true;
         }

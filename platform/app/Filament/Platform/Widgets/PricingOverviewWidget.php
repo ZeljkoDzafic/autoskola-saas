@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Platform\Widgets;
 
 use App\Domain\Platform\Operations;
+use App\Support\Cast;
 use App\Support\Pricing\PricingCatalog;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ final class PricingOverviewWidget extends Widget
         $counts = app(Operations::class)->run(function (): array {
             $out = [];
             foreach (DB::table('organizations')->selectRaw('subscription_plan as code, count(*) as n')->groupBy('subscription_plan')->get() as $row) {
-                $out[is_string($row->code) ? $row->code : ''] = (int) $row->n;
+                $out[is_string($row->code) ? $row->code : ''] = Cast::int($row->n);
             }
 
             return $out;

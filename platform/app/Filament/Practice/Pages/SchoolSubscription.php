@@ -158,9 +158,9 @@ final class SchoolSubscription extends Page
         return new CheckoutContext(
             successUrl: self::getUrl(), cancelUrl: self::getUrl(),
             callbackUrl: route('payments.subscription.webhook', ['driver' => $driver]),
-            description: __('subscription.pay.purpose', ['school' => $organization?->public_name ?? '']),
+            description: __('subscription.pay.purpose', ['school' => $organization->public_name ?? '']),
             customerEmail: auth()->user()?->email,
-            customerName: $organization?->public_name ?? 'Skola',
+            customerName: $organization->public_name ?? 'Skola',
             locale: app()->getLocale(),
         );
     }

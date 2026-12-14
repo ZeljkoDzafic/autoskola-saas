@@ -45,7 +45,7 @@ final class SubscriptionPayments
         $currency = $organization->subscription_currency;
         $plan = $organization->subscription_plan;
 
-        if ($plan === null || $this->plans->find($plan) === null || $amount === null || bccomp((string) $amount, '0', 2) <= 0
+        if ($plan === null || $this->plans->find($plan) === null || $amount === null || (float) $amount <= 0.0
             || $currency === null || ! in_array($organization->subscription_status, ['trial', 'active', 'past_due'], true)) {
             return null;
         }
@@ -158,6 +158,7 @@ final class SubscriptionPayments
         }
 
         $confirmed = null;
+        /** @var 'processed'|'duplicate'|'ignored'|'unknown_order'|'mismatch'|'not_pending'|'failed_recorded' $outcome */
         $outcome = $this->platform(function () use ($driver, $event, &$confirmed): string {
             $inserted = DB::table('payment_webhook_events')->insertOrIgnore([
                 'id' => (string) Str::uuid(), 'driver' => $driver, 'event_id' => $event->eventId, 'outcome' => 'processing', 'received_at' => now(),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Pricing;
 
+use App\Support\Cast;
 use Illuminate\Support\Str;
 
 /**
@@ -19,7 +20,7 @@ final class PricingCatalog
     public function plans(): array
     {
         $recommended = config('pricing.recommended');
-        $currencies = array_keys($this->arrayConfig('pricing.currencies'));
+        $currencies = array_map(strval(...), array_keys($this->arrayConfig('pricing.currencies')));
         $out = [];
 
         foreach ($this->arrayConfig('pricing.plans') as $key => $plan) {
@@ -92,7 +93,7 @@ final class PricingCatalog
                 'name' => $this->planName($plan['plan_code']),
                 'price' => (string) $price,
                 'priceCurrency' => $currency,
-                'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => (string) $price, 'priceCurrency' => $currency, 'unitText' => (string) config('pricing.period', 'month')],
+                'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => (string) $price, 'priceCurrency' => $currency, 'unitText' => Cast::str(config('pricing.period', 'month'))],
             ];
         }
 

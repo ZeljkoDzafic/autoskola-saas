@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Mail\DataRequestMail;
+use App\Support\Cast;
 use App\Support\Legal\Cookies;
 use App\Support\Legal\LegalPages;
 use App\Support\Legal\Subprocessors;
@@ -42,7 +43,7 @@ final class LegalPageController extends Controller
             'details' => ['required', 'string', 'max:2000'],
         ]);
 
-        Mail::to((string) config('legal.privacy_email'))->send(new DataRequestMail($data['kind'], $data['name'], $data['contact'], $data['details']));
+        Mail::to(Cast::str(config('legal.privacy_email')))->send(new DataRequestMail(Cast::str($data['kind']), Cast::str($data['name']), Cast::str($data['contact']), Cast::str($data['details'])));
 
         return redirect()->route('legal.request')->with('legal_sent', true);
     }

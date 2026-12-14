@@ -11,6 +11,7 @@ use App\Domain\Payments\Gateway\PaymentGatewayException;
 use App\Domain\Payments\Gateway\RefundResult;
 use App\Domain\Payments\Gateway\WebhookEvent;
 use App\Models\SubscriptionPayment;
+use App\Support\Cast;
 
 /**
  * Rucno placanje: nalog za uplatu (kljucevi instrukcija su prevodni kljucevi `subscription.instr.*`) (primalac iz LEGAL_COMPANY_* (config payments.company), racun iz PAYMENTS_MANUAL_*), poziv na broj = reference_number,
@@ -44,16 +45,16 @@ final class ManualGateway implements PaymentGateway
         }
 
         $instructions = [
-            'recipient' => (string) config('payments.company.legal_name'),
-            'recipient_address' => (string) config('payments.company.address'),
+            'recipient' => Cast::str(config('payments.company.legal_name')),
+            'recipient_address' => Cast::str(config('payments.company.address')),
         ];
         if ($this->filled(config('payments.company.tax_id'))) {
-            $instructions['tax_id'] = (string) config('payments.company.tax_id');
+            $instructions['tax_id'] = Cast::str(config('payments.company.tax_id'));
         }
         if ($this->filled(config('payments.manual.bank_name'))) {
-            $instructions['bank'] = (string) config('payments.manual.bank_name');
+            $instructions['bank'] = Cast::str(config('payments.manual.bank_name'));
         }
-        $instructions['account'] = (string) config('payments.manual.bank_account');
+        $instructions['account'] = Cast::str(config('payments.manual.bank_account'));
         $instructions['amount'] = number_format($payment->amount_minor / 100, 2, ',', '.').' '.trim($payment->currency);
         $instructions['reference'] = $payment->reference_number;
         $instructions['purpose'] = $context->description;

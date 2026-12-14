@@ -2059,12 +2059,6 @@ parameters:
 			path: app/Models/VehicleServiceRecord.php
 
 		-
-			message: '#^Parameter \#1 \$config of class App\\Domain\\Payments\\MonriGateway constructor expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

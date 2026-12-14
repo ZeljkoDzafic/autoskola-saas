@@ -60,7 +60,7 @@ final class MonriGateway implements PaymentGateway
         return new CheckoutSession(CheckoutSession::FORM, $checkout['action'], $checkout['fields']);
     }
 
-    public function handleWebhook(string $rawBody, array $headers): ?WebhookEvent
+    public function handleWebhook(string $rawBody, array $headers): WebhookEvent
     {
         try {
             $result = $this->webPay()->parseCallback($rawBody, $headers['authorization'] ?? null);
@@ -92,6 +92,9 @@ final class MonriGateway implements PaymentGateway
 
     private function webPay(): MonriWebPay
     {
-        return new MonriWebPay((array) config('payments.monri', []));
+        /** @var array<string, mixed> $config */
+        $config = (array) config('payments.monri', []);
+
+        return new MonriWebPay($config);
     }
 }

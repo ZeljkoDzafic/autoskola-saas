@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Support\Cast;
 use App\View\Components\VideoEmbed;
 use Illuminate\Contracts\View\View;
 
@@ -69,23 +70,25 @@ final class HowItWorksController extends Controller
      */
     private function video(string $locale): array
     {
-        /** @var array<string, mixed> $config */
-        $config = config('how_it_works.video');
+        $config = (array) config('how_it_works.video');
         $provider = is_string($config['provider'] ?? null) ? $config['provider'] : VideoEmbed::WISTIA;
-        $lang = $config['locale_map'][$locale] ?? $config['fallback'] ?? 'en';
-        $id = $config['ids'][$lang] ?? null;
+        $localeMap = (array) ($config['locale_map'] ?? []);
+        $lang = Cast::str($localeMap[$locale] ?? $config['fallback'] ?? 'en');
+        $ids = (array) ($config['ids'] ?? []);
+        $id = $ids[$lang] ?? null;
         $id = is_string($id) && VideoEmbed::isValidId($id, $provider) ? $id : null;
         $transcript = $config['transcript'] ?? null;
+        $poster = (array) ($config['poster'] ?? []);
 
         return [
             'provider' => $provider,
             'id' => $id,
             'lang' => $lang,
-            'poster' => $id === null ? null : asset("brand/video/{$config['product']}-{$lang}-poster.jpg"),
-            'poster_width' => (int) ($config['poster']['width'] ?? 960),
-            'poster_height' => (int) ($config['poster']['height'] ?? 540),
+            'poster' => $id === null ? null : asset('brand/video/'.Cast::str($config['product'] ?? '').'-'.$lang.'-poster.jpg'),
+            'poster_width' => Cast::int($poster['width'] ?? 960),
+            'poster_height' => Cast::int($poster['height'] ?? 540),
             'transcript' => is_string($transcript) && $transcript !== '' ? $transcript : null,
-            'music' => (string) ($config['music'] ?? ''),
+            'music' => Cast::str($config['music'] ?? ''),
         ];
     }
 }
