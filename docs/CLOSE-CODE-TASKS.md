@@ -6,7 +6,7 @@ Ovo je pregled za ljudski pregled, nije konačan zaključak. Pravne tvrdnje nisu
 |---|---|---|
 | T-22 Roditeljski pristup | Da: pristanak, token s istekom (hash), read-only napredak i termini, audit, opoziv | Pravni osnov i dob maloljetnika po državi (advokat); verifikacija da je pristanak dao zakonski staratelj (škola, operativno) |
 | T-23 Banka pitanja | Da: polja izvor/licenca/verzija, oznaka u UI, CSV uvoz s validacijom | Pravni osnov za sam sadržaj pitanja (licenca/ovlaštenje izdavača), nikako "službena pitanja" bez dokaza |
-| T-26 Planovi, trial, limiti | Da: `config/plans.php`, `EntitlementService` (fail-closed na Free), trial 30 dana, limiti, stranica Plan i potrošnja, admin, `plans:expire-trials` | Konačne cijene i pragovi (vlasnik); automatska naplata pretplate ostaje iza zastavice (treba provajder i ugovor) |
+| T-26 Planovi, trial, limiti | Da: `config/plans.php`, `EntitlementService` (fail-closed na Free), trial 30 dana, limiti, stranica Plan i potrošnja, admin, `plans:expire-trials` | Konačne cijene i pragovi (vlasnik; javni `/cijene` prikazuje "Cijena na upit" dok se ne upišu u `config/pricing.php`); automatska naplata pretplate ostaje iza zastavice (treba provajder i ugovor) |
 | T-27 Plati online i povrat | Da: portalska stranica, `RefundGateway` (fake + Monri koji baca `RefundFailedException`) | Monri dokumentacija povrata i sandbox potvrda potpisa; merchant ugovor (Z7) |
 | T-28 Telegram i Viber | Da: `/start` vezivanje i Viber webhook (potpis, opt-in, STOP) iza zastavica | Bot token, Viber nalog i odobrenje (Z3), DPA |
 | T-29 FORCE RLS | Da: migracija 052, test pod ograničenom ulogom | Provjera na produkcijskoj bazi pod nesuperuser ulogom (deploy), seeder i onboarding pod tom ulogom |

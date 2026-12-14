@@ -21,6 +21,7 @@ use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\ContentReportController;
 use App\Http\Controllers\Public\DemoTestController;
 use App\Http\Controllers\Public\GuardianView;
+use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
@@ -55,6 +56,9 @@ Route::get('/', function (SchoolDirectory $directory) {
         'categories' => $all->flatMap(fn (object $s): array => $s->categories)->unique()->sort()->values()->all(),
     ]);
 })->name('home');
+
+// Javni cjenovnik: cijene iz config/pricing.php (null = "Cijena na upit"), limiti iz config/plans.php.
+Route::get('/cijene', PricingController::class)->name('pricing');
 
 Route::post('/jezik', function (Request $request) {
     $validated = $request->validate([
