@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Platform\Pages\DirectoryRequests;
 use App\Filament\Platform\Pages\LearningStarterPack;
+use App\Filament\Platform\Pages\MailRotationPage;
 use App\Filament\Platform\Pages\PlatformOperations;
 use App\Filament\Platform\Pages\RetentionOverview;
 use App\Filament\Platform\Pages\SubscriptionPayments;
@@ -42,7 +43,7 @@ class PlatformPanelProvider extends PanelProvider
             )
             ->profile(Profile::class, isSimple: false)
             ->widgets([PricingOverviewWidget::class])
-            ->pages([Dashboard::class, PlatformOperations::class, RetentionOverview::class, DirectoryRequests::class, LearningStarterPack::class, SubscriptionPayments::class])
+            ->pages([Dashboard::class, PlatformOperations::class, RetentionOverview::class, DirectoryRequests::class, LearningStarterPack::class, SubscriptionPayments::class, MailRotationPage::class])
             ->middleware([
                 'web',
                 DisableBladeIconComponents::class,

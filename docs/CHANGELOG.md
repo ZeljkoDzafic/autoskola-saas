@@ -5,6 +5,9 @@ Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; 
 ## Zamjenjivi payment gateway (grana `feat/payment-gateways`, nespojeno)
 - `PAYMENTS_DRIVER=manual|monri|stripe` (zadano `manual`, fail-closed) upravlja i pretplatom škole i online plaćanjem računa polaznika; interfejs `PaymentGateway`, `PaymentGatewayManager`, jedinstven model `subscription_payments` + idempotentan webhook, događaj `payment.confirmed`. Vidi [PAYMENTS.md](PAYMENTS.md).
 - Ručno plaćanje pretplate: nalog sa pozivom na broj i podacima iz `LEGAL_COMPANY_*`, rok, podsjetnik (`payments:remind-subscriptions`), platformska stranica „Uplate pretplata“ sa akcijom „Označi plaćeno“ i audit zapisom.
+## Rotacija e-pošte (grana `feat/mail-rotation`, nespojeno)
+- `MAIL_MAILER=rotating`: rotacija besplatnih SMTP provajdera sa kvotama po satu/danu/mjesecu, rezervom za kritične poruke, circuit breakerom i trajnim agregatima (`mail_rotation_stats`, migracija 082); komande `mail:rotation:status` i `mail:rotation:check`; stranica "Pošta" u panelu Platforma. Preuzeto iz veterinar-saas, vidi [MAIL-ROTATION.md](MAIL-ROTATION.md).
+- Oznake prioriteta na postojećim porukama (kod za potvrdu naloga i zahtjeve za brisanje/izvoz = kritično, obavijesti = normalno); Filament poruke za prijavu kodom i reset lozinke se označavaju kao kritične.
 
 ## Zatvaranje preostalih kodnih stavki (grana `feat/finish-all`, nespojeno)
 - Gradske stranice `/autoskole/{grad}` za poznate gradove bez škola (prazno stanje, noindex, van sitemap-a) umjesto 404.
