@@ -21,6 +21,7 @@ use App\Http\Controllers\Public\ApiDocsController;
 use App\Http\Controllers\Public\ContentReportController;
 use App\Http\Controllers\Public\DemoTestController;
 use App\Http\Controllers\Public\GuardianView;
+use App\Http\Controllers\Public\LegalPageController;
 use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
@@ -42,6 +43,7 @@ use App\Http\Controllers\Webhooks\ViberWebhook;
 use App\Http\Middleware\SetUiLocale;
 use App\Livewire\Student\StudentLogin;
 use App\Livewire\Student\StudentPortal;
+use App\Support\Legal\LegalPages;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +58,12 @@ Route::get('/', function (SchoolDirectory $directory) {
     ]);
 })->name('home');
 
+// Javne pravne stranice (ujednačene rute u svih šest proizvoda; docs/LEGAL.md).
+foreach (LegalPages::PATHS as $legalKey => $legalPath) {
+    Route::get('/'.$legalPath, [LegalPageController::class, 'show'])->defaults('page', $legalKey)->name('legal.'.$legalKey);
+}
+Route::post('/'.LegalPages::PATHS['request'], [LegalPageController::class, 'submitRequest'])->middleware('throttle:5,10')->name('legal.request.submit');
+
 Route::post('/jezik', function (Request $request) {
     $validated = $request->validate([
         'locale' => ['required', 'string', Rule::in(SetUiLocale::SUPPORTED)],
@@ -64,7 +72,12 @@ Route::post('/jezik', function (Request $request) {
     $request->session()->put('ui_locale', $validated['locale']);
 
     // Cookie pamti izbor i nakon isteka sesije (godinu dana); middleware ga validira pri svakom zahtjevu.
-    return to_route('home', status: 303)->withCookie(cookie('ui_locale', $validated['locale'], 60 * 24 * 365));
+    // Povratak na pravnu stranicu s koje je jezik promijenjen (samo lokalna putanja iz registra legal stranica).
+    $next = $request->input('next');
+    $target = is_string($next) && in_array(ltrim($next, '/'), LegalPages::PATHS, true) ? '/'.ltrim($next, '/') : null;
+    $response = $target !== null ? redirect($target, 303) : to_route('home', status: 303);
+
+    return $response->withCookie(cookie('ui_locale', $validated['locale'], 60 * 24 * 365));
 })->name('locale.update');
 
 // Studentski portal (prijava i pregled sopstvenih ispira/lekcija).

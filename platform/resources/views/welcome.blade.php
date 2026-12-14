@@ -6,6 +6,7 @@
     <meta name="description" content="{{ __('landing.description') }}">
     <title>{{ config('app.name') }} | {{ __('landing.title') }}</title>
     @include('partials.brand-head')
+    <link rel="stylesheet" href="{{ asset('css/legal.css') }}">
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>
@@ -179,6 +180,7 @@
                     <button class="button button-outline" type="submit">{{ __('landing.logout') }}</button>
                 </form>
             @endauth
+            <x-legal.links :keys="['terms', 'privacy', 'cookies', 'imprint', 'request']" />
             <a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a>
             <a href="{{ route('filament.platform.auth.login') }}">{{ __('landing.admin') }} <span aria-hidden="true">↗</span></a>
         </div>

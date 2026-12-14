@@ -46,7 +46,9 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Restore drill — ti
 
 ## E. Treće strane i pravno
-- [ ] Advokat: uslovi, privatnost, DPA sa autoškolama, pristanci (marketing, poruke o ispitu) — treća strana
+- [x] Javne pravne stranice `/uslovi-koristenja`, `/politika-privatnosti`, `/politika-kolacica`, `/obrada-podataka`, `/pravne-informacije`, `/zahtjev-podataka`, linkovi u podnožju i kvačica pri registraciji (demo test, pozivnica škole) postoje kao NACRT; vidi `docs/LEGAL.md` — gotovo u kodu
+- [ ] Popuniti/potvrditi `LEGAL_COMPANY_*` i `LEGAL_PRIVACY_EMAIL` u produkciji; `LEGAL_REVIEWED=true` TEK poslije pisanog odobrenja advokata (dok je false: baner, noindex, upozorenje u admin panelu) — ti
+- [ ] Advokat: uslovi, privatnost, DPA sa autoškolama, pristanci (marketing, poruke o ispitu), roditeljski pregled, imenik, simulator (spisak u `docs/LEGAL.md` §8) — treća strana
 - [ ] Stručni pregled sadržaja: pitanja za teoriju, lekcije, upute, znakovi (usklađenost sa važećim propisima po zemlji) — treća strana
 - [ ] Provajderi: Monri, Infobip, Viber, Telegram — ugovori — treća strana
 - [ ] DPIA (podaci maloljetnika/kandidata, matična knjiga) — treća strana

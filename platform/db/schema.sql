@@ -1712,3 +1712,19 @@ ALTER TABLE real_exam_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE real_exam_records FORCE ROW LEVEL SECURITY;
 CREATE POLICY real_exam_records_tenant_isolation ON real_exam_records USING (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid) WITH CHECK (organization_id = NULLIF(current_setting('autoskola.organization_id', true), '')::uuid);
 ALTER TABLE exam_requirement_settings ADD COLUMN min_simulator_passed_sessions integer CHECK (min_simulator_passed_sessions >= 0);
+
+-- Sekcija 82: legal_acceptances (pristanak na uslove i politiku privatnosti pri registraciji; globalna identitetska tabela bez RLS, vidi migraciju 082).
+CREATE TABLE legal_acceptances (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    version character varying(40) NOT NULL,
+    documents jsonb DEFAULT '[]'::jsonb NOT NULL,
+    source character varying(30) NOT NULL,
+    accepted_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT legal_acceptances_source_check CHECK (((source)::text = ANY ((ARRAY['demo_registration'::character varying, 'school_invite'::character varying])::text[])))
+);
+ALTER TABLE ONLY legal_acceptances
+    ADD CONSTRAINT legal_acceptances_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY legal_acceptances
+    ADD CONSTRAINT legal_acceptances_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+CREATE INDEX legal_acceptances_user ON legal_acceptances (user_id, accepted_at);
