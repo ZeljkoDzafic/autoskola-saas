@@ -6,6 +6,7 @@
     <meta name="description" content="{{ __('landing.description') }}">
     <title>{{ config('app.name') }} | {{ __('landing.title') }}</title>
     @include('partials.brand-head')
+    @include('partials.structured-data')
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>
@@ -14,6 +15,7 @@
             <a class="brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }}"><x-brand-logo /></a>
             <nav class="nav" aria-label="{{ __('landing.navigation') }}">
                 <a href="#platforma">{{ __('landing.platform') }}</a>
+                <a href="{{ route('how-it-works') }}">{{ __('landing.how') }}</a>
                 <a href="{{ route('student.login-page') }}">{{ __('landing.portal') }}</a>
                 <a href="{{ route('schools.directory') }}">{{ __('landing.directory') }}</a>
                 <a href="{{ route('demo.intro') }}">{{ __('training.demo.nav') }}</a>
@@ -179,6 +181,8 @@
                     <button class="button button-outline" type="submit">{{ __('landing.logout') }}</button>
                 </form>
             @endauth
+            <a href="{{ route('how-it-works') }}">{{ __('landing.how') }}</a>
+            <a href="{{ route('contact') }}">{{ __('landing.contact') }}</a>
             <a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a>
             <a href="{{ route('filament.platform.auth.login') }}">{{ __('landing.admin') }} <span aria-hidden="true">↗</span></a>
         </div>

@@ -195,6 +195,7 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict($this->app->isLocal());
         DB::prohibitDestructiveCommands($this->app->isProduction());
 
+        RateLimiter::for('contact', static fn (Request $request) => [Limit::perMinute(2)->by($request->ip() ?? 'unknown'), Limit::perHour(8)->by($request->ip() ?? 'unknown')]);
         RateLimiter::for('public', static fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'));
         RateLimiter::for('student-login', static function (Request $request): Limit {
             $email = $request->input('email');
