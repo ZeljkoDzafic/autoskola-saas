@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\User;
 use App\Support\Authorization\Permission;
+use App\Support\Legal\LegalAcceptance;
 use App\Support\Tenancy\SetsPostgresTenantVariable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +65,7 @@ final class OnboardSchool
     public function accept(Request $request, Operations $operations, string $school, string $invite)
     {
         $key = $request->input('key');
+        $request->validate(['accept_legal' => ['accepted']], ['accept_legal.accepted' => __('legal.register_required')]);
         $user = DB::transaction(function () use ($request, $school, $invite, $key): User {
             $record = $this->invite($school, $invite, $key, lock: true);
             $existing = User::query()->where('email', $record->email)->first();
@@ -96,6 +98,7 @@ final class OnboardSchool
 
             DB::table('school_owner_invites')->where('organization_id', $school)->where('id', $invite)
                 ->update(['accepted_at' => now()]);
+            LegalAcceptance::record($owner->id, 'school_invite');
 
             DB::table('access_audit_logs')->insert([
                 'actor_user_id' => $owner->id, 'acting_organization_id' => $school,

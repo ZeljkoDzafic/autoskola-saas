@@ -13,6 +13,9 @@
                     @csrf
                     <label>{{ __('training.demo.email') }}<input type="email" name="email" value="{{ old('email') }}" autocomplete="email" required></label>
                     <label>{{ __('training.demo.password') }}<input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+                    <label class="check"><input type="checkbox" name="accept_legal" value="1" required @checked(old('accept_legal'))> <span>{!! \App\Support\Legal\LegalPages::acceptHtml() !!}</span></label>
+                    <p class="directory-note">{{ __('legal.register_version', ['version' => config('legal.version')]) }}</p>
+                    @error('accept_legal') <p role="alert">{{ $message }}</p> @enderror
                     <label class="check"><input type="checkbox" name="marketing" value="1"> <span>{{ __('training.demo.marketing') }}</span></label>
                     <p class="directory-note">{{ __('training.demo.marketing_note') }}</p>
                     <p class="directory-note">{{ __('training.demo.data_note') }}</p>

@@ -89,7 +89,7 @@ final class DemoTestTest extends DatabaseTestCase
     {
         $this->startAndSubmit(allCorrect: false);
 
-        $this->post('/demo-test/registracija', ['email' => 'novi@example.test', 'password' => 'dovoljno-dugacka-lozinka'])->assertRedirect('/demo-test/potvrda');
+        $this->post('/demo-test/registracija', ['email' => 'novi@example.test', 'accept_legal' => '1', 'password' => 'dovoljno-dugacka-lozinka'])->assertRedirect('/demo-test/potvrda');
 
         $user = User::query()->where('email', 'novi@example.test')->sole();
         // Rezultat se otvara tek poslije potvrde e-maila (DemoEmailVerificationTest); ovdje se potvrda simulira.
@@ -105,7 +105,7 @@ final class DemoTestTest extends DatabaseTestCase
     public function test_marketing_consent_is_separate_and_registration_does_not_depend_on_it(): void
     {
         $this->startAndSubmit();
-        $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'password' => 'dovoljno-dugacka-lozinka', 'marketing' => '1'])->assertRedirect('/demo-test/potvrda');
+        $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'accept_legal' => '1', 'password' => 'dovoljno-dugacka-lozinka', 'marketing' => '1'])->assertRedirect('/demo-test/potvrda');
 
         $this->assertNotNull(DB::table('users')->where('email', 'a@example.test')->value('marketing_opt_in_at'));
         DB::table('users')->where('email', 'a@example.test')->update(['email_verification_pending' => false]);
@@ -119,12 +119,12 @@ final class DemoTestTest extends DatabaseTestCase
         User::factory()->create(['email' => 'zauzet@example.test']);
 
         $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'password' => 'kratka'])->assertSessionHasErrors('password');
-        $this->post('/demo-test/registracija', ['email' => 'zauzet@example.test', 'password' => 'dovoljno-dugacka-lozinka'])->assertSessionHasErrors('email');
+        $this->post('/demo-test/registracija', ['email' => 'zauzet@example.test', 'accept_legal' => '1', 'password' => 'dovoljno-dugacka-lozinka'])->assertSessionHasErrors('email');
         $this->post('/demo-test/registracija', ['email' => 'a@example.test', 'password' => 'dovoljno-dugacka-lozinka', 'website' => 'spam'])->assertSessionHasErrors('website');
         $this->assertNull(DB::table('demo_attempts')->sole()->user_id);
 
         $this->flushSession();
-        $this->post('/demo-test/registracija', ['email' => 'b@example.test', 'password' => 'dovoljno-dugacka-lozinka'])->assertNotFound();
+        $this->post('/demo-test/registracija', ['email' => 'b@example.test', 'accept_legal' => '1', 'password' => 'dovoljno-dugacka-lozinka'])->assertNotFound();
     }
 
     public function test_existing_account_can_sign_in_to_see_the_result_but_staff_cannot_with_password_alone(): void
@@ -150,7 +150,7 @@ final class DemoTestTest extends DatabaseTestCase
         $this->startAndSubmit();
         $this->flushSession();
         $this->startAndSubmit();
-        $this->post('/demo-test/registracija', ['email' => 'k@example.test', 'password' => 'dovoljno-dugacka-lozinka']);
+        $this->post('/demo-test/registracija', ['email' => 'k@example.test', 'accept_legal' => '1', 'password' => 'dovoljno-dugacka-lozinka']);
 
         $this->assertSame(['completed' => 2, 'linked' => 1, 'registered' => 1], app(DemoTest::class)->conversion());
         $this->artisan('demo:prune --stats')->expectsOutputToContain('Zavrseni demo testovi: 2')->assertSuccessful();

@@ -6,6 +6,7 @@
     <meta name="description" content="{{ __('landing.description') }}">
     <title>{{ config('app.name') }} | {{ __('landing.title') }}</title>
     @include('partials.brand-head')
+    <link rel="stylesheet" href="{{ asset('css/legal.css') }}">
 </head>
 <body class="public-site">
     <a class="skip-link" href="#main">{{ __('landing.skip') }}</a>

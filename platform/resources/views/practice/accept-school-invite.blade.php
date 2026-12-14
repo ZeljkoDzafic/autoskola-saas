@@ -18,6 +18,8 @@
                     <input id="password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="12" maxlength="72" required>
                     @endunless
                 @endguest
+                <label class="check"><input type="checkbox" name="accept_legal" value="1" required> <span>{!! \App\Support\Legal\LegalPages::acceptHtml() !!}</span></label>
+                <p class="directory-note">{{ __('legal.register_version', ['version' => config('legal.version')]) }}</p>
                 <button type="submit" class="button button-accent">{{ __('onboarding.accept') }}</button>
             </form>
         @endif
