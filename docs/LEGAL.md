@@ -43,7 +43,7 @@ Uključivanje: tek poslije PISANOG odobrenja advokata postaviti `LEGAL_REVIEWED=
 
 ## 6. Evidencija pristanka
 
-Repo ima `marketing_consents` (samo namjena `exam_messages`, po školi, sa `notice_version`) i `messaging_consents`; oba su pristanak za poruke, ne za uslove. Nije duplirano: dodana je globalna identitetska tabela `legal_acceptances` (migracija 082, `db/schema.sql`) sa `user_id`, `version`, `documents`, `source` (`demo_registration`, `school_invite`), `accepted_at`. Bez RLS, po konvenciji repoa za tabele vezane za nalog (`users`, `account_requests`); red ne sadrži lične podatke i briše se kaskadno s nalogom. Upis radi `App\Support\Legal\LegalAcceptance`.
+Repo ima `marketing_consents` (samo namjena `exam_messages`, po školi, sa `notice_version`) i `messaging_consents`; oba su pristanak za poruke, ne za uslove. Nije duplirano: dodana je globalna identitetska tabela `legal_acceptances` (migracija 084, `db/schema.sql`) sa `user_id`, `version`, `documents`, `source` (`demo_registration`, `school_invite`), `accepted_at`. Bez RLS, po konvenciji repoa za tabele vezane za nalog (`users`, `account_requests`); red ne sadrži lične podatke i briše se kaskadno s nalogom. Upis radi `App\Support\Legal\LegalAcceptance`.
 
 ## 7. Zahtjevi ispitanika
 
