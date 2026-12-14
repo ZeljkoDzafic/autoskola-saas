@@ -23,3 +23,8 @@ Schedule::command('demo:prune')->dailyAt('03:40')->withoutOverlapping(30);
 Schedule::command('deadlines:notify')->dailyAt('07:10')->withoutOverlapping(30);
 
 Schedule::command('instructors:notify-risk')->weeklyOn(1, '07:30')->withoutOverlapping(30);
+
+// Fiskalizacija (OFS, Republika Srpska): slanje dospjelih zahtjeva i razrjesavanje nepoznatog ishoda. Komande ne rade nista dok je platformski prekidac
+// fiscalization.jurisdictions.ba-srp.enabled iskljucen.
+Schedule::command('fiscal:process')->everyMinute()->withoutOverlapping(10);
+Schedule::command('fiscal:reconcile')->everyFiveMinutes()->withoutOverlapping(10);

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Payments;
 
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalRouting;
 use App\Enums\PaymentStatus;
+use App\Models\FiscalReceipt;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentIntent;
@@ -44,13 +47,25 @@ final class RefundService
             return 'not_online';
         }
         if (Invoice::query()->where('organization_id', $payment->organization_id)->whereKey($payment->invoice_id)->whereNotNull('fiscal_receipt_number')->exists()) {
-            return 'fiscalized';
+            // Racun fiskalizovan preko OFS-a moze se refundirati samo CIJELI (fiskalna refundacija se poziva na broj fiskalnog racuna, djelimicna nije podrzana);
+            // sve ostalo fiskalizovano ostaje blokirano kao i do sada.
+            return $this->ofsFullRefundAllowed($payment, $intent) ? null : 'fiscalized';
         }
         if (PaymentRefund::query()->where('organization_id', $payment->organization_id)->where('payment_id', $payment->id)->whereIn('status', ['pending', 'succeeded'])->exists()) {
             return 'already';
         }
 
         return null;
+    }
+
+    /** Racun ima OFS fiskalni racun (prodaja) i povrat pokriva cijeli iznos racuna. */
+    private function ofsFullRefundAllowed(Payment $payment, PaymentIntent $intent): bool
+    {
+        $invoice = Invoice::query()->where('organization_id', $payment->organization_id)->whereKey($payment->invoice_id)->first();
+
+        return $invoice instanceof Invoice
+            && FiscalReceipt::query()->where('organization_id', $payment->organization_id)->where('invoice_id', $invoice->id)->where('kind', 'sale')->exists()
+            && bccomp(number_format((float) $intent->amount, 2, '.', ''), number_format((float) $invoice->amount, 2, '.', ''), 2) === 0;
     }
 
     /**
@@ -99,6 +114,16 @@ final class RefundService
                 }
             }
             $this->record('payment.refunded', $refund, $actor, ['amount' => (string) $refund->amount, 'currency' => $refund->currency], 'ok');
+
+            // OFS: povrat novca racuna koji je fiskalizovan trazi i fiskalnu refundaciju (poziv na broj FISKALNOG racuna); red outbox-a u istoj transakciji.
+            if ($invoice !== null && FiscalReceipt::query()->where('organization_id', $payment->organization_id)->where('invoice_id', $invoice->id)->where('kind', 'sale')->exists()) {
+                $setting = app(FiscalRouting::class)->settingFor($invoice);
+
+                if ($setting !== null) {
+                    $outbox = app(FiscalOutboxService::class);
+                    $outbox->dispatch($outbox->enqueueRefund($invoice, $setting));
+                }
+            }
         });
 
         return $refund->refresh();

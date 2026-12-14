@@ -52,7 +52,8 @@ final class FiscalizationTest extends DatabaseTestCase
 
     public function test_fiscalization_fails_closed_and_leaves_the_invoice_untouched(): void
     {
-        $organization = Organization::factory()->create(['country_code' => 'BA', 'subdivision_code' => 'BA-BIH']);
+        // Srbija (`rs`) je iskljucena; FBiH nema integraciju i baca FiscalNotAvailableException (vidi OfsFiscalizationTest), pa ovdje vazi stari "disabled" put.
+        $organization = Organization::factory()->create(['country_code' => 'RS', 'subdivision_code' => null]);
         $this->selectOrganization($organization->id);
         $student = Student::factory()->create(['organization_id' => $organization->id]);
         $invoice = Invoice::create([

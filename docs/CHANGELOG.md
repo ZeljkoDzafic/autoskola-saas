@@ -2,6 +2,10 @@
 
 Sažetak spojenih PR-ova, najnovije prvo. Izvor su git istorija i opisi PR-ova; ovo je pregled, ne zamjena za istoriju.
 
+## Fiskalizacija RS preko OFS-a (grana `feat/fiscal-payments`, nespojeno)
+- Fiskalizacija Republike Srpske preko OFS ESIR API-ja preneseno iz pilota (dental-saas): `app/Support/Fiscal/*`, `app/Domain/Billing/Fiscalization/Ofs/*`, tabele `fiscal_settings`, `fiscal_outbox`, `fiscal_receipts`, `fiscal_item_codes` (migracija 091, FORCE RLS, `db/schema.sql`), `fiscal:process` / `fiscal:reconcile`, stranica "Fiskalizacija", `InvoiceFiscalObserver`, fiskalna refundacija uz puni povrat. Isključeno zadano, neprovjereno na uređaju. Vidi [FISCALIZATION-RS-OFS.md](FISCALIZATION-RS-OFS.md), [ADR-0002](adr/0002-fiskalizacija-rs-ofs-outbox.md).
+- Raniji RS/FBiH skeleti sa izmišljenim putanjama zamijenjeni; jurisdikcija: ručni izbor, inače grad iz geo liste, inače neodrediva (fail-closed).
+
 ## Zamjenjivi payment gateway (grana `feat/payment-gateways`, nespojeno)
 - `PAYMENTS_DRIVER=manual|monri|stripe` (zadano `manual`, fail-closed) upravlja i pretplatom škole i online plaćanjem računa polaznika; interfejs `PaymentGateway`, `PaymentGatewayManager`, jedinstven model `subscription_payments` + idempotentan webhook, događaj `payment.confirmed`. Vidi [PAYMENTS.md](PAYMENTS.md).
 - Ručno plaćanje pretplate: nalog sa pozivom na broj i podacima iz `LEGAL_COMPANY_*`, rok, podsjetnik (`payments:remind-subscriptions`), platformska stranica „Uplate pretplata“ sa akcijom „Označi plaćeno“ i audit zapisom.

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Billing\Fiscalization\FiscalizationRouter;
+use App\Domain\Billing\Fiscalization\Ofs\InvoiceFiscalObserver;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\Plans\EntitlementService;
 use App\Domain\Learning\LessonRevisions;
@@ -217,6 +218,9 @@ class AppServiceProvider extends ServiceProvider
     {
         config(['database.connections.pgsql.timezone' => config('app.timezone')]);
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        // Fiskalizacija (OFS, Republika Srpska) se vezuje na svaki prelaz fakture u `paid`; bez aktivnih postavki skole nista se ne mijenja.
+        Invoice::observe(InvoiceFiscalObserver::class);
 
         Model::shouldBeStrict($this->app->isLocal());
         DB::prohibitDestructiveCommands($this->app->isProduction());
