@@ -18,11 +18,13 @@ use App\Http\Controllers\Practice\PrintEnrollment;
 use App\Http\Controllers\Practice\SelectSchool;
 use App\Http\Controllers\Public\AccountRequestController;
 use App\Http\Controllers\Public\ApiDocsController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContentReportController;
 use App\Http\Controllers\Public\DemoTestController;
 use App\Http\Controllers\Public\GuardianView;
 use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\LegalPageController;
+use App\Http\Controllers\Public\HowItWorksController;
 use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\SchoolController;
 use App\Http\Controllers\Public\SeoController;
@@ -66,6 +68,11 @@ foreach (LegalPages::PATHS as $legalKey => $legalPath) {
     Route::get('/'.$legalPath, [LegalPageController::class, 'show'])->defaults('page', $legalKey)->name('legal.'.$legalKey);
 }
 Route::post('/'.LegalPages::PATHS['request'], [LegalPageController::class, 'submitRequest'])->middleware('throttle:5,10')->name('legal.request.submit');
+// Kako radi (koraci sa ekranima, video, FAQ) i kontakt/podrska (forma samo uz CONTACT_EMAIL; honeypot +
+// vremenski pecat + throttle:contact). Vidi docs/HOW-IT-WORKS.md.
+Route::get('/kako-radi', HowItWorksController::class)->name('how-it-works');
+Route::get('/kontakt', [ContactController::class, 'show'])->name('contact');
+Route::post('/kontakt', [ContactController::class, 'send'])->middleware('throttle:contact')->name('contact.send');
 
 Route::post('/jezik', function (Request $request) {
     $validated = $request->validate([

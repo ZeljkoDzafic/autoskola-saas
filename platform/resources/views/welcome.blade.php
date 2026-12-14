@@ -6,6 +6,7 @@
     <meta name="description" content="{{ __('landing.description') }}">
     <title>{{ config('app.name') }} | {{ __('landing.title') }}</title>
     @include('partials.brand-head')
+    @include('partials.structured-data')
     <link rel="stylesheet" href="{{ asset('css/legal.css') }}">
 </head>
 <body class="public-site">

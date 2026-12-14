@@ -9,6 +9,8 @@
         @endauth
         <x-legal.links :keys="['terms', 'privacy', 'cookies', 'imprint', 'request']" />
         <a href="{{ route('pricing') }}">{{ __('pricing.nav') }}</a>
+        <a href="{{ route('how-it-works') }}">{{ __('landing.how') }}</a>
+        <a href="{{ route('contact') }}">{{ __('landing.contact') }}</a>
         <a href="{{ route('reports.form') }}">{{ __('profile.report_link') }}</a>
         <a href="{{ route('filament.platform.auth.login') }}">{{ __('landing.admin') }} <span aria-hidden="true">↗</span></a>
     </div>

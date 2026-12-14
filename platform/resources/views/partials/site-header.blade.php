@@ -1,7 +1,9 @@
+{{-- Header of the public information pages (/kako-radi, /kontakt): brand, main links, language picker (same POST /jezik as the landing). --}}
 <header class="site-header">
     <div class="shell header-inner">
         <a class="brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }}"><x-brand-logo /></a>
         <nav class="nav" aria-label="{{ __('landing.navigation') }}">
+            <a href="{{ route('how-it-works') }}" @if (request()->routeIs('how-it-works')) aria-current="page" @endif>{{ __('landing.how') }}</a>
             <a href="{{ route('home') }}#platforma">{{ __('landing.platform') }}</a>
             <a href="{{ route('student.login-page') }}">{{ __('landing.portal') }}</a>
             <a href="{{ route('schools.directory') }}">{{ __('landing.directory') }}</a>

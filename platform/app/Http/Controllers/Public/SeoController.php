@@ -25,7 +25,7 @@ final class SeoController extends Controller
     public function sitemap(): Response
     {
         $base = rtrim(config()->string('app.url'), '/');
-        $urls = [$base.'/', $base.'/skole', $base.'/cijene', $base.'/student/prijava', $base.'/demo-test'];
+        $urls = [$base.'/', $base.'/kako-radi', $base.'/kontakt', $base.'/skole', $base.'/cijene', $base.'/student/prijava', $base.'/demo-test'];
         // Pravne stranice su u sitemap-u tek kad su pravno pregledane (inače su noindex).
         if ((bool) config('legal.reviewed')) {
             foreach (LegalPages::keys() as $legalKey) {
