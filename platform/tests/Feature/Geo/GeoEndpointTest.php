@@ -15,7 +15,6 @@ class GeoEndpointTest extends DatabaseTestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['geo.kosovo_mode' => 'serbia']);
         $this->seedGeoFixture();
     }
 
@@ -62,7 +61,7 @@ class GeoEndpointTest extends DatabaseTestCase
     }
 
     #[Test]
-    public function countries_endpoint_hides_kosovo_in_serbia_mode(): void
+    public function countries_endpoint_has_no_kosovo_country(): void
     {
         $codes = array_column($this->getJson('/geo/countries')->assertOk()->json('data'), 'code');
         $this->assertNotContains('XK', $codes);
