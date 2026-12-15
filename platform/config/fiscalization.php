@@ -13,8 +13,9 @@ declare(strict_types=1);
  * ====================================================================================
  * VAZNA NAPOMENA (isti ton i namjena kao napomena u config/triage.php):
  * ====================================================================================
- * Nazivi i semantika parametara ispod su INTEGRACIONI SKELET, izvedeni iz javno poznatog OBLIKA ovih
- * fiskalnih sistema — NISU provjereni protiv zvanicne dokumentacije ni protiv stvarnog uredjaja.
+ * Za `rs` (Srbija) i `mk` nazivi i semantika parametara ispod su INTEGRACIONI SKELET, izvedeni iz
+ * javno poznatog OBLIKA ovih sistema — NISU provjereni protiv zvanicne dokumentacije ni stvarnog
+ * uredjaja. (`ba-srp` je dokumentovan prema OFS API-ju, vidi nize; nije testiran na uredjaju.)
  * Prije produkcije, za SVAKU jurisdikciju, tacan protokol, tacna obavezna polja, tacne oznake
  * poreskih stopa i tacan postupak storniranja MORAJU biti potvrdjeni iz zvanicne dokumentacije te
  * poreske uprave I ovjereni kod ovlastenog servisera / integratora (za Srbiju: kroz sertifikaciju
@@ -24,9 +25,15 @@ declare(strict_types=1);
  * ovjerena, fiskalizacija za nju MORA pasti (fail-closed) umjesto da tiho "uspije" i ostavi placenu
  * fakturu bez prijavljenog prometa. Nema tihog no-op fallbacka.
  *
- * Za FBiH, RS i MK `endpoint` je LOKALNI fiskalni servis/uredjaj ili middleware ovlastenog
- * servisera na mrezi autoskole (offline, uredjaj-orijentisan model) — nikad javni drzavni endpoint.
+ * Za MK `endpoint` je LOKALNI fiskalni servis/uredjaj ili middleware ovlastenog servisera na mrezi
+ * autoskole — nikad javni drzavni endpoint. FBiH i RS vise NE koriste ovaj model: RS ide preko
+ * OFS ESIR API-ja (`ba-srp` ispod), FBiH nema integraciju (fail-closed skelet).
  * Za Srbiju `endpoint` je L-PFR (lokalni) ili V-PFR (kod Poreske uprave), zavisno od `pfr_type`.
+ *
+ * POREZNE OZNAKE (`tax_label` / `vat_label`) I NAZIV GENERICKE STAVKE: njihove vrijednosti nisu
+ * zakucane i ne smiju se izvoditi iz vrste djelatnosti; svaka jurisdikcija ih dobija iskljucivo iz
+ * konfiguracije, a ispravnost MORA potvrditi ovlasteni serviser / poreska uprava prije ukljucenja.
+ * Nijedna jurisdikcija nije ukljucena po defaultu.
  *
  * Tajne (PIN bezbjednosnog elementa, API kljucevi) idu kroz secrets manager i env, NIKAD u repo
  * (AGENTS.md "Gdje NE smijes pisati").
@@ -36,39 +43,48 @@ return [
     'jurisdictions' => [
 
         /*
-         * Federacija BiH — fiskalni uredjaji/printeri, Zakon o fiskalnim sistemima FBiH.
-         * Vidi App\Domain\Billing\Fiscalization\FbihFiscalizationAdapter za listu otvorenih pitanja
-         * za ovlastenog servisera.
+         * Federacija BiH — FAIL-CLOSED SKELET. Nema javne tehnicke specifikacije ni sandboxa, pa
+         * integracije nema: App\Support\Fiscal\Fbih\FbihFiscalAdapter baca "not available" i
+         * nista ne izdaje, a ovdje nema parametara protokola. Organizacija u FBiH ostaje na rezimu
+         * "external_device" (racun izdaje na svom odobrenom uredjaju, program vodi evidenciju).
          */
         'ba-fbih' => [
-            'enabled' => (bool) env('FISCALIZATION_BA_FBIH_ENABLED', false),
-            'endpoint' => env('FISCALIZATION_BA_FBIH_ENDPOINT'),
-            'timeout_seconds' => (int) env('FISCALIZATION_BA_FBIH_TIMEOUT_SECONDS', 10),
-            // Oznaka fiskalnog uredjaja/modula i PDV/ID broj obveznika — oba obavezna (fail-closed).
-            'device_id' => env('FISCALIZATION_BA_FBIH_DEVICE_ID'),
-            'tax_number' => env('FISCALIZATION_BA_FBIH_TAX_NUMBER'),
-            // Oznaka poreske stope/oslobodjenja za uslugu obuke vozaca — TACNA vrijednost je poresko
-            // pitanje za ovlastenog servisera, zato konfiguracija bez default vrijednosti.
-            'tax_label' => env('FISCALIZATION_BA_FBIH_TAX_LABEL'),
-            'operator_id' => env('FISCALIZATION_BA_FBIH_OPERATOR_ID'),
-            'business_unit' => env('FISCALIZATION_BA_FBIH_BUSINESS_UNIT'),
-            'api_key' => env('FISCALIZATION_BA_FBIH_API_KEY'),
+            'enabled' => false,
         ],
 
         /*
-         * Republika Srpska — odvojen sistem od FBiH (Poreska uprava RS), takodje uredjaj-orijentisan.
-         * Vidi App\Domain\Billing\Fiscalization\RepublikaSrpskaFiscalizationAdapter.
+         * Republika Srpska — fiskalizacija ISKLJUCIVO preko OFS P5 EFU ESIR API-ja
+         * (https://api.ofs.ba). RS ima centralni sistem Poreske uprave (SUF) i uredjaj izdaje
+         * racun (ESIR + L-PFR + bezbjednosni element); model NIJE "uredjaj-orijentisan offline".
+         * Vidi App\Support\Fiscal\Ofs\OfsRsFiscalAdapter i docs/FISCALIZATION-RS-OFS.md.
+         *
+         * `enabled` je PLATFORMSKI prekidac (kill switch), zadano FALSE: dok je false nista se ne
+         * salje uredjaju, bez obzira na postavke organizacije. Postavke po organizaciji (mod
+         * off/optional/required, transport, URL, sifrovan kljuc, serijski broj) su u tabeli
+         * `fiscal_settings`, ne u env-u. Poreske oznake NISU ovdje: dolaze iskljucivo iz /api/status.
          */
         'ba-srp' => [
             'enabled' => (bool) env('FISCALIZATION_BA_SRP_ENABLED', false),
-            'endpoint' => env('FISCALIZATION_BA_SRP_ENDPOINT'),
-            'timeout_seconds' => (int) env('FISCALIZATION_BA_SRP_TIMEOUT_SECONDS', 10),
-            'device_id' => env('FISCALIZATION_BA_SRP_DEVICE_ID'),
-            'tax_number' => env('FISCALIZATION_BA_SRP_TAX_NUMBER'),
-            'tax_label' => env('FISCALIZATION_BA_SRP_TAX_LABEL'),
-            'operator_id' => env('FISCALIZATION_BA_SRP_OPERATOR_ID'),
-            'business_unit' => env('FISCALIZATION_BA_SRP_BUSINESS_UNIT'),
-            'api_key' => env('FISCALIZATION_BA_SRP_API_KEY'),
+            'timeout_seconds' => (int) env('FISCALIZATION_BA_SRP_TIMEOUT_SECONDS', 15),
+            // Bazni URL OFS Clouda NIJE u javnoj dokumentaciji (samo zaglavlje X-Teron-SerialNumber):
+            // obavezno polje bez zadane vrijednosti. Koristi se samo ako organizacija nema vlastiti URL.
+            'cloud_base_url' => env('FISCALIZATION_BA_SRP_CLOUD_BASE_URL'),
+            // Probni racuni (invoiceType=Training) u produkciji su zabranjeni dok se ovo izricito ne ukljuci.
+            'allow_training_in_production' => (bool) env('FISCALIZATION_BA_SRP_ALLOW_TRAINING_IN_PRODUCTION', false),
+            // Neutralni naziv za racune bez stavki (nikad klinicki opis).
+            'generic_item_name' => env('FISCALIZATION_BA_SRP_GENERIC_ITEM_NAME', 'Usluga/Obuka'),
+            'outbox' => [
+                // Najvise stvarnih POST pokusaja prije statusa `failed` (prolazne 5xx greske).
+                'max_post_attempts' => (int) env('FISCALIZATION_BA_SRP_MAX_POST_ATTEMPTS', 8),
+                // Backoff u sekundama po broju pokusaja (zadnja vrijednost vazi za sve dalje).
+                'backoff_seconds' => [15, 60, 300, 900, 3600],
+                // OFS pamti samo poslednjih 100 RequestId: nakon ovog prozora prazna provjera ne
+                // dokazuje da racun nije fiskalizovan pa ide na ručnu provjeru (needs_reconcile).
+                'reconcile_window_minutes' => (int) env('FISCALIZATION_BA_SRP_RECONCILE_WINDOW_MINUTES', 30),
+                // Najmanje cekanje poslije nepoznatog ishoda prije provjere (zahtjev moze jos biti u obradi).
+                'reconcile_min_wait_seconds' => (int) env('FISCALIZATION_BA_SRP_RECONCILE_MIN_WAIT_SECONDS', 30),
+                'lease_seconds' => 120,
+            ],
         ],
 
         /*
@@ -93,8 +109,9 @@ return [
             'security_header_name' => env('FISCALIZATION_RS_SECURITY_HEADER_NAME', 'PAC'),
             // PIN bezbjednosnog elementa (kartice). TAJNA — samo iz secrets managera.
             'secure_element_pin' => env('FISCALIZATION_RS_SECURE_ELEMENT_PIN'),
-            // Oznaka poreske stope. Poreski tretman usluge obuke zavisi od jurisdikcije, a KOJA
-            // oznaka se salje je poresko pitanje — obavezno, bez default vrijednosti.
+            // Oznaka poreske stope. KOJA oznaka se salje zavisi od djelatnosti i poreskog statusa
+            // obveznika i bira se konfiguracijom; MORA je potvrditi ovlasteni serviser. Obavezno,
+            // bez default vrijednosti (fail-closed).
             'vat_label' => env('FISCALIZATION_RS_VAT_LABEL'),
             // TODO: mapiranje App\Enums\PaymentMethod -> PFR paymentType NIJE implementirano;
             // trenutno se salje ova jedna vrijednost. Prijavljena rupa, vidi adapter.
@@ -103,9 +120,11 @@ return [
             'transaction_type' => env('FISCALIZATION_RS_TRANSACTION_TYPE', 'Sale'),
             'cashier_id' => env('FISCALIZATION_RS_CASHIER_ID'),
             /*
-             * Pravilo minimalnog fiskalnog sadrzaja: srbijanski model zahtijeva stavke na racunu, a naziv stavke cjenovnika u ovom
-             * sistemu moze nositi opis koji moze otkriti podatke o polazniku. Zato se salje JEDNA genericka stavka sa ukupnim
-             * iznosom — ovaj naziv. Nikad naziv stavke cjenovnika, nikad naziv usluge.
+             * Ustav §7: srbijanski model zahtijeva stavke na racunu, a naziv stavke cjenovnika u ovom
+             * sistemu moze nositi opis koji otkriva osjetljive podatke o klijentu. Zato se salje JEDNA
+             * genericka stavka sa ukupnim iznosom — ovaj naziv. Nikad naziv stavke cjenovnika, nikad
+             * naziv usluge. Neutralan default ("Usluga"); biznis ga moze promijeniti env varijablom,
+             * ali naziv i pripadajucu poresku oznaku mora potvrditi ovlasteni serviser.
              */
             'generic_item_name' => env('FISCALIZATION_RS_GENERIC_ITEM_NAME', 'Usluga/Obuka'),
         ],

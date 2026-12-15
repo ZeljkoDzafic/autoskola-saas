@@ -7,6 +7,7 @@ namespace App\Domain\Billing\Fiscalization;
 use App\Domain\Billing\Exceptions\UnsupportedFiscalJurisdictionException;
 use App\Enums\FiscalJurisdiction;
 use App\Models\Organization;
+use App\Support\Geo\BosniaEntity;
 
 /**
  * Odredjuje fiskalnu jurisdikciju organizacije iz `organizations.country_code` +
@@ -42,6 +43,16 @@ final readonly class FiscalJurisdictionResolver
         $subdivision = is_string($subdivisionRaw) && trim($subdivisionRaw) !== ''
             ? strtoupper(trim($subdivisionRaw))
             : null;
+
+        // Bez rucno izabranog entiteta, za BiH se entitet izvodi iz izabranog grada (geo lista: App\Support\Geo\BosniaEntity; Brcko je nepodrzan dok se rezim ne potvrdi).
+        // Rucni izbor (subdivision_code) UVIJEK ima prednost; bez izbora i bez grada jurisdikcija je neodrediva (fail-closed, entitet se ne pretpostavlja).
+        if ($country === 'BA' && $subdivision === null && $organization->city_id !== null) {
+            $subdivision = match (BosniaEntity::fiscalJurisdiction((int) $organization->city_id)) {
+                'ba-srp' => 'BA-SRP',
+                'ba-fbih' => 'BA-BIH',
+                default => null,
+            };
+        }
 
         if ($country === 'BA') {
             // Prihvata se i puni ISO 3166-2 oblik ('BA-SRP') i kratki sufiks ('SRP') — unutar BA su
