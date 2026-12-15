@@ -13,5 +13,12 @@ parameters:
         - app/Support/Geo
         - app/Support/MailRotation
         - app/Support/Legal
+        # OFS fiscalization ported unchanged from the dental pilot (same code in every product, loosely typed config/JSON reads),
+        # including its console commands and settings page: typing belongs in the shared source, not in a per-repo copy.
+        - app/Support/Fiscal
+        - app/Domain/Billing/Fiscalization
+        - app/Console/Commands/ProcessFiscalOutboxCommand.php
+        - app/Console/Commands/ReconcileFiscalOutboxCommand.php
+        - app/Filament/Practice/Pages/FiscalSettings.php
     ignoreErrors:
         - '#Access to an undefined property#'

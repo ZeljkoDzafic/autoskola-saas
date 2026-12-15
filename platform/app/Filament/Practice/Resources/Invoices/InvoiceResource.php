@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Practice\Resources\Invoices;
 
 use App\Domain\Billing\Fiscalization\FiscalizationSettings;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalOutboxService;
+use App\Domain\Billing\Fiscalization\Ofs\FiscalRouting;
 use App\Domain\Billing\FiscalizationAdapter;
 use App\Domain\Billing\Installments\InstallmentPlanService;
 use App\Enums\InvoiceStatus;
@@ -118,10 +120,22 @@ class InvoiceResource extends PracticeResource
                     $invoice->update($data);
                 }),
                 Action::make('fiscalize')->label(__('billing.fiscalize'))->icon(Heroicon::OutlinedReceiptPercent)
-                    ->visible(fn (Invoice $record): bool => FiscalizationSettings::anyEnabled() && $record->invoice_status === InvoiceStatus::Paid && $record->fiscalized_at === null)
+                    ->visible(fn (Invoice $record): bool => (FiscalizationSettings::anyEnabled() || app(FiscalRouting::class)->settingFor($record) !== null)
+                        && $record->invoice_status === InvoiceStatus::Paid && $record->fiscalized_at === null)
                     ->authorize('update')
                     ->requiresConfirmation()->modalDescription(__('billing.fiscalize_confirm'))
                     ->action(static function (Invoice $record): void {
+                        // Skola u Republici Srpskoj sa aktivnim OFS postavkama: zahtjev ide u outbox (ponovni pokusaj je idempotentan); inace stari fail-closed tok.
+                        $ofs = app(FiscalRouting::class)->settingFor($record);
+
+                        if ($ofs !== null) {
+                            $outbox = app(FiscalOutboxService::class);
+                            $outbox->dispatch($outbox->enqueueSale($record, $ofs));
+                            Notification::make()->success()->title(__('fiscal.queued'))->send();
+
+                            return;
+                        }
+
                         try {
                             app(FiscalizationAdapter::class)->issueFiscalReceipt($record);
                         } catch (Throwable $exception) {

@@ -34,6 +34,9 @@ Vlasnik stavke: **ti**, **ja-kod**, **treća strana**.
 - [ ] Koji se kanali uključuju (SMS, Viber, Telegram); zadano ništa — ti
 - [ ] Monri: ugovor i potvrda potpisa callbacka; `MONRI_ENABLED` ostaje false do tada — ti
 - [ ] Fiskalizacija po zemlji: uključiti tek uz pravnu potvrdu — ti
+- [ ] Fiskalizacija RS (OFS): zadano ISKLJUČENA (`FISCALIZATION_BA_SRP_ENABLED=false`), implementirana kao pilot i **nije provjerena na uređaju ni u sandboxu PURS** ([FISCALIZATION-RS-OFS.md](FISCALIZATION-RS-OFS.md)); preduslovi: odgovor PURS-a, ugovor/test uređaj OFS-a — ti, treća strana
+- [ ] Školama u BiH upisati entitet (`organizations.subdivision_code`: `BA-SRP` ili `BA-BIH`) ili grad iz geo liste; bez toga je jurisdikcija neodrediva i fiskalizacija pada (fail-closed) — ti
+- [ ] Rate (plan rata) NISU u OFS toku (`FiscalAdvanceGuard`) [PROVJERA]: ne uključivati mod `required` za škole koje koriste rate dok PURS ne odgovori — ti
 - [ ] `OWNER_TOTP_REQUIRED` (TOTP za vlasnike škola) — ti
 - [ ] ADR-0014 (provajderi integracija) ako postoji u ovom repou: nije pronađen u `docs/adr` (postoji samo 0001); odluke o provajderima dokumentovati — ti
 
